@@ -1300,3 +1300,6 @@ CI #74 (run 50433594289) passed on main at 55c35ec: release-signed APK (artifact
 ## 2026-12-20 2:14 PM MST · release-1.0.0-beta.59
 
 Dot prepared release notes, README, changelog, release index and app manifest version sequentially. Final build target `36d277f63f3ba59a862c87ceac0476cc1288599b` includes approved playback-detection onboarding, recessed content bevels, corrected logos and five live news pages. [CI #78](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50680681688) passed for `36d277f63f3ba59a862c87ceac0476cc1288599b`: release-signed APK and AAB, 388 assertions passed. No GitHub or Play publication. On-device onboarding, panel appearance and live stream playback are not verified.
+
+## 2026-12-20 14:52 MST · Restore the original Now Playing timeline gesture (Dot)
+Removed the experimental thumb-only setting from the full-width Now Playing seek bar. This restores the pre-experiment tap and drag behavior for Suno/external playback and local tracks. Confirmed that the tap handler and seek listener match the pre-experiment code; no media-source, artwork, volume, or playback-state logic changed. Source only; no APK or release.
