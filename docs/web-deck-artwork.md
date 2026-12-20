@@ -58,7 +58,7 @@ Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11*
 | TIDAL | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/tidal.svg) | See artwork source | **Vector.**
 | TVNZ+ | [Artwork](https://www.tvnz.co.nz/assets/images/pwa/icon-512x512.png) | See artwork source |
 | TVer | [Artwork](https://tver.jp/android-chrome-512x512.png) | See artwork source |
-| The Roku Channel | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/roku.svg) | [Brand guidelines](https://docs.roku.com/published/trademarkguidelines/en/ca) | **Vector.**
+| The Roku Channel | [Roku's site wordmark](https://www.roku.com/assets/roku-logo-purple.png) | Recognizable Roku wordmark in white on the original Roku purple (#662D91); 400 × 400 PNG. |
 | TikTok | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/tiktok.svg) | See artwork source | **Vector.**
 | Tubi | [Tubi brand artwork](https://corporate.tubitv.com/press/tubi-evolves-the-brand-to-celebrate-its-vibrant-passionate-audience/) | Official yellow wordmark on purple, proportionate square crop; 512 × 512 PNG. |
 | Twitch | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/twitch.svg) | [Brand guidelines](https://brand.twitch.tv) | **Vector.**
