@@ -892,6 +892,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         }
         // 2026-12-14: first-launch walkthrough asked for several at once.
         if (requestCode == MainPermissionController.REQ_WALKTHROUGH) {
+            permCtrl.onWalkthroughPermissionsFinished();
             for (int k = 0; k < permissions.length && k < grantResults.length; k++) {
                 boolean ok = grantResults[k] == PackageManager.PERMISSION_GRANTED;
                 if (Manifest.permission.RECORD_AUDIO.equals(permissions[k]) && ok) engine.startVisualizerIfPermitted();

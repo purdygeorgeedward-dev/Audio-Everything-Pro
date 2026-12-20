@@ -30,6 +30,9 @@
     <string name="perm_walk_title">Permissions</string>
     <string name="perm_walk_body">Android will ask for these next. Each one is optional, and you can change them later in your phone\'s settings.\n\nNotifications: the controls that stay on screen while the equalizer or player runs.\n\nMicrophone: the live spectrum and the speaker measurement. Nothing is recorded or sent.\n\nMusic and audio: your music library in the player.\n\nNearby devices: the name of the connected car or speaker, so its preset switches on by itself.</string>
     <string name="perm_not_now">Not now</string>
+    <string name="perm_playback_detection_title">Playback detection</string>
+    <string name="perm_playback_detection_body">To show what is playing in other apps and use their playback controls, allow Notification access for Audio Everything Pro in Android settings. You can skip this and still use the equalizer and local player.</string>
+    <string name="perm_playback_detection_enable">Enable</string>
     <string name="perm_open_settings">Open settings</string>
     <!-- 2026-12-08 renamed; old: <string name="perm_denied_message">This permission was turned off. You can enable it in Settings, Apps, Kokerqualizer, Permissions.</string> -->
     <string name="perm_denied_message">This permission was turned off. You can enable it in Settings, Apps, Audio Everything Pro, Permissions.</string>

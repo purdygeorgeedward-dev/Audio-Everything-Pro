@@ -26,6 +26,7 @@ class MainPermissionController {
     static final int REQ_WALKTHROUGH = 105;
 
     private static final String PREFS_PERMISSION = "kokerqualizer_permission_prefs";
+    private static final String PLAYBACK_PROMPT_PENDING = "playback_detection_intro_pending";
 
     private final Activity activity;
 
@@ -55,14 +56,20 @@ class MainPermissionController {
     void runFirstLaunchWalkthrough() {
         android.content.SharedPreferences p =
                 activity.getSharedPreferences(PREFS_PERMISSION, Context.MODE_PRIVATE);
-        if (p.getBoolean("walkthrough_done", false) || walkthroughShowing) return;
+        if (walkthroughShowing || walkthroughRequestInFlight) return;
+        if (p.getBoolean("walkthrough_done", false)) {
+            showPlaybackDetectionIntroIfPending();
+            return;
+        }
         final java.util.List<String> missing = new java.util.ArrayList<>();
         if (Build.VERSION.SDK_INT >= 33) addIfMissing(missing, Manifest.permission.POST_NOTIFICATIONS);
         addIfMissing(missing, Manifest.permission.RECORD_AUDIO);
         addIfMissing(missing, PlayerLibrary.audioPermission());
         if (Build.VERSION.SDK_INT >= 31) addIfMissing(missing, Manifest.permission.BLUETOOTH_CONNECT);
         if (missing.isEmpty()) {
-            p.edit().putBoolean("walkthrough_done", true).apply();
+            p.edit().putBoolean("walkthrough_done", true)
+                    .putBoolean(PLAYBACK_PROMPT_PENDING, true).apply();
+            showPlaybackDetectionIntroIfPending();
             return;
         }
         walkthroughShowing = true;
@@ -72,19 +79,61 @@ class MainPermissionController {
                 .setCancelable(false)
                 .setPositiveButton(R.string.perm_continue, (d, w) -> {
                     walkthroughShowing = false;
-                    android.content.SharedPreferences.Editor e = p.edit().putBoolean("walkthrough_done", true);
+                    walkthroughRequestInFlight = true;
+                    android.content.SharedPreferences.Editor e = p.edit()
+                            .putBoolean("walkthrough_done", true)
+                            .putBoolean(PLAYBACK_PROMPT_PENDING, true);
                     for (String perm : missing) e.putBoolean("asked_" + perm, true);
                     e.apply();
                     activity.requestPermissions(missing.toArray(new String[0]), REQ_WALKTHROUGH);
                 })
                 .setNegativeButton(R.string.perm_not_now, (d, w) -> {
                     walkthroughShowing = false;
-                    p.edit().putBoolean("walkthrough_done", true).apply();
+                    p.edit().putBoolean("walkthrough_done", true)
+                            .putBoolean(PLAYBACK_PROMPT_PENDING, true).apply();
+                    activity.getWindow().getDecorView().post(this::showPlaybackDetectionIntroIfPending);
                 })
                 .show();
     }
 
     private boolean walkthroughShowing;
+    private boolean walkthroughRequestInFlight;
+    private boolean playbackPromptShowing;
+
+    void onWalkthroughPermissionsFinished() {
+        walkthroughRequestInFlight = false;
+        activity.getWindow().getDecorView().post(this::showPlaybackDetectionIntroIfPending);
+    }
+
+    private void showPlaybackDetectionIntroIfPending() {
+        if (walkthroughShowing || walkthroughRequestInFlight || playbackPromptShowing
+                || activity.isFinishing() || activity.isDestroyed()) return;
+        android.content.SharedPreferences p =
+                activity.getSharedPreferences(PREFS_PERMISSION, Context.MODE_PRIVATE);
+        if (!p.getBoolean(PLAYBACK_PROMPT_PENDING, false)) return;
+        if (KokerMediaListenerService.hasMediaAccess(activity)) {
+            p.edit().remove(PLAYBACK_PROMPT_PENDING).apply();
+            return;
+        }
+        final Runnable finish = () -> p.edit().remove(PLAYBACK_PROMPT_PENDING).apply();
+        playbackPromptShowing = true;
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.perm_playback_detection_title)
+                .setMessage(R.string.perm_playback_detection_body)
+                .setPositiveButton(R.string.perm_playback_detection_enable, (dialog, which) -> {
+                    finish.run();
+                    try {
+                        activity.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                    } catch (RuntimeException e) {
+                        KokerLog.w("Player", "Notification access settings unavailable", e);
+                        KokerStatus.showLong(activity, R.string.status_notification_access);
+                    }
+                })
+                .setNegativeButton(R.string.perm_not_now, (dialog, which) -> finish.run())
+                .setOnCancelListener(dialog -> finish.run())
+                .setOnDismissListener(dialog -> playbackPromptShowing = false)
+                .show();
+    }
 
     private void addIfMissing(java.util.List<String> out, String perm) {
         if (activity.checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) out.add(perm);
