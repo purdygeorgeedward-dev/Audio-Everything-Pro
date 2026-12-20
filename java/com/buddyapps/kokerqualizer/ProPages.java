@@ -104,6 +104,7 @@ final class ProPages {
             vuRow.setOrientation(LinearLayout.HORIZONTAL);
             vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, EqStore.DEFAULT_UI_ACCENT);
             vuRow.setBackground(vuPanel);
+            ProPlayerViews.applyContentBevel(vuRow, 14);
             int p = ProTheme.dpi(ctx, 8);
             vuRow.setPadding(p, ProTheme.dpi(ctx, 6), p, ProTheme.dpi(ctx, 6));
             vuL = new AnalogVuView(ctx, "L");
@@ -170,6 +171,7 @@ final class ProPages {
 
             // Spectrum
             spectrum = new SpectrumBarsView(ctx);
+            ProPlayerViews.applyContentBevel(spectrum, 12);
             spectrum.setOnClickListener(v -> {
                 if (!c.hasAudioPermission()) c.host.requestAudioPermission();
             });
@@ -561,6 +563,7 @@ final class ProPages {
 
             // Curve graph
             curve = new EqCurveGraphView(ctx);
+            ProPlayerViews.applyContentBevel(curve, 12);
             curve.setListener(new EqCurveGraphView.Listener() {
                 @Override public void onCurveBandChanging(int band, float db) { bandChanging(band, db, true); }
                 @Override public void onCurveBandFinished(int band) { finishBandDrag(); }
@@ -640,6 +643,7 @@ final class ProPages {
             }
 
             spectrum = new SpectrumBarsView(ctx);
+            ProPlayerViews.applyContentBevel(spectrum, 12);
             spectrum.setOnClickListener(v -> {
                 if (!c.hasAudioPermission()) c.host.requestAudioPermission();
             });

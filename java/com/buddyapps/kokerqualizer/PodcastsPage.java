@@ -248,6 +248,7 @@ final class PodcastsPage {
             }
         };
         list.setAdapter(adapter);
+        ProPlayerViews.applyContentBevel(list, 12);
         list.setOnItemClickListener((parent, row, index, id) -> {
             if (selectedFeed == null) {
                 if (index < addresses.size()) openFeed(addresses.get(index), rows.get(index).split("\n", 2)[0], false);
@@ -281,6 +282,7 @@ final class PodcastsPage {
         root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         chartGrid = new PodcastGrid();
+        ProPlayerViews.applyContentBevel(chartGrid, 12);
         chartGrid.setNumColumns(gridColumns);
         chartGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         chartGrid.setVerticalSpacing(ProTheme.dpi(ctx, 10));

@@ -774,6 +774,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             // 2026-12-15: Now Playing has one metal frame, the page's own (owner: "Lose the double layer
             // metal thing."); the panel inside it has no frame of its own.
             if (!isBig) panel.setBackground(panelBg);
+            if (!isBig) ProPlayerViews.applyContentBevel(panel, 14);
             int p = ProTheme.dpi(ctx, isBig ? 18 : 14);
             // 2026-12-08: tighter list-view panel. Old: panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
             // if (isBig) panel.setPadding(p, ProTheme.dpi(ctx, 14), p, ProTheme.dpi(ctx, 12));
@@ -964,6 +965,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 vuRow.setOrientation(LinearLayout.HORIZONTAL);
                 vuPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.FRAME, 14, accent);
                 vuRow.setBackground(vuPanel);
+                ProPlayerViews.applyContentBevel(vuRow, 14);
                 int vp = ProTheme.dpi(ctx, 16);
                 vuRow.setPadding(vp, ProTheme.dpi(ctx, 14), vp, ProTheme.dpi(ctx, 14));
                 vuL = new AnalogVuView(ctx, "L");
@@ -1010,6 +1012,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 int a = ProTheme.dpi(ctx, 76);
                 artBox = new FrameLayout(ctx);
                 artSlot = artBox;
+                art.useRecessedScreen();
                 artBox.addView(art, new FrameLayout.LayoutParams(a, a));
                 artBox.addView(modeBtn, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END | Gravity.BOTTOM));
@@ -1032,6 +1035,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 LinearLayout textWindow = new LinearLayout(ctx);
                 textWindow.setOrientation(LinearLayout.VERTICAL);
                 textWindow.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 10, accent));
+                ProPlayerViews.applyContentBevel(textWindow, 10);
                 textWindow.setPadding(ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 6), ProTheme.dpi(ctx, 10), ProTheme.dpi(ctx, 6));
                 textWindow.addView(titleRow);
                 // 2026-12-08: format and time share one line to save height. Old:
@@ -1282,6 +1286,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         LinearLayout tableCol = new LinearLayout(ctx);
         tableCol.setOrientation(LinearLayout.VERTICAL);
         tableBox.setBackground(new MetalPanelDrawable(ctx, MetalPanelDrawable.SUNKEN, 12, accent));
+        ProPlayerViews.applyContentBevel(tableBox, 12);
         int p = ProTheme.dpi(ctx, 4);
         tableBox.setPadding(p, p, p, p);
 
@@ -2725,6 +2730,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         col.setOrientation(LinearLayout.VERTICAL);
         setPanel = new MetalPanelDrawable(ctx, MetalPanelDrawable.RAISED, 14, accent, 3);
         col.setBackground(setPanel);
+        ProPlayerViews.applyContentBevel(col, 14);
         int p = ProTheme.dpi(ctx, 14);
         col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
         col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings), null, 12f, true), ProPages.fullWidth(ctx, 0));

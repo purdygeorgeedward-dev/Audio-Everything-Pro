@@ -363,6 +363,11 @@ final class ProPlayerViews {
         @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
+    // Match the picture-box rim without replacing the panel face, padding, or controls.
+    static void applyContentBevel(View panel, float radiusDp) {
+        panel.setForeground(new RecessedScreen(panel.getContext(), radiusDp, false));
+    }
+
     static final class ArtView extends View {
         private final float d;
         private final MetalPanelDrawable well;

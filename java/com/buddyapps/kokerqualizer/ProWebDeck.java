@@ -107,6 +107,7 @@ final class ProWebDeck {
         blackPanel.setCornerRadius(dp(14));
         panel.setBackground(blackPanel);
         panel.setClipToOutline(true);
+        ProPlayerViews.applyContentBevel(panel, 14);
         LinearLayout.LayoutParams panelSize =
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         panelSize.topMargin = dp(8);
