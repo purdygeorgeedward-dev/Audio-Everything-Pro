@@ -899,6 +899,10 @@ final class PodcastsPage {
     }
 
     private void showChartGrid(boolean show) {
+        // Both adapters read the current page state, including when their view is hidden.
+        // Publish the new counts before setEmptyView can lay out the ListView synchronously.
+        adapter.notifyDataSetChanged();
+        chartAdapter.notifyDataSetChanged();
         // 2026-12-11: while the grid shows, the list has no empty view, so list data changes
         // (My Shows keeps its rows) can't make the list visible again under the grid.
         list.setEmptyView(show ? null : empty);
@@ -1036,10 +1040,8 @@ final class PodcastsPage {
             subscriptionShows.add(new PodcastDirectory.Show(0, name.isEmpty() ? entry.getKey() : name, "", entry.getKey()));
         }
         showChartGrid(!subscriptionShows.isEmpty());
-        chartAdapter.notifyDataSetChanged();
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
-        adapter.notifyDataSetChanged();
         syncNavBack();
     }
 
@@ -1112,9 +1114,7 @@ final class PodcastsPage {
             }
         }
         empty.setText(browsing ? chartStatus : searchStatus);
-        adapter.notifyDataSetChanged();
         showChartGrid(browsing && !gridShows().isEmpty());
-        if (browsing) chartAdapter.notifyDataSetChanged();
     }
 
     private void loadDirectory(String term) {
@@ -1175,7 +1175,6 @@ final class PodcastsPage {
         episodes = new ArrayList<>();
         offlineEpisodes = false;
         showChartGrid(false);
-        adapter.notifyDataSetChanged();
         int load = ++request;
         io.execute(() -> {
             PodcastFeed result = null;
@@ -1197,9 +1196,7 @@ final class PodcastsPage {
                         episodes = saved;
                         rows.clear();
                         for (PlayerQueue.Track episode : episodes) rows.add(episode.title);
-                        adapter.notifyDataSetChanged();
                         showChartGrid(true);
-                        chartAdapter.notifyDataSetChanged();
                         KokerStatus.show(ctx, R.string.podcasts_offline_saved);
                     }
                     return;
@@ -1214,10 +1211,8 @@ final class PodcastsPage {
                     rows.add(saved == 0 ? episode.title : ctx.getString(R.string.podcasts_resume_row,
                             episode.title, PlayerQueue.time(saved)));
                 }
-                adapter.notifyDataSetChanged();
                 // 2026-12-11: episodes show as an image grid, like the show covers.
                 showChartGrid(!episodes.isEmpty());
-                chartAdapter.notifyDataSetChanged();
             });
         });
     }
