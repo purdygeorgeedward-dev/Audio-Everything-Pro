@@ -8,6 +8,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.59](v1.0.0-beta.59.md) | 106 | `release-1.0.0-beta.59` | First-launch playback detection, content bevels, corrected logos, five live news links. | CI pending |
 | [1.0.0-beta.58](v1.0.0-beta.58.md) | 105 | `release-1.0.0-beta.58` | Raw mic waveform, Podcasts Refresh crash fix, Web raster backups. | [CI #77 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50617646265) |
 | [1.0.0-beta.57](v1.0.0-beta.57.md) | 104 | `release-1.0.0-beta.57` | Full-width timeline with knob-only seeking. | [CI #76 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50506116116) |
 | [1.0.0-beta.55](v1.0.0-beta.55.md) | 102 | `release-1.0.0-beta.55` | Web deck crash fix (Vimeo, Apple Music, CNN logos); logo fallback; vector path check in CI. | [CI #74 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50433594289) |
