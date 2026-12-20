@@ -1296,3 +1296,7 @@ Owner: "Yes" to fixing the beta.54 Web deck crash and building beta.55. Crash: `
 
 ## 2026-12-18 7:50 PM MST — beta.55 built (main, release-1.0.0-beta.55)
 CI #74 (run 50433594289) passed on main at 55c35ec: release-signed APK (artifact 17286543562) and AAB (artifact 17286663129), vector path check (142 paths, 0 problems), 388 assertions plus noise-profile tests. Release target branch release-1.0.0-beta.55 pushed at 55c35ec. Release notes, version table, ROADMAP and DEVELOPER_HANDOFF updated. Tag and GitHub release are the owner's.
+
+## 2026-12-20 2:14 PM MST · release-1.0.0-beta.59
+
+Dot prepared release notes, README, changelog, release index and app manifest version sequentially. Final build target `36d277f63f3ba59a862c87ceac0476cc1288599b` includes approved playback-detection onboarding, recessed content bevels, corrected logos and five live news pages. [CI #78](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50680681688) passed for `36d277f63f3ba59a862c87ceac0476cc1288599b`: release-signed APK and AAB, 388 assertions passed. No GitHub or Play publication. On-device onboarding, panel appearance and live stream playback are not verified.
