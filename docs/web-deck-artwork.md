@@ -26,7 +26,7 @@ Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11*
 | DAZN | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/dazn.svg) | See artwork source | **Vector.**
 | Dailymotion | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/dailymotion.svg) | See artwork source | **Vector.**
 | Deezer | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/deezer.svg) | [Brand guidelines](https://deezerbrand.com/document/37#/-/logo) | **Vector.**
-| Disney+ | [Artwork](https://www.disneyplus.com/favicon-512x512.png) | See artwork source |
+| Disney+ | [Disney+ website](https://www.disneyplus.com/) | Official full white script, plus sign and arc on transparency; 512 × 280 PNG. |
 | Facebook | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/facebook.svg) | [Brand guidelines](https://about.meta.com/brand/resources/facebook/logo) | **Vector.**
 | FloSports | [Artwork](https://www.flosports.tv/icon-512.png) | See artwork source |
 | Fubo | [Artwork](https://www.fubo.tv/favicon.svg) | See artwork source | **Vector.**
@@ -45,7 +45,7 @@ Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11*
 | Niconico | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/niconico.svg) | See artwork source | **Vector.**
 | PBS | [Artwork](https://www.pbs.org/favicons/favicon.svg) | See artwork source | **Vector.**
 | Pandora | [App icon](https://play.google.com/store/apps/details?id=com.pandora.android) | Publisher listing | **Raster.** Preview treatment removes the app icon’s white backing. |
-| Paramount+ | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/paramountplus.svg) | See artwork source | **Vector.**
+| Paramount+ | [Paramount+ brand reference](https://www.paramountplus.com/) | Blue mountain and stars, white circle behind it and transparent corners; 512 × 512 PNG. |
 | Plex | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/plex.svg) | [Brand guidelines](https://brand.plex.tv) | **Vector.**
 | Pluto TV | [Artwork](https://pluto.tv/favicon/og_logo.png) | See artwork source |
 | Qobuz | [Artwork](https://play.qobuz.com/favicon.svg?v=2.2) | See artwork source | **Vector.**
@@ -54,13 +54,13 @@ Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11*
 | SoundCloud | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/soundcloud.svg) | See artwork source | **Vector.**
 | Spotify | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/spotify.svg) | [Brand guidelines](https://developer.spotify.com/documentation/general/design-and-branding/#using-our-logo) | **Vector.**
 | Suno | [Artwork](https://cdn-o.suno.com/favicon-512x512.png) | See artwork source |
-| TED | [Artwork](https://www.ted.com/icon.svg) | See artwork source | **Vector.**
+| TED | [TED's artwork](https://pl.tedcdn.com/social/ted-logo-fb.png) | Full red mark on white; 512 × 512 PNG. |
 | TIDAL | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/tidal.svg) | See artwork source | **Vector.**
 | TVNZ+ | [Artwork](https://www.tvnz.co.nz/assets/images/pwa/icon-512x512.png) | See artwork source |
 | TVer | [Artwork](https://tver.jp/android-chrome-512x512.png) | See artwork source |
 | The Roku Channel | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/roku.svg) | [Brand guidelines](https://docs.roku.com/published/trademarkguidelines/en/ca) | **Vector.**
 | TikTok | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/tiktok.svg) | See artwork source | **Vector.**
-| Tubi | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/tubi.svg) | See artwork source | **Vector.**
+| Tubi | [Tubi brand artwork](https://corporate.tubitv.com/press/tubi-evolves-the-brand-to-celebrate-its-vibrant-passionate-audience/) | Official yellow wordmark on purple, proportionate square crop; 512 × 512 PNG. |
 | Twitch | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/twitch.svg) | [Brand guidelines](https://brand.twitch.tv) | **Vector.**
 | Veeps | [Artwork](https://veeps.com/favicon/android-chrome-512x512.png) | See artwork source |
 | Vimeo | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/vimeo.svg) | [Brand guidelines](https://press.vimeo.com/brand-guidelines) | **Vector.**
@@ -69,7 +69,7 @@ Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11*
 | YouTube Music | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/youtubemusic.svg) | See artwork source | **Vector.**
 | YouTube TV | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/youtubetv.svg) | See artwork source | **Vector.**
 | ZDF | [Artwork](https://www.zdf.de/apple-icon?6e797adc473bc6b8) | See artwork source |
-| Prime Video | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/prime-video-alt-dark.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only | **Vector.**
+| Prime Video | [Prime Video site artwork](https://m.media-amazon.com/images/G/01/digital/video/DVUI/favicons/mstile-310x310.png) | Official white wordmark and smile on blue; original 310 × 310 PNG. |
 | Peacock | [App icon](https://play.google.com/store/apps/details?id=com.peacocktv.peacockandroid) | Publisher listing | **Raster.** Uses the P and colored dots app mark. |
 | Dropout | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/dropout.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only | **Vector.**
 | MLB.TV | [Artwork](https://github.com/homarr-labs/dashboard-icons/blob/a3b1928ca23eb004d33577c7473474aeb0d58bef/svg/mlb-tv.svg) | Dashboard Icons; Apache-2.0 collection; mark recognizability only | **Vector.**
@@ -81,7 +81,7 @@ Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11*
 | Fandango at Home | [Artwork](https://athome.fandango.com/images/favicons/android-chrome-256x256.png?v=3) | Publisher asset, original 256 × 256 px |
 | France.tv | [Artwork](https://www.france.tv/favicons/favicon-192.png) | Publisher asset, original 192 × 192 px |
 | Globoplay | [Artwork](https://globoplay.globo.com/favicon.ico) | Publisher asset, original 48 × 48 px |
-| Jamendo | [Artwork](https://www.jamendo.com/Client/assets/toolkit/images/icon/android-chrome-192x192.994137531.png) | Publisher asset, original 192 × 192 px |
+| Jamendo | [Jamendo Music](https://www.jamendo.com/) | Official pink hex and strokes, white interior only, transparent outside; 192 × 192 PNG. |
 | LibriVox | [Artwork](https://librivox.org/wp-content/themes/librivox/favicon.ico) | Publisher asset, original 32 × 32 px |
 | Movies Anywhere | [Artwork](https://moviesanywhere.com/apple-touch-icon.png) | Publisher asset, original 180 × 180 px |
 | NASA+ | [Artwork](https://plus.nasa.gov/wp-content/uploads/2023/03/cropped-nasa-png-placeholder.png?w=192) | Publisher asset, original 192 × 192 px |
@@ -117,3 +117,7 @@ Dark-panel variants use white interior fills for YouTube, Apple Music, Twitch, Y
 ### Bundled vector backups
 
 **Rule #1: Questions are not instructions.** The Web deck prefers Android vector drawables. If Android cannot load a vector, it uses the matching 512×512 transparent PNG in `assets/web-deck-vector-fallbacks/`. Existing standalone raster logos, including Pandora, remain in `assets/web-deck-icons/`. Initials are the last resort. Regenerate backups after changing a vector with `python3 tools/render-web-logo-fallbacks.py` (requires Inkscape).
+
+### Owner-directed raster-only tiles, 2026-12-20
+
+Dot replaced the Jamendo, TED, Prime Video, Paramount+ and Tubi artwork. These five now use only bundled PNGs; the four superseded Android vectors were removed. Other services retain their prior artwork and fallback behavior. Verified every raster decodes, preserves the intended fill and has no dimension above 512 pixels. No Android build was requested.
