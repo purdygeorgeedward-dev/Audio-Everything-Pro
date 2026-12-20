@@ -45,7 +45,7 @@ Bundled artwork: **91** (46 native vectors and 45 bitmaps). Text fallback: **11*
 | Niconico | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/niconico.svg) | See artwork source | **Vector.**
 | PBS | [Artwork](https://www.pbs.org/favicons/favicon.svg) | See artwork source | **Vector.**
 | Pandora | [App icon](https://play.google.com/store/apps/details?id=com.pandora.android) | Publisher listing | **Raster.** Preview treatment removes the app icon’s white backing. |
-| Paramount+ | [Paramount+ brand reference](https://www.paramountplus.com/) | Blue mountain and stars, white circle behind it and transparent corners; 512 × 512 PNG. |
+| Paramount+ | [Paramount+ brand reference](https://www.paramountplus.com/) | Blue mountain and stars with a white fill fitted to the blue emblem silhouette; transparent outside; 512 × 512 PNG. |
 | Plex | [Artwork](https://github.com/simple-icons/simple-icons/blob/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons/plex.svg) | [Brand guidelines](https://brand.plex.tv) | **Vector.**
 | Pluto TV | [Artwork](https://pluto.tv/favicon/og_logo.png) | See artwork source |
 | Qobuz | [Artwork](https://play.qobuz.com/favicon.svg?v=2.2) | See artwork source | **Vector.**
