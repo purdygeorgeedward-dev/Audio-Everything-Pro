@@ -121,3 +121,15 @@ Dark-panel variants use white interior fills for YouTube, Apple Music, Twitch, Y
 ### Owner-directed raster-only tiles, 2026-12-20
 
 Dot replaced the Jamendo, TED, Prime Video, Paramount+ and Tubi artwork. These five now use only bundled PNGs; the four superseded Android vectors were removed. Other services retain their prior artwork and fallback behavior. Verified every raster decodes, preserves the intended fill and has no dimension above 512 pixels. No Android build was requested.
+
+### Five live news shortcuts · 2026-12-20 · Dot
+
+The News filter now has seven entries including the existing CNN and DW. All five additions go to the publisher's live page (not a scraped or proxied stream URL). Playback inside the app was not tested. Java catalog, URL, icon-key, category and search checks passed for 107 shortcuts.
+
+| Channel | Live page | Bundled PNG artwork source |
+| --- | --- | --- |
+| Al Jazeera English | [Watch](https://www.aljazeera.com/video/live/) | [Publisher wordmark](https://www.aljazeera.com/images/logo_aje.png) |
+| ABC News Live | [Watch](https://abcnews.com/Live) | [Publisher wordmark](https://s.abcnews.com/images/Test/ABCNewsLIVELogo100px.png) |
+| CBS News 24/7 | [Watch](https://www.cbsnews.com/live/) | [Publisher live page artwork](https://www.cbsnews.com/live/), cropped to the mark |
+| NBC News NOW | [Watch](https://www.nbcnews.com/now) | [NBCUniversal wordmark](https://www.nbcuniversal.com/history/2010), white behind black lettering |
+| Sky News | [Watch](https://news.sky.com/watch-live) | [Publisher app icon](https://news.sky.com/resources/apple-touch-icon.png?v=2) |

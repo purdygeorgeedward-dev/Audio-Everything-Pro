@@ -7,7 +7,7 @@ import java.util.Set;
 
 public final class WebDeckSitesTests {
     public static void main(String[] args) {
-        require(WebDeckSites.ALL.size() == 102, "eligible shortcuts are retained");
+        require(WebDeckSites.ALL.size() == 107, "eligible shortcuts are retained");
         Set<String> names = new HashSet<>();
         Set<String> urls = new HashSet<>();
         Set<String> iconKeys = new HashSet<>();
@@ -26,7 +26,7 @@ public final class WebDeckSitesTests {
         }
         require(WebDeckSites.ALL.get(0).name.equals("YouTube") && WebDeckSites.ALL.get(1).name.equals("Suno"),
                 "keep the approved first tiles");
-        require(WebDeckSites.search("  ").size() == 102, "clear search shows the entire catalog");
+        require(WebDeckSites.search("  ").size() == 107, "clear search shows the entire catalog");
         require(WebDeckSites.search("yOuTuBe").size() == 3, "find YouTube variants");
         require(WebDeckSites.search("tubitv.com").get(0).name.equals("Tubi"), "search by host");
         require(WebDeckSites.search("Suno").get(0).url.equals("https://suno.com/explore"), "Suno Explore");
@@ -34,13 +34,28 @@ public final class WebDeckSitesTests {
         for (WebDeckSites.Category category : WebDeckSites.Category.values()) {
             require(!WebDeckSites.search("", category).isEmpty(), "nonempty category " + category);
         }
-        require(WebDeckSites.search("", WebDeckSites.Category.NEWS).size() == 2, "two initial news links");
+        require(WebDeckSites.search("", WebDeckSites.Category.NEWS).size() == 7, "seven news shortcuts");
+        require(WebDeckSites.search("Al Jazeera English", WebDeckSites.Category.NEWS).get(0).url.equals("https://www.aljazeera.com/video/live/"),
+                "Al Jazeera English opens the publisher live page");
+        require(WebDeckSites.iconKey("Al Jazeera English").equals("al_jazeera_english"), "Al Jazeera English matches its bundled PNG");
+        require(WebDeckSites.search("ABC News Live", WebDeckSites.Category.NEWS).get(0).url.equals("https://abcnews.com/Live"),
+                "ABC News Live opens the publisher live page");
+        require(WebDeckSites.iconKey("ABC News Live").equals("abc_news_live"), "ABC News Live matches its bundled PNG");
+        require(WebDeckSites.search("CBS News 24/7", WebDeckSites.Category.NEWS).get(0).url.equals("https://www.cbsnews.com/live/"),
+                "CBS News 24/7 opens the publisher live page");
+        require(WebDeckSites.iconKey("CBS News 24/7").equals("cbs_news_24_7"), "CBS News 24/7 matches its bundled PNG");
+        require(WebDeckSites.search("NBC News NOW", WebDeckSites.Category.NEWS).get(0).url.equals("https://www.nbcnews.com/now"),
+                "NBC News NOW opens the publisher live page");
+        require(WebDeckSites.iconKey("NBC News NOW").equals("nbc_news_now"), "NBC News NOW matches its bundled PNG");
+        require(WebDeckSites.search("Sky News", WebDeckSites.Category.NEWS).get(0).url.equals("https://news.sky.com/watch-live"),
+                "Sky News opens the publisher live page");
+        require(WebDeckSites.iconKey("Sky News").equals("sky_news"), "Sky News matches its bundled PNG");
         require(WebDeckSites.search("CNN", WebDeckSites.Category.NEWS).get(0).url.equals("https://www.cnn.com/videos"),
                 "CNN video destination");
         require(WebDeckSites.search("DW", WebDeckSites.Category.NEWS).get(0).url.equals("https://www.dw.com/en/live-tv/s-100825"),
                 "DW English live video");
         require(WebDeckSites.search("CNN", WebDeckSites.Category.MUSIC).isEmpty(), "search stays in its category");
-        System.out.println("Web Deck: 102 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
+        System.out.println("Web Deck: 107 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
     }
 
     private static void require(boolean pass, String check) {

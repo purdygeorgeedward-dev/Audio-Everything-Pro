@@ -124,7 +124,12 @@ final class WebDeckSites {
         new Site(Category.FREE_LIBRARY, "National Film Board of Canada", "https://www.nfb.ca/"),
         new Site(Category.VIDEO, "NASA+", "https://plus.nasa.gov/"),
         new Site(Category.NEWS, "CNN", "https://www.cnn.com/videos"),
-        new Site(Category.NEWS, "DW", "https://www.dw.com/en/live-tv/s-100825")
+        new Site(Category.NEWS, "DW", "https://www.dw.com/en/live-tv/s-100825"),
+        new Site(Category.NEWS, "Al Jazeera English", "https://www.aljazeera.com/video/live/"),
+        new Site(Category.NEWS, "ABC News Live", "https://abcnews.com/Live"),
+        new Site(Category.NEWS, "CBS News 24/7", "https://www.cbsnews.com/live/"),
+        new Site(Category.NEWS, "NBC News NOW", "https://www.nbcnews.com/now"),
+        new Site(Category.NEWS, "Sky News", "https://news.sky.com/watch-live")
     ));
 
     static List<Site> search(String query) {
