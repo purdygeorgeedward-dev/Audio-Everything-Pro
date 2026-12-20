@@ -14,7 +14,30 @@ public final class NoiseProfileTests {
         }
         return a;
     }
+    private static void captureWaveform() {
+        NoiseCaptureWaveform w=new NoiseCaptureWaveform(8,4);
+        check(w.snapshot()==null,"No frames is not digital silence");
+        short[] clip={0,0,17,21,-30,-7,Short.MIN_VALUE,Short.MAX_VALUE};
+        w.add(clip,0,2);
+        NoiseCaptureWaveform.Snapshot silence=w.snapshot();
+        check(silence.size()==1 && silence.peak==0 && silence.peakDbfs()==Double.NEGATIVE_INFINITY,
+                "Captured digital silence");
+        w.add(clip,2,3);
+        NoiseCaptureWaveform.Snapshot partial=w.snapshot();
+        check(partial.size()==3 && partial.totalBins==4 && partial.low(1)==17 && partial.high(1)==21,
+                "Positive-only bucket and partial capture");
+        w.add(clip,5,3);
+        NoiseCaptureWaveform.Snapshot full=w.snapshot();
+        check(full.size()==4 && full.low(2)==-30 && full.high(2)==-7,"Negative-only bucket across reads");
+        check(full.peak==32768 && full.peakDbfs()==0 && full.low(3)==Short.MIN_VALUE
+                && full.high(3)==Short.MAX_VALUE,"Signed full scale");
+        check(partial.high(2)==-30 && silence.peak==0,"Published snapshots do not mutate");
+        NoiseCaptureWaveform quiet=new NoiseCaptureWaveform(5,3);
+        quiet.add(new short[]{1,0,-1,0,0},0,5);
+        check(quiet.snapshot().size()==3 && quiet.snapshot().peakDbfs() < -90,"Quiet capture and uneven buckets");
+    }
     public static void main(String[] args) {
+        captureWaveform();
         for(double hz:new double[]{50,60,73.4,120,249,400}) {
             NoiseProfile p=NoiseProfile.analyze(tone(hz),48000);
             check(p!=null,"Rejected steady "+hz);
@@ -32,6 +55,10 @@ public final class NoiseProfileTests {
         short[] white=new short[48000*10]; Random r=new Random(123);
         for(int i=0;i<white.length;i++) white[i]=(short)(r.nextInt(16000)-8000);
         check(NoiseProfile.analyze(white,48000)==null,"Rejected white noise");
+        NoiseCaptureWaveform broadband=new NoiseCaptureWaveform(white.length,480);
+        broadband.add(white,0,white.length);
+        check(broadband.snapshot().size()==480 && broadband.snapshot().peak>0,
+                "Broadband sound is visible even when it has no hum profile");
         check(NoiseProfile.analyze(new short[48000*10],48000)==null,"Rejected silence");
         check(NoiseProfile.analyze(tone(20),48000)==null,"Rejected below range");
         NoiseProfile p=NoiseProfile.analyze(tone(60),48000);

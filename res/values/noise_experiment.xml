@@ -17,6 +17,10 @@
     <string name="noise_no_input">No signal came through the microphone. Check microphone access and try again.</string>
     <string name="noise_stopping">Stopping…</string>
     <string name="noise_profile_status">Profile: %1$.1f Hz · periodicity %2$.0f%%</string>
+    <string name="noise_raw_wait">Microphone recording: no samples yet.</string>
+    <string name="noise_raw_silent">Microphone recording: digital silence.</string>
+    <string name="noise_raw_peak">Microphone recording: peak %1$.1f dBFS</string>
+    <string name="noise_raw_scope_desc">Raw microphone recording waveform</string>
     <string name="noise_scope_desc">Normalized noise profile and time-shifted inverse waveform</string>
     <string name="noise_legend">White: captured profile · Accent: shifted inverse (normalized preview; not live acoustic phase)</string>
     <string name="noise_phase">%1$+.3f ms · %2$+.1f°</string>

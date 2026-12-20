@@ -118,6 +118,11 @@ final class NoiseAlignmentDialog {
         content.addView(actions);
         TextView status=label(act,act.getString(R.string.noise_idle),13);
         content.addView(status);
+        TextView rawLabel=label(act,act.getString(R.string.noise_raw_wait),13);
+        content.addView(rawLabel);
+        CaptureScope captureScope=new CaptureScope(act,eng);
+        captureScope.setContentDescription(act.getString(R.string.noise_raw_scope_desc));
+        content.addView(captureScope,new LinearLayout.LayoutParams(-1,ProTheme.dpi(act,88)));
         Scope scope=new Scope(act,eng,accent);
         scope.setContentDescription(act.getString(R.string.noise_scope_desc));
         content.addView(scope,new LinearLayout.LayoutParams(-1,ProTheme.dpi(act,136)));
@@ -203,7 +208,14 @@ final class NoiseAlignmentDialog {
                     double db=20*Math.log10(Math.max(1e-7,measured)/Math.max(1e-7,p.rms));
                     rms.setText(act.getString(R.string.noise_meter,db));
                 } else rms.setText(R.string.noise_meter_wait);
-                scope.invalidate();
+                NoiseCaptureWaveform.Snapshot raw=eng.captureWaveform;
+                if (raw==null) rawLabel.setText(R.string.noise_raw_wait);
+                else if (raw.peak==0) rawLabel.setText(R.string.noise_raw_silent);
+                else rawLabel.setText(act.getString(R.string.noise_raw_peak,raw.peakDbfs()));
+                captureScope.invalidate();
+                scope.setVisibility(has ? View.VISIBLE : View.GONE);
+                legend.setVisibility(has ? View.VISIBLE : View.GONE);
+                if (has) scope.invalidate();
                 main.postDelayed(this,100);
             }
         };
@@ -239,6 +251,32 @@ final class NoiseAlignmentDialog {
 
     private static void add(LinearLayout row,View b) {
         row.addView(b,new LinearLayout.LayoutParams(0,-2,1));
+    }
+
+    /** Unnormalized waveform from the current microphone recording, with fixed PCM scale. */
+    private static final class CaptureScope extends View {
+        private final NoiseAlignmentEngine eng;
+        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        CaptureScope(Context c,NoiseAlignmentEngine e) { super(c); eng=e; }
+        @Override protected void onDraw(Canvas c) {
+            float w=getWidth(), h=getHeight(), middle=h*.5f;
+            c.drawColor(0xff101216);
+            paint.setStrokeWidth(1);
+            paint.setColor(0xff333942);
+            c.drawLine(0,middle,w,middle,paint);
+            NoiseCaptureWaveform.Snapshot raw=eng.captureWaveform;
+            if (raw==null || w<=0 || h<=0) return;
+            paint.setColor(0xffe0e6ea);
+            float scale=h*.45f/32768f;
+            for (int i=0;i<raw.size();i++) {
+                float x=(i+.5f)*w/raw.totalBins;
+                float top=middle-raw.high(i)*scale, bottom=middle-raw.low(i)*scale;
+                if (bottom-top<1f) {
+                    float y=(top+bottom)*.5f;
+                    c.drawPoint(x,y,paint);
+                } else c.drawLine(x,top,x,bottom,paint);
+            }
+        }
     }
 
     /** Two normalized phase traces, not a claim of acoustic alignment at the listener. */

@@ -30,6 +30,7 @@ final class NoiseAlignmentEngine {
     private volatile AudioRecord mic;
     private volatile AudioTrack track;
     volatile NoiseProfile profile;
+    volatile NoiseCaptureWaveform.Snapshot captureWaveform;
     volatile int state=IDLE;
     volatile int error, capturedFrames;
     volatile int captureSeconds=DEFAULT_CAPTURE_SECONDS;
@@ -44,7 +45,7 @@ final class NoiseAlignmentEngine {
         if (worker != null) return;
         final int seconds=Math.max(MIN_CAPTURE_SECONDS,Math.min(MAX_CAPTURE_SECONDS,requestedSeconds));
         captureSeconds=seconds;
-        profile=null; error=0; capturedFrames=0; offset=0; level=0; liveRms=-1;
+        profile=null; captureWaveform=null; error=0; capturedFrames=0; offset=0; level=0; liveRms=-1;
         running=true; state=RECORDING;
         worker=new Thread(() -> capture(seconds),"NoiseProfile");
         worker.start();
@@ -114,6 +115,7 @@ final class NoiseAlignmentEngine {
 
     private void capture(int seconds) {
         AudioRecord r=null;
+        NoiseCaptureWaveform waveform=new NoiseCaptureWaveform(RATE*seconds,480);
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
             r=startMic();
@@ -121,7 +123,7 @@ final class NoiseAlignmentEngine {
             short[] sample=new short[RATE*seconds];
             int at=0;
             boolean nonzero=false;
-            int nextMicCheck=0;
+            int nextMicCheck=0, nextWaveformUpdate=0;
             while (running && at<sample.length) {
                 if (at>=nextMicCheck && Build.VERSION.SDK_INT>=29) {
                     AudioRecordingConfiguration config=r.getActiveRecordingConfiguration();
@@ -137,10 +139,16 @@ final class NoiseAlignmentEngine {
                     return;
                 }
                 for (int i=at; !nonzero && i<at+n; i++) nonzero=sample[i]!=0;
+                waveform.add(sample,at,n);
                 at+=n;
                 capturedFrames=at;
+                if (at>=nextWaveformUpdate) {
+                    captureWaveform=waveform.snapshot();
+                    nextWaveformUpdate=at+RATE/10;
+                }
             }
             closeMic(r); r=null;
+            captureWaveform=waveform.snapshot();
             if (!running || at!=sample.length) return;
             if (!nonzero) {
                 error=R.string.noise_no_input;
@@ -163,6 +171,8 @@ final class NoiseAlignmentEngine {
             }
         } finally {
             closeMic(r);
+            // Keep whatever actually arrived if Stop, microphone loss, or a read error ends capture early.
+            captureWaveform=waveform.snapshot();
             finished();
         }
     }

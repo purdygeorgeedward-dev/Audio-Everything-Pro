@@ -125,3 +125,53 @@ final class NoiseProfile {
         return xx>0 && yy>0 ? xy/Math.sqrt(xx*yy) : 0;
     }
 }
+
+/** Min/max envelope of PCM delivered by the microphone, independent of hum detection. */
+final class NoiseCaptureWaveform {
+    static final class Snapshot {
+        private final short[] low, high;
+        final int totalBins, peak;
+
+        Snapshot(short[] low, short[] high, int totalBins, int peak) {
+            this.low=low; this.high=high; this.totalBins=totalBins; this.peak=peak;
+        }
+
+        int size() { return low.length; }
+        short low(int bin) { return low[bin]; }
+        short high(int bin) { return high[bin]; }
+        double peakDbfs() { return peak==0 ? Double.NEGATIVE_INFINITY : 20*Math.log10(peak/32768.0); }
+    }
+
+    private final int totalFrames;
+    private final short[] low, high;
+    private int frames, used, peak;
+
+    NoiseCaptureWaveform(int totalFrames, int bins) {
+        if (totalFrames<=0 || bins<=0) throw new IllegalArgumentException("Empty capture");
+        this.totalFrames=totalFrames;
+        int size=Math.min(totalFrames,bins);
+        low=new short[size];
+        high=new short[size];
+    }
+
+    // Single capture worker. Only immutable snapshots go to the UI.
+    void add(short[] sample, int start, int count) {
+        for (int i=start; i<start+count; i++) {
+            short v=sample[i];
+            int bin=(int)((long)frames++ * low.length / totalFrames);
+            if (bin==used) {
+                low[bin]=high[bin]=v;
+                used++;
+            } else {
+                if (v<low[bin]) low[bin]=v;
+                if (v>high[bin]) high[bin]=v;
+            }
+            peak=Math.max(peak,Math.abs((int)v));
+        }
+    }
+
+    Snapshot snapshot() {
+        return used==0 ? null : new Snapshot(java.util.Arrays.copyOf(low,used),
+                java.util.Arrays.copyOf(high,used),low.length,peak);
+    }
+}
