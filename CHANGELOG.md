@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.59] - 2026-12-20
+
+- Offer a one-time, skippable playback-detection prompt after the existing first-launch walkthrough.
+- Reuse the picture box's recessed bevel for content panels, including the Web logo grid.
+- Use the Disney+ wordmark and refresh the Jamendo, TED, Prime Video, Paramount+, Tubi and Roku logos.
+- Add Al Jazeera English, ABC News Live, CBS News 24/7, NBC News NOW and Sky News to the Web deck, with bundled logos and publisher live-page links.
+
 ## [1.0.0-beta.58] - 2026-12-20
 
 - Show raw microphone input during Room Noise recording, even without a detected hum profile.
