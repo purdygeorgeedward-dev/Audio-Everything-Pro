@@ -2,13 +2,13 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job before this candidate:** [beta.57 (code 104), CI #76](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50506116116). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest verified build job:** [beta.58 (code 105), CI #77](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50617646265). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0-beta.58](v1.0.0-beta.58.md) | 105 | `release-1.0.0-beta.58` | Raw mic waveform, Podcasts Refresh crash fix, Web raster backups. | CI pending |
+| [1.0.0-beta.58](v1.0.0-beta.58.md) | 105 | `release-1.0.0-beta.58` | Raw mic waveform, Podcasts Refresh crash fix, Web raster backups. | [CI #77 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50617646265) |
 | [1.0.0-beta.57](v1.0.0-beta.57.md) | 104 | `release-1.0.0-beta.57` | Full-width timeline with knob-only seeking. | [CI #76 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50506116116) |
 | [1.0.0-beta.55](v1.0.0-beta.55.md) | 102 | `release-1.0.0-beta.55` | Web deck crash fix (Vimeo, Apple Music, CNN logos); logo fallback; vector path check in CI. | [CI #74 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50433594289) |
 | [1.0.0-beta.54](v1.0.0-beta.54.md) | 101 | `release-1.0.0-beta.54` | Media-only Now Playing volume slider in every mode; first build from the merged main. | [CI #73 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50432700935) |
