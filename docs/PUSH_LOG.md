@@ -1300,3 +1300,22 @@ CI #74 (run 50433594289) passed on main at 55c35ec: release-signed APK (artifact
 ## 2026-12-20 2:14 PM MST · release-1.0.0-beta.59
 
 Dot prepared release notes, README, changelog, release index and app manifest version sequentially. Final build target `36d277f63f3ba59a862c87ceac0476cc1288599b` includes approved playback-detection onboarding, recessed content bevels, corrected logos and five live news pages. [CI #78](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50680681688) passed for `36d277f63f3ba59a862c87ceac0476cc1288599b`: release-signed APK and AAB, 388 assertions passed. No GitHub or Play publication. On-device onboarding, panel appearance and live stream playback are not verified.
+
+## 2026-12-20 15:30 MST · Expand Web → Music destinations (Dot)
+Added 15 publisher links in Music; existing Suno, Udio, Qobuz, Deezer, and all other destinations are preserved. No changes to artwork or playback handling. Services may require sign-in, a subscription, or region support. Catalog tests passed for all 122 unique HTTPS links, keys, category filters, and designated music destinations. No APK built.
+
+- [Mureka](https://www.mureka.ai/explore)
+- [MusicGPT](https://musicgpt.com/explore/playlists)
+- [Soundverse](https://www.soundverse.ai/playlists)
+- [SongGPT](https://songgpt.com/)
+- [AudioPod AI](https://audiopod.ai/radio/)
+- [Anghami](https://play.anghami.com/home)
+- [Audius](https://audius.co/trending)
+- [Mixcloud](https://www.mixcloud.com/genres/)
+- [IDAGIO](https://app.idagio.com/discover)
+- [Presto Music](https://streaming.prestomusic.com/)
+- [LINE MUSIC](https://music.line.me/webapp/today)
+- [QQ Music](https://y.qq.com/)
+- [Free Music Archive](https://freemusicarchive.org/genres)
+- [hearthis.at](https://hearthis.at/)
+- [LivePhish](https://plus.livephish.com/)

@@ -7,7 +7,7 @@ import java.util.Set;
 
 public final class WebDeckSitesTests {
     public static void main(String[] args) {
-        require(WebDeckSites.ALL.size() == 107, "eligible shortcuts are retained");
+        require(WebDeckSites.ALL.size() == 122, "eligible shortcuts are retained");
         Set<String> names = new HashSet<>();
         Set<String> urls = new HashSet<>();
         Set<String> iconKeys = new HashSet<>();
@@ -26,7 +26,7 @@ public final class WebDeckSitesTests {
         }
         require(WebDeckSites.ALL.get(0).name.equals("YouTube") && WebDeckSites.ALL.get(1).name.equals("Suno"),
                 "keep the approved first tiles");
-        require(WebDeckSites.search("  ").size() == 107, "clear search shows the entire catalog");
+        require(WebDeckSites.search("  ").size() == 122, "clear search shows the entire catalog");
         require(WebDeckSites.search("yOuTuBe").size() == 3, "find YouTube variants");
         require(WebDeckSites.search("tubitv.com").get(0).name.equals("Tubi"), "search by host");
         require(WebDeckSites.search("Suno").get(0).url.equals("https://suno.com/explore"), "Suno Explore");
@@ -55,7 +55,32 @@ public final class WebDeckSitesTests {
         require(WebDeckSites.search("DW", WebDeckSites.Category.NEWS).get(0).url.equals("https://www.dw.com/en/live-tv/s-100825"),
                 "DW English live video");
         require(WebDeckSites.search("CNN", WebDeckSites.Category.MUSIC).isEmpty(), "search stays in its category");
-        System.out.println("Web Deck: 107 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
+        String[][] musicLinks = {
+                {"Mureka", "https://www.mureka.ai/explore"},
+                {"MusicGPT", "https://musicgpt.com/explore/playlists"},
+                {"Soundverse", "https://www.soundverse.ai/playlists"},
+                {"SongGPT", "https://songgpt.com/"},
+                {"AudioPod AI", "https://audiopod.ai/radio/"},
+                {"Anghami", "https://play.anghami.com/home"},
+                {"Audius", "https://audius.co/trending"},
+                {"Mixcloud", "https://www.mixcloud.com/genres/"},
+                {"IDAGIO", "https://app.idagio.com/discover"},
+                {"Presto Music", "https://streaming.prestomusic.com/"},
+                {"LINE MUSIC", "https://music.line.me/webapp/today"},
+                {"QQ Music", "https://y.qq.com/"},
+                {"Free Music Archive", "https://freemusicarchive.org/genres"},
+                {"hearthis.at", "https://hearthis.at/"},
+                {"LivePhish", "https://plus.livephish.com/"},
+                {"Qobuz", "https://play.qobuz.com/"},
+                {"Deezer", "https://www.deezer.com/"},
+                {"Udio", "https://www.udio.com/"}
+        };
+        for (String[] link : musicLinks) {
+            require(WebDeckSites.search(link[0], WebDeckSites.Category.MUSIC).stream()
+                    .anyMatch(site -> site.name.equals(link[0]) && site.url.equals(link[1])),
+                    "official MUSIC link: " + link[0]);
+        }
+        System.out.println("Web Deck: 122 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
     }
 
     private static void require(boolean pass, String check) {
