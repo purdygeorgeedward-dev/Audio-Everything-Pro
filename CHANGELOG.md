@@ -7,6 +7,16 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.58] - 2026-12-20
+
+- Show raw microphone input during Room Noise recording, even without a detected hum profile.
+- Fix the Podcasts Refresh adapter crash.
+- Bundle matching bitmap backups for Web logos.
+
+## [1.0.0-beta.57] - 2026-12-19
+
+- Keep the full-width Now Playing timeline; seek by dragging the knob instead of tapping the track.
+
 ## [1.0.0-beta.55] - 2026-12-18
 
 - Fix the crash when the Web deck shows the Vimeo logo; the Apple Music and CNN logos had the same fault and are fixed too.
