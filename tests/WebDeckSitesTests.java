@@ -7,7 +7,7 @@ import java.util.Set;
 
 public final class WebDeckSitesTests {
     public static void main(String[] args) {
-        require(WebDeckSites.ALL.size() == 123, "eligible shortcuts are retained");
+        require(WebDeckSites.ALL.size() == 131, "eligible shortcuts are retained");
         Set<String> names = new HashSet<>();
         Set<String> urls = new HashSet<>();
         Set<String> iconKeys = new HashSet<>();
@@ -20,13 +20,13 @@ public final class WebDeckSitesTests {
             require(urls.add(site.url), "unique URL " + site.url);
             require(iconKeys.add(WebDeckSites.iconKey(site.name)), "unique bundled icon key for " + site.name);
         }
-        for (String name : new String[]{"NPR", "iHeart", "TuneIn", "Radio Garden", "SomaFM", "KROQ",
+        for (String name : new String[]{"NPR", "iHeart", "TuneIn", "SomaFM", "KROQ",
                 "WFMU", "Pocket Casts", "Apple Podcasts", "Radiolab", "This American Life", "Podbean"}) {
             require(WebDeckSites.search(name).isEmpty(), "excluded from Web: " + name);
         }
         require(WebDeckSites.ALL.get(0).name.equals("YouTube") && WebDeckSites.ALL.get(1).name.equals("Suno"),
                 "keep the approved first tiles");
-        require(WebDeckSites.search("  ").size() == 123, "clear search shows the entire catalog");
+        require(WebDeckSites.search("  ").size() == 131, "clear search shows the entire catalog");
         require(WebDeckSites.search("yOuTuBe").size() == 3, "find YouTube variants");
         require(WebDeckSites.search("tubitv.com").get(0).name.equals("Tubi"), "search by host");
         require(WebDeckSites.search("Suno").get(0).url.equals("https://suno.com/explore"), "Suno Explore");
@@ -82,7 +82,23 @@ public final class WebDeckSitesTests {
                     .anyMatch(site -> site.name.equals(link[0]) && site.url.equals(link[1])),
                     "official MUSIC link: " + link[0]);
         }
-        System.out.println("Web Deck: 123 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
+        require(WebDeckSites.search("PixVerse", WebDeckSites.Category.VIDEO).stream()
+                .anyMatch(site -> site.name.equals("PixVerse") && site.url.equals("https://app.pixverse.ai/discover/285")), "official PixVerse link");
+        require(WebDeckSites.search("Hailuo AI", WebDeckSites.Category.VIDEO).stream()
+                .anyMatch(site -> site.name.equals("Hailuo AI") && site.url.equals("https://hailuoai.video/ai-video-generator-trend")), "official Hailuo AI link");
+        require(WebDeckSites.search("Runway Watch", WebDeckSites.Category.VIDEO).stream()
+                .anyMatch(site -> site.name.equals("Runway Watch") && site.url.equals("https://watch.runwayml.com/")), "official Runway Watch link");
+        require(WebDeckSites.search("KEXP", WebDeckSites.Category.MUSIC).stream()
+                .anyMatch(site -> site.name.equals("KEXP") && site.url.equals("https://www.kexp.org/watch/")), "official KEXP link");
+        require(WebDeckSites.search("Radio Garden", WebDeckSites.Category.MUSIC).stream()
+                .anyMatch(site -> site.name.equals("Radio Garden") && site.url.equals("https://radio.garden/browse")), "official Radio Garden link");
+        require(WebDeckSites.search("9GAG", WebDeckSites.Category.VIDEO).stream()
+                .anyMatch(site -> site.name.equals("9GAG") && site.url.equals("https://9gag.com/")), "official 9GAG link");
+        require(WebDeckSites.search("Instagram Reels", WebDeckSites.Category.VIDEO).stream()
+                .anyMatch(site -> site.name.equals("Instagram Reels") && site.url.equals("https://www.instagram.com/reels/")), "official Instagram Reels link");
+        require(WebDeckSites.search("IMDb Trailers", WebDeckSites.Category.VIDEO).stream()
+                .anyMatch(site -> site.name.equals("IMDb Trailers") && site.url.equals("https://www.imdb.com/trailers/")), "official IMDb Trailers link");
+        System.out.println("Web Deck: 131 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
     }
 
     private static void require(boolean pass, String check) {

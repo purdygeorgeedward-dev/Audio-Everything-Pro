@@ -145,7 +145,15 @@ final class WebDeckSites {
         new Site(Category.NEWS, "CBS News 24/7", "https://www.cbsnews.com/live/"),
         new Site(Category.NEWS, "NBC News NOW", "https://www.nbcnews.com/now"),
         new Site(Category.NEWS, "Sky News", "https://news.sky.com/watch-live"),
-        new Site(Category.VIDEO, "Civitai", "https://civitai.com/")
+        new Site(Category.VIDEO, "Civitai", "https://civitai.com/"),
+        new Site(Category.VIDEO, "PixVerse", "https://app.pixverse.ai/discover/285"),
+        new Site(Category.VIDEO, "Hailuo AI", "https://hailuoai.video/ai-video-generator-trend"),
+        new Site(Category.VIDEO, "Runway Watch", "https://watch.runwayml.com/"),
+        new Site(Category.MUSIC, "KEXP", "https://www.kexp.org/watch/"),
+        new Site(Category.MUSIC, "Radio Garden", "https://radio.garden/browse"),
+        new Site(Category.VIDEO, "9GAG", "https://9gag.com/"),
+        new Site(Category.VIDEO, "Instagram Reels", "https://www.instagram.com/reels/"),
+        new Site(Category.VIDEO, "IMDb Trailers", "https://www.imdb.com/trailers/")
     ));
 
     static List<Site> search(String query) {
