@@ -2,6 +2,7 @@ package com.buddyapps.kokerqualizer;
 
 import android.content.Context;
 import android.media.AudioAttributes;
+import android.media.AudioDeviceInfo;
 import android.media.AudioFocusRequest;
 import android.media.AudioFormat;
 import android.media.AudioManager;
@@ -14,6 +15,7 @@ import android.os.Handler;
 import android.util.Log;
 import android.os.Looper;
 import android.os.Process;
+import android.os.SystemClock;
 
 /** Foreground-only experiment. The microphone is never routed into the speaker. */
 final class NoiseAlignmentEngine {
@@ -80,13 +82,15 @@ final class NoiseAlignmentEngine {
 
     void gain(float value) { level=Math.max(0,Math.min(1,value)); }
 
-    private AudioRecord startMic() {
+    private AudioRecord startMic(boolean speakerphone) {
         int bytes=AudioRecord.getMinBufferSize(RATE,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
         if (bytes<=0) throw new IllegalStateException("Microphone format unavailable");
         boolean raw=manager!=null && "true".equalsIgnoreCase(
                 manager.getProperty(AudioManager.PROPERTY_SUPPORT_AUDIO_SOURCE_UNPROCESSED));
         int preferred=raw ? MediaRecorder.AudioSource.UNPROCESSED : MediaRecorder.AudioSource.VOICE_RECOGNITION;
-        for (int source : new int[]{preferred, MediaRecorder.AudioSource.MIC}) {
+        int[] sources=speakerphone ? new int[]{MediaRecorder.AudioSource.VOICE_COMMUNICATION}
+                : new int[]{preferred, MediaRecorder.AudioSource.MIC};
+        for (int source : sources) {
             AudioRecord r=null;
             boolean started=false;
             try {
@@ -104,7 +108,7 @@ final class NoiseAlignmentEngine {
                 }
                 return r;
             } catch (RuntimeException e) {
-                if (source==MediaRecorder.AudioSource.MIC) throw e;
+                if (speakerphone || source==MediaRecorder.AudioSource.MIC) throw e;
                 Log.d("NoiseAlignment","Preferred microphone source failed; trying MIC",e);
             } finally {
                 if (!started) closeMic(r);
@@ -115,27 +119,46 @@ final class NoiseAlignmentEngine {
 
     private void capture(int seconds) {
         AudioRecord r=null;
+        NoiseSpeakerphoneCapture route=null;
         NoiseCaptureWaveform waveform=new NoiseCaptureWaveform(RATE*seconds,480);
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_AUDIO);
-            r=startMic();
+            if (!running) return;
+            route=NoiseSpeakerphoneCapture.open(manager);
+            long settleUntil=SystemClock.elapsedRealtime()+500;
+            while (running && !route.stillActive() && SystemClock.elapsedRealtime()<settleUntil)
+                SystemClock.sleep(25);
+            if (!running) return;
+            if (!route.stillActive()) throw new NoiseSpeakerphoneCapture.Unavailable();
+            r=startMic(true);
             if (r==null) return;
             short[] sample=new short[RATE*seconds];
             int at=0;
             boolean nonzero=false;
             int nextMicCheck=0, nextWaveformUpdate=0;
             while (running && at<sample.length) {
-                if (at>=nextMicCheck && Build.VERSION.SDK_INT>=29) {
-                    AudioRecordingConfiguration config=r.getActiveRecordingConfiguration();
-                    if (config!=null && config.isClientSilenced()) {
-                        error=R.string.noise_input_silenced;
+                if (at>=nextMicCheck) {
+                    if (!route.stillActive()) {
+                        error=R.string.noise_capture_route_lost;
                         return;
+                    }
+                    if (Build.VERSION.SDK_INT>=29) {
+                        AudioRecordingConfiguration config=r.getActiveRecordingConfiguration();
+                        if (config!=null && config.isClientSilenced()) {
+                            error=R.string.noise_input_silenced;
+                            return;
+                        }
                     }
                     nextMicCheck=at+RATE/4;
                 }
                 int n=r.read(sample,at,Math.min(960,sample.length-at),AudioRecord.READ_BLOCKING);
                 if (n<=0) {
                     if (running) throw new IllegalStateException("Microphone read failed: "+n);
+                    return;
+                }
+                AudioDeviceInfo input=r.getRoutedDevice();
+                if (input==null || input.getType()!=AudioDeviceInfo.TYPE_BUILTIN_MIC) {
+                    error=R.string.noise_capture_route_lost;
                     return;
                 }
                 for (int i=at; !nonzero && i<at+n; i++) nonzero=sample[i]!=0;
@@ -148,6 +171,7 @@ final class NoiseAlignmentEngine {
                 }
             }
             closeMic(r); r=null;
+            route.close(); route=null;
             captureWaveform=waveform.snapshot();
             if (!running || at!=sample.length) return;
             if (!nonzero) {
@@ -164,6 +188,8 @@ final class NoiseAlignmentEngine {
                 profile=p;
                 if (p==null) error=R.string.noise_no_profile;
             }
+        } catch (NoiseSpeakerphoneCapture.Unavailable e) {
+            if (running) error=R.string.noise_speakerphone_unavailable;
         } catch (RuntimeException e) {
             if (running) {
                 Log.w("NoiseAlignment","Could not capture microphone samples",e);
@@ -171,6 +197,7 @@ final class NoiseAlignmentEngine {
             }
         } finally {
             closeMic(r);
+            if (route!=null) route.close();
             // Keep whatever actually arrived if Stop, microphone loss, or a read error ends capture early.
             captureWaveform=waveform.snapshot();
             finished();
@@ -200,7 +227,7 @@ final class NoiseAlignmentEngine {
                     .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY).build();
             track=t;
             if (t.getState()!=AudioTrack.STATE_INITIALIZED) throw new IllegalStateException("Audio output unavailable");
-            r=startMic();
+            r=startMic(false);
             if (r==null || !running) return;
             t.play();
             short[] out=new short[240], in=new short[960];

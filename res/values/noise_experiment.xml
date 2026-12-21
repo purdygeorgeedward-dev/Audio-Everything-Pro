@@ -39,4 +39,6 @@
     <string name="noise_record_failed">Could not start or read the microphone.</string>
     <string name="noise_route_changed">Audio output changed; start the test again.</string>
     <string name="noise_play_failed">Could not run the alignment test.</string>
+    <string name="noise_speakerphone_unavailable">Could not use the speakerphone mic with media muted. No recording started.</string>
+    <string name="noise_capture_route_lost">Speakerphone mic or media mute changed. Recording stopped.</string>
 </resources>
