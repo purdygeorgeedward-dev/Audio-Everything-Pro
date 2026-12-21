@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.60] - 2026-12-21
+
+- Replace the built-in Phone Speaker EQ with George’s exact ten-band curve. Leave custom EQ curves, effect settings and route assignments intact.
+- Expand the Web catalog with Civitai, PixVerse, Hailuo AI, Runway Watch, 9GAG, Instagram Reels, IMDb Trailers, KEXP and Radio Garden, alongside the approved music and news additions.
+- For the Room Noise recording experiment only, silence app/media playback, request the built-in microphone through the speakerphone route, and ask Android to turn off its noise suppressor for that recording session.
+- Keep the existing Now Playing knob-only seek behavior.
+
 ## [1.0.0-beta.59] - 2026-12-20
 
 - Offer a one-time, skippable playback-detection prompt after the existing first-launch walkthrough.
