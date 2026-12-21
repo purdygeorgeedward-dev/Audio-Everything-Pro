@@ -7,6 +7,14 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0-beta.61] - 2026-12-21
+
+- Privacy policy link in the ⋮ menu and on the subscription screen (Google Play User Data policy requires one inside the app).
+- Web deck brand logos removed: none were cleared for use in a paid app. Each tile shows the service name.
+- Microphone explanation says audio stays in memory and nothing is saved or sent (the noise tools record into memory).
+- Store assets for Play: 32-bit Play icon, 1024x500 feature graphic, phone screenshots as PNG; draft listing text and Data safety answers.
+- NOTICE and PRIVACY.md corrected: crash report file, cover lookup default, station logos, Web deck.
+
 ## [1.0.0-beta.60] - 2026-12-21
 
 - Replace the built-in Phone Speaker EQ with George’s exact ten-band curve. Leave custom EQ curves, effect settings and route assignments intact.

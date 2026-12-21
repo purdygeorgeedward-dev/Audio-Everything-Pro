@@ -57,7 +57,9 @@ Station lists come from Radio Browser (https://www.radio-browser.info/), a
 free, open community directory whose API page says it may be used "in free and
 non free software" (read Dec 7, 2026). Station names and streams belong to the
 stations; the app only lists and plays them and does not record or store
-streams. Station logos are not shown.
+streams. Since Dec 14, 2026 the Radio list shows each station's own logo, loaded from
+the address the directory lists for that station. (Dec 7 text: "Station logos
+are not shown.")
 
 Podcast search (Podcast Index, added Dec 11, 2026)
 --------------------------------------------------
@@ -75,8 +77,17 @@ embedded cover is looked up by artist and album (or single) title in
 MusicBrainz (https://musicbrainz.org/), and its front cover is loaded from the
 Cover Art Archive (https://coverartarchive.org/). MusicBrainz core data is
 CC0; the Cover Art Archive says "All images are copyrighted by their
-respective copyright owners" (both read Dec 12, 2026). The lookup is off by
-default and sends no audio, file paths or account data.
+respective copyright owners" (both read Dec 12, 2026). Since Dec 2026 the lookup
+is on by default (res/values/strings.xml cover_lookup_default) and can be turned
+off in Player > Settings. It sends no audio, file paths or account data.
+
+Web deck (Player > Web)
+-----------------------
+The Web deck lists links to other services' public websites and opens them in
+the phone's browser. Service names are trademarks of their owners and are used
+only to name the link; there is no affiliation with, endorsement by, or
+sponsorship from any of them. On Dec 21, 2026 the bundled brand logos were
+removed (not cleared for use in a paid app); each tile shows the service name.
 
 Visualizer (Butterchurn, added Dec 11, 2026)
 --------------------------------------------

@@ -13,7 +13,9 @@
 
     <!-- Permission rationale (audit P5-5) -->
     <string name="perm_audio_title">Microphone access</string>
-    <string name="perm_audio_why">The microphone is used to draw the live spectrum, waveform and bass-reactive glow, and to measure your speakers in the Mic Measurement Assistant. Nothing is recorded, stored or sent anywhere.</string>
+    <!-- 2026-12-21: wording matches PRIVACY.md (the noise tool records into memory). Old:
+    <string name="perm_audio_why">The microphone is used to draw the live spectrum, waveform and bass-reactive glow, and to measure your speakers in the Mic Measurement Assistant. Nothing is recorded, stored or sent anywhere.</string> -->
+    <string name="perm_audio_why">The microphone is used to draw the live spectrum, waveform and bass-reactive glow, to measure your speakers in the Mic Measurement Assistant, and by the noise tools you start yourself. Audio stays in memory on your phone: nothing is saved or sent anywhere.</string>
     <string name="perm_audio_without">Without it the spectrum, wave and VU meter stay flat. The equalizer keeps working.</string>
     <string name="perm_bt_title">Nearby devices access</string>
     <!-- 2026-12-08 renamed; old: <string name="perm_bt_why">Kokerqualizer reads the name of the connected car stereo or speaker so it can apply your saved preset automatically. It never scans for or pairs devices.</string> -->
@@ -28,7 +30,7 @@
     <string name="perm_continue">Continue</string>
     <!-- 2026-12-14: first-launch permissions walkthrough -->
     <string name="perm_walk_title">Permissions</string>
-    <string name="perm_walk_body">Android will ask for these next. Each one is optional, and you can change them later in your phone\'s settings.\n\nNotifications: the controls that stay on screen while the equalizer or player runs.\n\nMicrophone: the live spectrum and the speaker measurement. Nothing is recorded or sent.\n\nMusic and audio: your music library in the player.\n\nNearby devices: the name of the connected car or speaker, so its preset switches on by itself.</string>
+    <string name="perm_walk_body">Android will ask for these next. Each one is optional, and you can change them later in your phone\'s settings.\n\nNotifications: the controls that stay on screen while the equalizer or player runs.\n\nMicrophone: the live spectrum and the speaker measurement. Nothing is saved or sent.\n\nMusic and audio: your music library in the player.\n\nNearby devices: the name of the connected car or speaker, so its preset switches on by itself.</string>
     <string name="perm_not_now">Not now</string>
     <string name="perm_playback_detection_title">Playback detection</string>
     <string name="perm_playback_detection_body">To show what is playing in other apps and use their playback controls, allow Notification access for Audio Everything Pro in Android settings. You can skip this and still use the equalizer and local player.</string>
@@ -288,6 +290,10 @@
     <string name="pro_menu_tools">All tools</string>
     <!-- 2026-12-08: licenses and credits screen -->
     <string name="pro_menu_licenses">Licenses and credits</string>
+    <!-- 2026-12-21: Google Play User Data policy needs a privacy policy link inside the app too. -->
+    <string name="pro_menu_privacy">Privacy policy</string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/main/docs/PRIVACY.md</string>
+    <string name="privacy_no_browser">No app can open the privacy policy. It is at %1$s</string>
     <!-- 2026-12-11: push-to-talk loudspeaker (experiment) -->
     <string name="loudspeaker_title">Loudspeaker (test)</string>
     <string name="loudspeaker_note">Hold the button to talk through the speaker with your EQ. Let go to stop. Headphones, or a separate speaker away from the phone, stop howling.</string>

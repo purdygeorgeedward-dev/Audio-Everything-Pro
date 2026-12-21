@@ -526,6 +526,8 @@ class ProUiController {
     /** 2026-12-13: Google Play subscription. */
     private static final int M_SUBSCRIPTION = 11;
     private static final int M_NOISE_ALIGNMENT = 12;
+    // 2026-12-21: privacy policy link (Google Play User Data policy).
+    private static final int M_PRIVACY = 13;
 
     private void showOverflow(View anchor) {
         PopupMenu pm = new PopupMenu(act, anchor, Gravity.END);
@@ -549,6 +551,7 @@ class ProUiController {
         m.add(0, M_NOISE_ALIGNMENT, 9, R.string.noise_experiment_title);
         m.add(0, M_SUBSCRIPTION, 10, R.string.pro_menu_subscription);
         m.add(0, M_LICENSES, 11, R.string.pro_menu_licenses);
+        m.add(0, M_PRIVACY, 12, R.string.pro_menu_privacy);
         pm.setOnMenuItemClickListener(item -> {
             switch (item.getItemId()) {
                 case M_POWER: togglePower(); return true;
@@ -563,6 +566,7 @@ class ProUiController {
                 case M_ADVANCED: host.setAdvancedShown(true); return true;
                 case M_TOOLS: host.openDrawer(); return true;
                 case M_LICENSES: LicensesDialog.show(act); return true;
+                case M_PRIVACY: PrivacyPolicy.open(act); return true;
                 case M_SUBSCRIPTION: SubscriptionDialog.show(act); return true;
                 case M_TEXT_SIZE: playerPage.showPlaylistTextSize(); return true;
                 case M_LOUDSPEAKER: LoudspeakerDialog.show(act, store.getSettings().uiAccent); return true;

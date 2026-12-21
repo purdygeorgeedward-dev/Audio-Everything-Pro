@@ -4,6 +4,8 @@
 
 Snapshot: 18 December 2026
 
+**21 December 2026:** main fast-forwarded to beta.61 (code 108), the Play readiness build: privacy policy link in the app, Web deck brand logos removed (names only), store assets in store/. What is left before upload is the owner's Play Console work, listed in [PLAY_READINESS_2026-12-21.md](PLAY_READINESS_2026-12-21.md). App code now lives on main again; release branches mark each build.
+
 ## Source and delivery
 [Repository](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro). <!-- 2026-12-18 old: Use a named release/review branch, not main, for the current app. -->
 As of 18 December 2026 7:40 PM MST, main holds the current app code: beta.53 plus the media-only Now Playing volume slider (`a456042`) and the localization notes. Build from main. [Beta .51 CI](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50245391644) produced signed APK and AAB from `6570e8a2d6e8a4b8cece1ad927a72e44e8daf281`; [separate .51 release notes](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/6570e8a2d6e8a4b8cece1ad927a72e44e8daf281/docs/releases/v1.0.0-beta.51.md). The latest approved review source is `fix/aep50-phone-refinements` at `1efdda32677ce240d4d5fdeb6feecbdf82ff3200`: modest inner metallic bevel refinement in `ProPlayerViews.RecessedScreen`, with color and shading following the edge instead of a thick black outline. George approved the more subtle preview.

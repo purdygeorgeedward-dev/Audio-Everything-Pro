@@ -46,7 +46,8 @@ Bluetooth **MAC addresses** are stored in the rules so the app can recognise you
 backups deliberately omit raw MACs (2.0.2 changelog). Deleting app data or uninstalling removes
 everything listed above.
 
-Diagnostics never touch the disk or the network. [`KokerLog`](../java/com/buddyapps/kokerqualizer/KokerLog.java)
+<!-- 2026-12-21: the crash logger (beta.39) writes to disk; the old first sentence said diagnostics never did. Old: "Diagnostics never touch the disk or the network." -->
+Crash reports: when the app crashes, the error text (app version, phone model, Android version and the stack trace) is saved to one file in the app's private storage (`files/last-crash.txt`) and shown on the next launch, where you can copy it or delete it. It is never sent anywhere by the app. Other diagnostics never touch the disk or the network. [`KokerLog`](../java/com/buddyapps/kokerqualizer/KokerLog.java)
 ([audit P2-1](AUDIT-2026-12-04.md#p2-1)) keeps at most 40 recent recoverable errors — a tag, a short
 message and an exception class — in RAM for the life of the process, so the Audio Health Check can
 show why an effect failed. It is cleared when the process dies, is not exported, and is never sent
@@ -147,6 +148,13 @@ When you open Radio, search, or tap a station, the app makes these requests:
 Any of these servers sees your IP address, as with any web request. The player only plays: it never
 records, downloads or saves a stream. Favorites and stations you add are stored in private app
 storage.
+
+## Web deck
+
+<!-- 2026-12-21 -->
+Player > Web lists links to other services' websites. Tapping one opens it in your browser; the app
+sends nothing to those sites itself and keeps no record of what you open. What you do on those sites
+is covered by their own privacy policies.
 
 ## Subscriptions
 

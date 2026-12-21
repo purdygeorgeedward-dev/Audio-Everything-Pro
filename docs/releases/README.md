@@ -8,6 +8,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0-beta.61](v1.0.0-beta.61.md) | 108 | `release-1.0.0-beta.61` | Play readiness: privacy policy link, Web deck brand logos removed, store assets. | CI pending |
 | [1.0.0-beta.60](v1.0.0-beta.60.md) | 107 | `release-1.0.0-beta.60` | Phone Speaker EQ, new Web catalog links, and Room Noise capture changes. | [CI #79 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50876158156) |
 | [1.0.0-beta.59](v1.0.0-beta.59.md) | 106 | `release-1.0.0-beta.59` | First-launch playback detection, content bevels, corrected logos, five live news links. | [CI #78 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50680681688) |
 | [1.0.0-beta.58](v1.0.0-beta.58.md) | 105 | `release-1.0.0-beta.58` | Raw mic waveform, Podcasts Refresh crash fix, Web raster backups. | [CI #77 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50617646265) |

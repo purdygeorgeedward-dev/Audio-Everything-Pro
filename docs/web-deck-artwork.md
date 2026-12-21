@@ -1,5 +1,7 @@
 # Web deck artwork
 
+**2026-12-21 (beta.61): every bundled brand logo was removed** (res/drawable/web_logo_*.xml, assets/web-deck-icons/, assets/web-deck-vector-fallbacks/). This page itself says the sources are not clearance for redistribution, and the owner's rule is that anything not cleared for commercial use is pulled. Google Play's intellectual property policy also advises against using another party's logos without permission. Each tile now shows the service name (the existing text fallback). The table below is history; to bring a logo back, get the brand owner's permission first and restore the file from git (deleted in the beta.61 commit).
+
 The catalog includes 102 preset browser destinations (100 media shortcuts plus CNN and DW in News), curated for playback rather than ranked by traffic. The artwork is a separate asset set.
 
 The largest icon target is 512 physical pixels. Compatible SVG originals are compiled into Android vector drawables without keeping redundant PNGs. Raster-only marks keep their original aspect ratio and never exceed 512 px on either axis. Smaller publisher marks are bundled at original resolution and enlarged with nearest-neighbor sampling when a tile exceeds that size. Downsampling uses Lanczos-3 with premultiplied alpha to keep transparent edges clean. Their proportions are preserved. Initials are used only where suitable artwork is still missing. No artwork is fetched at runtime.

@@ -86,6 +86,13 @@ final class SubscriptionDialog implements ProSubscription.Listener {
         note.setSingleLine(false);
         col.addView(note, ProPages.fullWidth(act, 12));
 
+        // 2026-12-21: privacy policy link, reachable from the paywall (Google Play User Data policy).
+        TextView privacy = ProPages.label(act, act.getString(R.string.pro_menu_privacy), 12.5f, accent, 0);
+        privacy.setPaintFlags(privacy.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        privacy.setPadding(0, ProTheme.dpi(act, 6), 0, ProTheme.dpi(act, 6));
+        privacy.setOnClickListener(v -> PrivacyPolicy.open(act));
+        col.addView(privacy, ProPages.fullWidth(act, 4));
+
         error = ProPages.label(act, "", 12.5f, accent, 0);
         error.setSingleLine(false);
         error.setVisibility(View.GONE);
