@@ -30,6 +30,8 @@ final class NoiseAlignmentEngine {
     private volatile boolean running;
     private volatile Thread worker;
     private volatile AudioRecord mic;
+    // Owned by the capture worker; keep the effect attached through the whole recording.
+    private NoiseCaptureSuppression suppression;
     private volatile AudioTrack track;
     volatile NoiseProfile profile;
     volatile NoiseCaptureWaveform.Snapshot captureWaveform;
@@ -101,9 +103,11 @@ final class NoiseAlignmentEngine {
                     mic=r;
                     if (r.getState()!=AudioRecord.STATE_INITIALIZED)
                         throw new IllegalStateException("Microphone unavailable");
+                    if (speakerphone) suppression=NoiseCaptureSuppression.attach(r.getAudioSessionId());
                     r.startRecording();
                     if (r.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)
                         throw new IllegalStateException("Microphone did not start");
+                    if (suppression!=null) suppression.ensureOff();
                     started=true;
                 }
                 return r;
@@ -285,8 +289,13 @@ final class NoiseAlignmentEngine {
 
     private void closeMic(AudioRecord r) {
         mic=null;
+        NoiseCaptureSuppression filter=suppression;
+        suppression=null;
         if (r!=null) {
             try { r.stop(); } catch (RuntimeException ignored) {}
+        }
+        if (filter!=null) filter.close();
+        if (r!=null) {
             try { r.release(); } catch (RuntimeException ignored) {}
         }
     }
