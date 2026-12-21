@@ -34,6 +34,9 @@ public class EqStore {
     // 2026-12-13: Gothic genre card (owner: "Can we have a preset for Gothic ? Nobody does that.").
     private static final String KEY_GOTHIC_MIGRATED = "genre_gothic_v1";
     private static final String GOTHIC_ID = "genre_gothic";
+    private static final String KEY_PHONE_SPEAKER_CURVE_MIGRATED = "phone_speaker_curve_v2";
+    private static final float[] LEGACY_PHONE_SPEAKER_BANDS = {-2f, 1f, 2.5f, 2f, 1.5f, 2f, 3.5f, 4f, 3f, 2f};
+    private static final float[] PHONE_SPEAKER_BANDS = {4.3f, 10f, 13.9f, 12f, 13.5f, 8.8f, 5.5f, -0.7f, -1.6f, -3f};
 
     public static final int DEFAULT_ACCENT = 0xFF39FF14; // Neon Shocking Green!
 
@@ -756,6 +759,8 @@ public class EqStore {
         if (presets.isEmpty()) {
             presets.addAll(createDefaultPresets());
         }
+        boolean migratePhoneSpeaker = !prefs.getBoolean(KEY_PHONE_SPEAKER_CURVE_MIGRATED, false);
+        if (migratePhoneSpeaker) migrateLegacyPhoneSpeakerCurve(findPreset("phone_speaker"));
         boolean migratePop = !prefs.getBoolean(KEY_POP_MIGRATED, false);
         if (migratePop && findPreset(POP_ID) == null) presets.add(popPreset());
         // 2026-12-13: existing installs get the Gothic card once; deleting it later sticks.
@@ -824,7 +829,7 @@ public class EqStore {
         }
         // The migration marker and preset are written in the same preferences transaction.
         // if (migratePop) save();
-        if (migratePop || migrateGothic) save();
+        if (migratePop || migrateGothic || migratePhoneSpeaker) save();
         if (settings.presetLocked) captureLockedSnapshot();
     }
 
@@ -913,6 +918,7 @@ public class EqStore {
                 .putString(KEY_SETTINGS, settingsSnap.toJson().toString())
                 .putBoolean(KEY_POP_MIGRATED, true)
                 .putBoolean(KEY_GOTHIC_MIGRATED, true)
+                .putBoolean(KEY_PHONE_SPEAKER_CURVE_MIGRATED, true)
                 .apply();
     }
 
@@ -1770,6 +1776,17 @@ public class EqStore {
         }
     }
 
+    /** Upgrade only the untouched factory curve, preserving effects, route bindings and custom EQ. */
+    private static void migrateLegacyPhoneSpeakerCurve(EqPreset preset) {
+        if (preset == null || !preset.builtIn || !"phone_speaker".equals(preset.id)
+                || !Arrays.equals(LEGACY_PHONE_SPEAKER_BANDS, preset.bands10)
+                || !Arrays.equals(resample10To15(LEGACY_PHONE_SPEAKER_BANDS), preset.bands15)) {
+            return;
+        }
+        preset.bands10 = Arrays.copyOf(PHONE_SPEAKER_BANDS, PHONE_SPEAKER_BANDS.length);
+        preset.bands15 = resample10To15(preset.bands10);
+    }
+
     private static List<EqPreset> createDefaultPresets() {
         List<EqPreset> list = new ArrayList<>();
 
@@ -1778,7 +1795,7 @@ public class EqStore {
                 0f, BASS_TIGHT, 0f, 0f, 55f, 0f, false));
 
         list.add(make("phone_speaker", "Phone Speaker", DEFAULT_ACCENT, true, true, false,
-                new float[]{-2f, 1f, 2.5f, 2f, 1.5f, 2f, 3.5f, 4f, 3f, 2f},
+                PHONE_SPEAKER_BANDS,
                 18f, BASS_TIGHT, 35f, 2f, 70f, 15f, false));
 
         list.add(make("car_bass", "Car Bass", DEFAULT_ACCENT, true, true, true,
