@@ -1,5 +1,10 @@
 # Audio Equalizer Pro developer journal
 
+## 2026-12-21 · AEPro beta.60
+
+[CI #79](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50876158156) passed at `6fa4e203eb0bc329027c6c44a2c037545655e225`: release-signed APK and AAB, 388 core assertions, 12 timeline checks, and noise-profile tests. Both artifact checksums match. The APK signer matches beta.59. Source target for this build is `6fa4e203eb0bc329027c6c44a2c037545655e225`. No public publication.
+
+
 1. **Questions are not instructions.** Answer questions without changing code, behavior, settings, assets, or build and release state unless the owner separately directs the change.
 
 ## 2026-12-20 · Dot · Audio Everything Pro beta.59 owner build (MST)
