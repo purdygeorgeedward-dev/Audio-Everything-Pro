@@ -7,7 +7,7 @@ import java.util.Set;
 
 public final class WebDeckSitesTests {
     public static void main(String[] args) {
-        require(WebDeckSites.ALL.size() == 122, "eligible shortcuts are retained");
+        require(WebDeckSites.ALL.size() == 123, "eligible shortcuts are retained");
         Set<String> names = new HashSet<>();
         Set<String> urls = new HashSet<>();
         Set<String> iconKeys = new HashSet<>();
@@ -26,10 +26,12 @@ public final class WebDeckSitesTests {
         }
         require(WebDeckSites.ALL.get(0).name.equals("YouTube") && WebDeckSites.ALL.get(1).name.equals("Suno"),
                 "keep the approved first tiles");
-        require(WebDeckSites.search("  ").size() == 122, "clear search shows the entire catalog");
+        require(WebDeckSites.search("  ").size() == 123, "clear search shows the entire catalog");
         require(WebDeckSites.search("yOuTuBe").size() == 3, "find YouTube variants");
         require(WebDeckSites.search("tubitv.com").get(0).name.equals("Tubi"), "search by host");
         require(WebDeckSites.search("Suno").get(0).url.equals("https://suno.com/explore"), "Suno Explore");
+        require(WebDeckSites.search("Civitai", WebDeckSites.Category.VIDEO).size() == 1
+                && WebDeckSites.search("civitai.com").get(0).url.equals("https://civitai.com/"), "official Civitai shortcut");
         require(WebDeckSites.search("not-a-media-site.example").isEmpty(), "no match does not show other links");
         for (WebDeckSites.Category category : WebDeckSites.Category.values()) {
             require(!WebDeckSites.search("", category).isEmpty(), "nonempty category " + category);
@@ -80,7 +82,7 @@ public final class WebDeckSitesTests {
                     .anyMatch(site -> site.name.equals(link[0]) && site.url.equals(link[1])),
                     "official MUSIC link: " + link[0]);
         }
-        System.out.println("Web Deck: 122 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
+        System.out.println("Web Deck: 123 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
     }
 
     private static void require(boolean pass, String check) {

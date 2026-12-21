@@ -144,7 +144,8 @@ final class WebDeckSites {
         new Site(Category.NEWS, "ABC News Live", "https://abcnews.com/Live"),
         new Site(Category.NEWS, "CBS News 24/7", "https://www.cbsnews.com/live/"),
         new Site(Category.NEWS, "NBC News NOW", "https://www.nbcnews.com/now"),
-        new Site(Category.NEWS, "Sky News", "https://news.sky.com/watch-live")
+        new Site(Category.NEWS, "Sky News", "https://news.sky.com/watch-live"),
+        new Site(Category.VIDEO, "Civitai", "https://civitai.com/")
     ));
 
     static List<Site> search(String query) {
