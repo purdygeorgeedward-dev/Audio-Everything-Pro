@@ -2,13 +2,13 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [beta.59 (code 106), CI #78](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50680681688). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest verified build job:** [beta.60 (code 107), CI #79](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50876158156). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0-beta.60](v1.0.0-beta.60.md) | 107 | `release-1.0.0-beta.60` | Phone Speaker EQ, new Web catalog links, and Room Noise capture changes. | Build pending. |
+| [1.0.0-beta.60](v1.0.0-beta.60.md) | 107 | `release-1.0.0-beta.60` | Phone Speaker EQ, new Web catalog links, and Room Noise capture changes. | [CI #79 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50876158156) |
 | [1.0.0-beta.59](v1.0.0-beta.59.md) | 106 | `release-1.0.0-beta.59` | First-launch playback detection, content bevels, corrected logos, five live news links. | [CI #78 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50680681688) |
 | [1.0.0-beta.58](v1.0.0-beta.58.md) | 105 | `release-1.0.0-beta.58` | Raw mic waveform, Podcasts Refresh crash fix, Web raster backups. | [CI #77 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50617646265) |
 | [1.0.0-beta.57](v1.0.0-beta.57.md) | 104 | `release-1.0.0-beta.57` | Full-width timeline with knob-only seeking. | [CI #76 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50506116116) |
