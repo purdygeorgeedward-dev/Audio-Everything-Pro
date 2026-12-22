@@ -7,8 +7,8 @@
 A native Android equalizer, music player, internet radio and podcast player by **Purdy Design**, inspired by classic hi-fi components. Brushed-metal panels, illuminated controls, analog-style VU meters and a customizable accent color bring the stereo experience to your phone.
 
 <p align="center">
-<img src="screenshots/volume.jpg" width="31%" alt="Volume dial and stereo VU meters">
-<img src="screenshots/equalizer.jpg" width="31%" alt="Ten-band graphic equalizer">
+<img src="screenshots/volume.jpg" width="31%" alt="Volume dial and boost control">
+<img src="screenshots/equalizer.jpg" width="31%" alt="Ten-band equalizer with the Phone Speaker preset">
 <img src="screenshots/presets.jpg" width="31%" alt="Genre preset library">
 </p>
 
@@ -24,9 +24,13 @@ When the built-in player is idle, the Player follows whichever app is playing (w
 <!-- 2026-12-13 old: Control compatible external media sessions, such as Spotify. --> Discover podcasts, search by show or creator, and follow favorites. The Podcasts screen streams public episodes over http or https and remembers where you stopped. You can still add a show by feed URL.
 
 <p align="center">
-<img src="screenshots/now-playing.jpg" width="31%" alt="Now playing with album artwork">
-<img src="screenshots/playback-controls.jpg" width="31%" alt="Playback controls and spectrum display">
-<img src="screenshots/radio.jpg" width="31%" alt="Internet radio player and station list">
+<img src="screenshots/external-player.jpg" width="38%" alt="External playback deck and navigation">
+<img src="screenshots/playback-controls.jpg" width="38%" alt="Expanded transport controls and volume slider">
+</p>
+
+<p align="center">
+<img src="screenshots/radio.jpg" width="38%" alt="Internet radio station list with station logos">
+<img src="screenshots/podcast-discovery.jpg" width="38%" alt="Featured podcasts and search">
 </p>
 
 ### Playlist editor
@@ -34,24 +38,15 @@ When the built-in player is idle, the Player follows whichever app is playing (w
 Drag the column dividers in the header to adjust widths; columns have no minimum width. Pinch or use the menu to set the text size from 7 to 18 sp, and the full-screen editor follows it.
 <!-- 2026-12-13 old: Drag the column dividers in the header to adjust widths (Beta 14, in the separate-column layout). -->
 
-<img src="screenshots/playlist.jpg" width="100%" alt="Landscape playlist editor with title, artist and duration columns">
+[Earlier screenshot of the landscape playlist editor](screenshots/playlist.jpg)
 
 ## Make it yours
 
 Orange is the default accent. Choose from ten color swatches or select a custom hue. Configure audio engine hook modes, automatic loudness, gain transitions, visualizer behavior and haptic feedback.
 
 <p align="center">
-<img src="screenshots/accent-color.jpg" width="31%" alt="Accent color palette and custom hue slider">
-<img src="screenshots/audio-settings.jpg" width="31%" alt="Audio engine and gain settings">
-<img src="screenshots/visualizer-settings.jpg" width="31%" alt="Visualizer and Car Mode settings">
-</p>
-
-## More interface views
-
-<p align="center">
-<img src="screenshots/volume-balance.jpg" width="23%" alt="Volume boost and stereo balance">
-<img src="screenshots/favorites.jpg" width="23%" alt="Favorite and user presets">
-<img src="screenshots/external-player.jpg" width="23%" alt="External playback interface">
+<img src="screenshots/audio-settings.jpg" width="38%" alt="Audio engine modes and gain settings">
+<img src="screenshots/accent-color.jpg" width="38%" alt="Accent palette and custom hue, saturation, and brightness">
 </p>
 
 ## Car Mode and calibration
