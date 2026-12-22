@@ -667,4 +667,9 @@
     <string name="crash_report_copy">Copy</string>
     <string name="crash_report_copied">Copied</string>
     <string name="crash_report_open">Open app</string>
+    <string name="sub_review_enter">Enter review access code</string>
+    <string name="sub_review_hint">Review access code</string>
+    <string name="sub_review_unlock">Unlock</string>
+    <string name="sub_review_invalid">Invalid code or access could not be saved.</string>
+    <string name="sub_review_active">Review access active</string>
 </resources>

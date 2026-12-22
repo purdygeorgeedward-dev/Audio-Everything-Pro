@@ -6,6 +6,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
+import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -28,7 +29,7 @@ final class SubscriptionDialog implements ProSubscription.Listener {
     private final AlertDialog dialog;
     private final boolean locked;
     private final TextView status, error, monthlyPrice, yearlyPrice;
-    private final TextView monthlyBuy, yearlyBuy, restore, manage;
+    private final TextView monthlyBuy, yearlyBuy, restore, manage, review;
 
     static void show(Activity act) {
         if (act == null || act.isFinishing()) return;
@@ -110,6 +111,10 @@ final class SubscriptionDialog implements ProSubscription.Listener {
         half2.leftMargin = ProTheme.dpi(act, 8);
         actions.addView(manage, half2);
         col.addView(actions, ProPages.fullWidth(act, 16));
+
+        review = ProWidgets.metalButton(act, null, act.getString(R.string.sub_review_enter), accent, 12, 8);
+        review.setOnClickListener(v -> enterReviewAccess());
+        col.addView(review, ProPages.fullWidth(act, 12));
 
         ScrollView sv = new ScrollView(act);
         sv.addView(col, new ScrollView.LayoutParams(
@@ -194,6 +199,34 @@ final class SubscriptionDialog implements ProSubscription.Listener {
         });
     }
 
+    private void enterReviewAccess() {
+        EditText input = new EditText(act);
+        input.setSingleLine(true);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setHint(R.string.sub_review_hint);
+        input.setFilters(new android.text.InputFilter[] { new android.text.InputFilter.LengthFilter(64) });
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        AlertDialog codeDialog = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.sub_review_enter)
+                .setView(input)
+                .setPositiveButton(R.string.sub_review_unlock, null)
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        codeDialog.setOnShowListener(d -> codeDialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    if (!sub.redeemReviewAccess(input.getText().toString())) {
+                        input.setError(act.getString(R.string.sub_review_invalid));
+                        return;
+                    }
+                    input.setText("");
+                    codeDialog.dismiss();
+                    EqService.startOrRefresh(act);
+                    if (dialog.isShowing()) sync();
+                }));
+        codeDialog.show();
+    }
+
     private void sync() {
         int s = sub.state();
         boolean subscribed = s == ProSubscription.STATE_SUBSCRIBED;
@@ -204,7 +237,10 @@ final class SubscriptionDialog implements ProSubscription.Listener {
             case ProSubscription.STATE_UNAVAILABLE: status.setText(R.string.sub_status_unavailable); break;
             default: status.setText(R.string.sub_status_checking); break;
         }
-        status.setTextColor(subscribed ? accent : ProTheme.TEXT);
+        boolean reviewActive = sub.hasReviewAccess();
+        if (reviewActive && !subscribed) status.setText(R.string.sub_review_active);
+        status.setTextColor(subscribed || reviewActive ? accent : ProTheme.TEXT);
+        review.setVisibility(reviewActive ? View.GONE : View.VISIBLE);
 
         String m = sub.priceFor(ProSubscription.PLAN_MONTHLY);
         String y = sub.priceFor(ProSubscription.PLAN_YEARLY);
@@ -212,7 +248,7 @@ final class SubscriptionDialog implements ProSubscription.Listener {
         yearlyPrice.setText(y != null ? act.getString(R.string.sub_price_year, y) : act.getString(R.string.sub_price_unknown));
 
         // Subscribed: Play's own page changes or cancels the plan, so the Subscribe buttons go.
-        boolean canBuy = !subscribed && s != ProSubscription.STATE_PENDING;
+        boolean canBuy = !subscribed && !reviewActive && s != ProSubscription.STATE_PENDING;
         monthlyBuy.setVisibility(canBuy && m != null ? View.VISIBLE : View.GONE);
         yearlyBuy.setVisibility(canBuy && y != null ? View.VISIBLE : View.GONE);
 

@@ -78,6 +78,7 @@ final class ProSubscription implements PurchasesUpdatedListener {
     // Old: private static final String KEY_ACTIVE = "active";
     private static final String KEY_ACTIVE = "access_ok";
     private static final String KEY_CHECKED_AT = "checked_at";
+    private static final String KEY_REVIEW_ACCESS = "review_access_v1";
 
     private static ProSubscription sInstance;
 
@@ -125,7 +126,21 @@ final class ProSubscription implements PurchasesUpdatedListener {
      * let the person subscribe (fails open, see the class comment). Before the first answer of this
      * run, the last answer Play gave is used.
      */
+    boolean hasReviewAccess() { return prefs.getBoolean(KEY_REVIEW_ACCESS, false); }
+
+    /** Grant review access separately from purchases; never modify Play state or price. */
+    boolean redeemReviewAccess(String code) {
+        if (!ReviewAccess.accepts(code)) return false;
+        if (!prefs.edit().putBoolean(KEY_REVIEW_ACCESS, true).commit()) return false;
+        notifyChanged();
+        return true;
+    }
+
     boolean hasAccess() {
+        return hasReviewAccess() || hasBillingAccess();
+    }
+
+    private boolean hasBillingAccess() {
         switch (state) {
             case STATE_SUBSCRIBED: return true;
             case STATE_NOT_SUBSCRIBED:
@@ -345,7 +360,7 @@ final class ProSubscription implements PurchasesUpdatedListener {
     /** Saves whether the app was open after Play's answer, for the next launch's check period. */
     private void saveAccess() {
         if (state == STATE_SUBSCRIBED || state == STATE_NOT_SUBSCRIBED || state == STATE_PENDING) {
-            prefs.edit().putBoolean(KEY_ACTIVE, hasAccess()).apply();
+            prefs.edit().putBoolean(KEY_ACTIVE, hasBillingAccess()).apply();
         }
     }
 

@@ -61,7 +61,7 @@ The Room Noise tool samples a microphone signal to identify steady room hum. It 
 
 ## Release candidate status
 
-This 1.0.0 source is the closed-test candidate. Google Play testing and device validation are pending; it is not a production release. The planned subscription is $1.99/month or $19.99/year, with actual regional pricing supplied by Google Play. See [the release candidate checklist](docs/releases/v1.0.0.md) and [Play readiness](docs/PLAY_READINESS_2026-12-21.md).
+This 1.0.0 source is the closed-test candidate and includes a review access code option for authorized app reviewers. The regular subscription and prices are unchanged. Google Play testing and device validation are pending; it is not a production release. The planned subscription is $1.99/month or $19.99/year, with actual regional pricing supplied by Google Play. See [the release candidate checklist](docs/releases/v1.0.0.md) and [Play readiness](docs/PLAY_READINESS_2026-12-21.md).
 
 Known limitations to exercise during testing include compatibility of EQ and external media transport with different Android devices, permission and audio routing behavior, the experimental room-noise profiler, and subscription/restore behavior on Play. Third-party Web tile logos were removed for Play readiness; shortcuts remain.
 
@@ -75,7 +75,7 @@ Installer distribution is planned through Google Play. Signed CI artifacts are r
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0 (`versionCode` 109) |
+| Version | 1.0.0 (`versionCode` 110) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |

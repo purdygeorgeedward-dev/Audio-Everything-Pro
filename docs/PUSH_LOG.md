@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-22 · review-access candidate
+
+- Code 110 adds review-access entitlement without changing billing or artwork. CI pending.
+
 ## 2026-12-22 · 1.0 release candidate
 
 - Owner approved feature freeze and 1.0 closed-test build. Version code 109; cumulative beta.61 plus the approved Now Playing mute fix. Existing release signing; CI pending manual dispatch. No production rollout.
