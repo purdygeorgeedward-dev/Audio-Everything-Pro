@@ -28,14 +28,12 @@ import android.view.ViewGroup;
 import android.widget.AbsListView;
 import android.widget.BaseAdapter;
 import android.widget.EditText;
-import android.widget.GridView;
-import android.widget.HorizontalScrollView;
+import android.widget.ListView;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.List;
 
 /** The Web selector, not a player or an embedded browser. */
@@ -50,9 +48,6 @@ final class ProWebDeck {
     private final Tiles tiles = new Tiles();
     private final WebDeckIcons icons;
     private int accent;
-    private final EnumMap<WebDeckSites.Category, TextView> categoryButtons =
-            new EnumMap<>(WebDeckSites.Category.class);
-    private WebDeckSites.Category category = WebDeckSites.Category.ALL;
     private String query = "";
 
     ProWebDeck(Activity activity, int accent, Runnable showPlayer, Runnable openMediaAccess) {
@@ -95,7 +90,7 @@ final class ProWebDeck {
         access.setVisibility(View.GONE);
         access.setOnClickListener(v -> openMediaAccess.run());
         view.addView(access, ProPages.fullWidth(activity, 4));
-        view.addView(categoryView(), ProPages.fullWidth(activity, 4));
+        // Categories are full-width section headings inside the content panel, not metal-frame tabs.
 
         panel = new LinearLayout(activity);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -121,11 +116,9 @@ final class ProWebDeck {
         gridBox.setClipChildren(true);
         panel.addView(gridBox, new LinearLayout.LayoutParams(-1, 0, 1f));
         grid = new SiteGrid();
-        grid.setNumColumns(4);
-        grid.setColumnWidth(dp(90));
-        grid.setHorizontalSpacing(dp(6));
-        grid.setVerticalSpacing(dp(6));
-        grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        grid.setDivider(null);
+        grid.setDividerHeight(0);
+        grid.setItemsCanFocus(true);
         grid.setClipToPadding(true);
         grid.setAdapter(tiles);
         gridBox.addView(grid, new FrameLayout.LayoutParams(-1, -1));
@@ -134,7 +127,6 @@ final class ProWebDeck {
         empty.setGravity(Gravity.CENTER);
         gridBox.addView(empty, new FrameLayout.LayoutParams(-1, -1));
         grid.setEmptyView(empty);
-        grid.setOnItemClickListener((parent, tile, position, id) -> open(tiles.getItem(position).url));
         // Do not focus the search box or open its keyboard just by entering this lower deck.
         view.setFocusableInTouchMode(true);
         search.addTextChangedListener(new TextWatcher() {
@@ -156,35 +148,7 @@ final class ProWebDeck {
         ProPages.tintFrame(view, color);
         ProWidgets.tintButton(back, color, 0);
         ProWidgets.tintButton(access, color, 0);
-        tintCategories();
         tiles.notifyDataSetChanged();
-    }
-
-    private View categoryView() {
-        HorizontalScrollView row = new HorizontalScrollView(activity);
-        row.setHorizontalScrollBarEnabled(false);
-        LinearLayout choices = new LinearLayout(activity);
-        choices.setOrientation(LinearLayout.HORIZONTAL);
-        row.addView(choices, new FrameLayout.LayoutParams(-2, -2));
-        for (WebDeckSites.Category value : WebDeckSites.Category.values()) {
-            TextView button = ProPages.label(activity, activity.getString(categoryLabel(value)),
-                    13f, ProTheme.TEXT, 0);
-            button.setSingleLine(true);
-            button.setGravity(Gravity.CENTER);
-            button.setMinHeight(dp(44));
-            button.setPadding(dp(10), 0, dp(10), 0);
-            button.setFocusable(true);
-            button.setOnClickListener(v -> {
-                if (category == value) return;
-                category = value;
-                tintCategories();
-                refreshTiles();
-            });
-            choices.addView(button, new LinearLayout.LayoutParams(-2, -2));
-            categoryButtons.put(value, button);
-        }
-        tintCategories();
-        return row;
     }
 
     private int categoryLabel(WebDeckSites.Category value) {
@@ -201,18 +165,8 @@ final class ProWebDeck {
         }
     }
 
-    private void tintCategories() {
-        for (WebDeckSites.Category value : categoryButtons.keySet()) {
-            TextView button = categoryButtons.get(value);
-            boolean active = value == category;
-            button.setSelected(active);
-            button.setTextColor(active ? ProTheme.lighten(accent, 0.18f) : ProTheme.TEXT_DIM);
-            button.setTypeface(null, active ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
-        }
-    }
-
     private void refreshTiles() {
-        tiles.setSites(WebDeckSites.search(query, category));
+        tiles.setSites(WebDeckSites.search(query));
         grid.setSelection(0);
     }
 
@@ -264,11 +218,11 @@ final class ProWebDeck {
     }
 
     /** Same spread/pinch direction and step as Podcasts, without opening a link on release. */
-    private final class SiteGrid extends GridView {
+    private final class SiteGrid extends ListView {
         private final ScaleGestureDetector pinch;
         private boolean multiTouch;
-        private int columnChoice;
-        private int maxColumns = 6;
+        private int columnChoice = 4;
+        private final int maxColumns = 6;
 
         SiteGrid() {
             super(activity);
@@ -278,16 +232,14 @@ final class ProWebDeck {
                 @Override public boolean onScale(ScaleGestureDetector d) {
                     total *= d.getScaleFactor();
                     if (total > 1.25f || total < 0.8f) {
-                        int actual = columnChoice > 0 ? columnChoice : getNumColumns();
-                        if (actual > 0) {
-                            maxColumns = Math.max(maxColumns, actual);
-                            int next = Math.max(2, Math.min(maxColumns, actual + (total > 1.25f ? -1 : 1)));
-                            if (actual != next && (actual >= 2 || total < 0.8f)) {
-                                int first = getFirstVisiblePosition();
-                                columnChoice = next;
-                                setNumColumns(next);
-                                setSelection(first);
-                            }
+                        int actual = columnChoice;
+                        int next = Math.max(2, Math.min(maxColumns, actual + (total > 1.25f ? -1 : 1)));
+                        if (actual != next) {
+                            WebDeckSites.Site anchor = tiles.firstSiteAt(getFirstVisiblePosition());
+                            int top = getChildCount() > 0 ? getChildAt(0).getTop() : 0;
+                            columnChoice = next;
+                            tiles.setColumns(next);
+                            setSelectionFromTop(tiles.rowForSite(anchor), top);
                         }
                         total = 1f;
                     }
@@ -320,21 +272,94 @@ final class ProWebDeck {
         }
     }
 
+    /** Full-width headers and equal-width rows share one scroll surface. */
     private final class Tiles extends BaseAdapter {
         private List<WebDeckSites.Site> sites = Collections.emptyList();
+        private List<WebDeckSections.Row> rows = Collections.emptyList();
+        private int columns = 4;
+
         void setSites(List<WebDeckSites.Site> values) {
             sites = values;
+            rebuild();
+        }
+
+        void setColumns(int value) {
+            columns = value;
+            rebuild();
+        }
+
+        private void rebuild() {
+            rows = WebDeckSections.rows(sites, columns);
             notifyDataSetChanged();
         }
 
-        @Override public int getCount() { return sites.size(); }
-        @Override public WebDeckSites.Site getItem(int position) { return sites.get(position); }
+        WebDeckSites.Site firstSiteAt(int position) {
+            for (int i = Math.max(0, position); i < rows.size(); i++) {
+                if (!rows.get(i).sites.isEmpty()) return rows.get(i).sites.get(0);
+            }
+            return null;
+        }
+
+        int rowForSite(WebDeckSites.Site anchor) {
+            if (anchor != null) {
+                for (int i = 0; i < rows.size(); i++) {
+                    if (rows.get(i).sites.contains(anchor)) return i;
+                }
+            }
+            return 0;
+        }
+
+        @Override public int getCount() { return rows.size(); }
+        @Override public WebDeckSections.Row getItem(int position) { return rows.get(position); }
         @Override public long getItemId(int position) { return position; }
+        @Override public int getViewTypeCount() { return 2; }
+        @Override public int getItemViewType(int position) { return getItem(position).isHeading() ? 0 : 1; }
+        @Override public boolean areAllItemsEnabled() { return false; }
+        @Override public boolean isEnabled(int position) { return !getItem(position).isHeading(); }
 
         @Override public View getView(int position, View recycled, ViewGroup parent) {
-            SiteTile tile = recycled instanceof SiteTile ? (SiteTile) recycled : new SiteTile();
-            tile.bind(getItem(position));
-            return tile;
+            WebDeckSections.Row row = getItem(position);
+            if (row.isHeading()) {
+                TextView heading = recycled instanceof TextView ? (TextView) recycled
+                        : ProPages.label(activity, "", 13f, accent, 0);
+                heading.setText(categoryLabel(row.category));
+                heading.setTextColor(ProTheme.lighten(accent, 0.18f));
+                heading.setSingleLine(false);
+                heading.setPadding(dp(4), dp(13), dp(4), dp(5));
+                heading.setAccessibilityHeading(true);
+                heading.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
+                return heading;
+            }
+            LinearLayout line = recycled instanceof LinearLayout ? (LinearLayout) recycled
+                    : new LinearLayout(activity);
+            line.setOrientation(LinearLayout.HORIZONTAL);
+            line.setGravity(Gravity.TOP);
+            line.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
+            // Reuse tiles; inactive slots keep their width without displaying an old logo.
+            while (line.getChildCount() > columns) line.removeViewAt(line.getChildCount() - 1);
+            while (line.getChildCount() < columns) {
+                line.addView(new SiteTile(), new LinearLayout.LayoutParams(0, -2, 1f));
+            }
+            for (int i = 0; i < columns; i++) {
+                SiteTile tile = (SiteTile) line.getChildAt(i);
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tile.getLayoutParams();
+                lp.setMarginEnd(i < columns - 1 ? dp(6) : 0);
+                tile.setLayoutParams(lp);
+                if (i < row.sites.size()) {
+                    WebDeckSites.Site site = row.sites.get(i);
+                    tile.setVisibility(View.VISIBLE);
+                    tile.bind(site);
+                    tile.setFocusable(true);
+                    tile.setOnClickListener(v -> open(site.url));
+                    tile.setContentDescription(site.name);
+                } else {
+                    tile.setVisibility(View.INVISIBLE);
+                    tile.setOnClickListener(null);
+                    tile.setFocusable(false);
+                    tile.setContentDescription(null);
+                }
+            }
+            return line;
         }
     }
 
@@ -429,7 +454,6 @@ final class ProWebDeck {
             setOrientation(VERTICAL);
             setGravity(Gravity.CENTER);
             setPadding(dp(3), dp(6), dp(3), dp(6));
-            setLayoutParams(new AbsListView.LayoutParams(-1, -2));
             badge = new FrameLayout(activity);
             badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
             addView(badge, new LinearLayout.LayoutParams(dp(38), dp(38)));
@@ -494,3 +518,4 @@ final class ProWebDeck {
         }
     }
 }
+

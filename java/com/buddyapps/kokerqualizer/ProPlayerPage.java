@@ -82,6 +82,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // 2026-12-12: the full-screen playlist's top row uses the same square metal buttons as the bottom row.
     private ProPlayerViews.ToolButton playlistPlay, playlistMoveUp, playlistMoveDown, playlistDone;
     private boolean expandedListOpen;
+    // Selector fullscreen hides the app chrome; do not use that extra space to enlarge the normal cover.
+    private int selectorNormalArtSide, selectorNormalArtSlotWidth;
     private LinearLayout compactPlaylistStrip;
     private TextView compactPlaylistTitle;
     // private ProPlayerViews.IconButton compactPrev, compactPlay, compactStop, compactNext, compactNow;
@@ -511,6 +513,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     void setExpandedListOpen(boolean open) {
         if (open == expandedListOpen) return;
+        if (open) {
+            selectorNormalArtSide = big.artBox.getMeasuredWidth();
+            selectorNormalArtSlotWidth = big.artSlot.getMeasuredWidth();
+        } else {
+            selectorNormalArtSide = selectorNormalArtSlotWidth = 0;
+        }
         expandedListOpen = open;
         if (!open) hideKeyboard();
         int visibility = open ? View.GONE : View.VISIBLE;
@@ -860,6 +868,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         int limit = Math.min(MeasureSpec.getSize(widthSpec), MeasureSpec.getSize(heightSpec));
                         if (limit <= ProTheme.dpi(ctx, 10)) limit = 0;
                         int side = Math.round(limit * .90f);
+                        // The list's Full screen button must not resize the ordinary cover on Now Playing.
+                        // A new window width uses fresh geometry; explicitly expanded covers are unchanged.
+                        if (expandedListOpen && selectorNormalArtSide > 0
+                                && selectorNormalArtSlotWidth == MeasureSpec.getSize(widthSpec)) {
+                            side = Math.min(side, selectorNormalArtSide);
+                        }
                         ViewGroup.LayoutParams box = artBox.getLayoutParams();
                         box.width = side;
                         box.height = side;

@@ -154,7 +154,6 @@ final class PodcastsPage {
         gridSize.addView(gridSmaller);
         gridSize.setVisibility(View.GONE);
         headingRow.addView(gridSize, new LinearLayout.LayoutParams(-2, -2));
-        root.addView(headingRow, ProPages.fullWidth(ctx, 2));
 
         LinearLayout toolbar = new LinearLayout(ctx);
         discoverButton = button(toolbar, "podcasts", R.string.podcasts_discover, v -> tapDiscover());
@@ -181,21 +180,45 @@ final class PodcastsPage {
         });
         searchRow.addView(searchField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f));
         searchButton = button(searchRow, "search", R.string.podcasts_search, v -> submitSearch());
-        // root.addView(searchRow, ProPages.fullWidth(ctx, 4));
-        root.addView(searchRow, ProPages.fullWidth(ctx, 0));
+        // Search stays above the existing button rows.
+        root.addView(searchRow, 0, ProPages.fullWidth(ctx, 0));
         discoveryTabs = new LinearLayout(ctx);
         featuredButton = button(discoveryTabs, "star", R.string.podcasts_featured_tab, v -> selectCollection(false));
         topButton = button(discoveryTabs, "arrow_upward", R.string.podcasts_popular, v -> selectCollection(true));
         // root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
         root.addView(discoveryTabs, ProPages.fullWidth(ctx, 0));
         directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
-        root.addView(directorySource, ProPages.fullWidth(ctx, 3));
+        directorySource.setSingleLine(false);
         LinearLayout featuredActions = new LinearLayout(ctx);
         moreFeatured = button(featuredActions, "expand_more", R.string.podcasts_more_featured, v -> {
             allFeatured = true;
             renderDiscovery();
         });
         root.addView(featuredActions, ProPages.fullWidth(ctx, 3));
+
+        // Keep the heading and directory status on the same inset black surface as the content.
+        // Button rows retain their existing order, hit targets and behavior.
+        LinearLayout contentPanel = new LinearLayout(ctx);
+        contentPanel.setOrientation(LinearLayout.VERTICAL);
+        contentPanel.setClipChildren(true);
+        contentPanel.setClipToPadding(true);
+        int inset = ProTheme.dpi(ctx, 8);
+        contentPanel.setPadding(inset, inset, inset, inset);
+        android.graphics.drawable.GradientDrawable contentBackground =
+                new android.graphics.drawable.GradientDrawable();
+        contentBackground.setColor(android.graphics.Color.BLACK);
+        contentBackground.setCornerRadius(ProTheme.dpi(ctx, 12));
+        contentPanel.setBackground(contentBackground);
+        contentPanel.setClipToOutline(true);
+        ProPlayerViews.applyContentBevel(contentPanel, 12);
+        heading.setPadding(ProTheme.dpi(ctx, 8), 0, ProTheme.dpi(ctx, 4), 0);
+        contentPanel.addView(headingRow, ProPages.fullWidth(ctx, 0));
+        directorySource.setPadding(ProTheme.dpi(ctx, 8), 0, ProTheme.dpi(ctx, 4), 0);
+        contentPanel.addView(directorySource, ProPages.fullWidth(ctx, 3));
+        LinearLayout.LayoutParams contentParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
+        contentParams.topMargin = ProTheme.dpi(ctx, 6);
+        root.addView(contentPanel, contentParams);
 
         // list = new ListView(ctx);
         // 2026-12-14: the list clips its own window. Its parents are unclipped for button halos, and a
@@ -248,7 +271,6 @@ final class PodcastsPage {
             }
         };
         list.setAdapter(adapter);
-        ProPlayerViews.applyContentBevel(list, 12);
         list.setOnItemClickListener((parent, row, index, id) -> {
             if (selectedFeed == null) {
                 if (index < addresses.size()) openFeed(addresses.get(index), rows.get(index).split("\n", 2)[0], false);
@@ -277,12 +299,11 @@ final class PodcastsPage {
         empty = ProPages.label(ctx, "", 14f, ProTheme.TEXT_DIM, 0f);
         empty.setSingleLine(false);
         empty.setGravity(Gravity.CENTER);
-        root.addView(empty, ProPages.fullWidth(ctx, 10));
+        contentPanel.addView(empty, ProPages.fullWidth(ctx, 10));
         list.setEmptyView(empty);
-        root.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        contentPanel.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         chartGrid = new PodcastGrid();
-        ProPlayerViews.applyContentBevel(chartGrid, 12);
         chartGrid.setNumColumns(gridColumns);
         chartGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         chartGrid.setVerticalSpacing(ProTheme.dpi(ctx, 10));
@@ -334,7 +355,7 @@ final class PodcastsPage {
             showMenu(tile, show.feed, show.title);
             return true;
         });
-        root.addView(chartGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        contentPanel.addView(chartGrid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         // This lower deck is only for selecting episodes. Playback controls live in Now Playing.
         showSubscriptions();
@@ -1312,3 +1333,4 @@ final class PodcastsPage {
         request++;
     }
 }
+
