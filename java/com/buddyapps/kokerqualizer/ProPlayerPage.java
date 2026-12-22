@@ -1132,7 +1132,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             volIcon = new ProPages.IconView(ctx, "volume_up", 22);
             // 2026-12-08: a round speaker button replaces the plain icon (mockups). Old:
             // volumeRow.addView(volIcon, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
-            volBtn = new ProPlayerViews.IconButton(ctx, "volume_up", 40, 22, s(R.string.player_volume)).accentRest();
+            volBtn = new ProPlayerViews.IconButton(ctx, "volume_up", 40, 22, s(R.string.player_mute_media)).accentRest();
             volBtn.setOnClickListener(v -> toggleMute());
             volumeRow.addView(volBtn);
             volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_media_volume));
@@ -1250,18 +1250,44 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return R.string.player_repeat_off;
     }
 
-    /** 2026-12-08: the speaker button mutes the player, and a second tap brings the level back. */
-    private float volBeforeMute = 0.7f;
+    // The speaker button and slider control the same Android media stream in every player mode.
+    private int lastAudibleMediaVolume = -1;
+
+    private boolean legacyLocalMute() {
+        // Older builds persisted their private player mute as a zero gain.
+        return !showingExternalPlayback && ps.volume <= 0.001f;
+    }
 
     private void toggleMute() {
-        if (ps.volume > 0.001f) {
-            volBeforeMute = ps.volume;
-            engine.setVolume(0f);
-        } else {
-            engine.setVolume(volBeforeMute > 0.001f ? volBeforeMute : 0.7f);
+        AudioManager audio = ctx.getSystemService(AudioManager.class);
+        if (audio == null || audio.isVolumeFixed()) return;
+        int min = audio.getStreamMinVolume(MEDIA_STREAM);
+        int max = audio.getStreamMaxVolume(MEDIA_STREAM);
+        if (max <= min) return;
+        int current = audio.getStreamVolume(MEDIA_STREAM);
+        try {
+            if (audio.isStreamMute(MEDIA_STREAM) || current <= min || legacyLocalMute()) {
+                if (audio.isStreamMute(MEDIA_STREAM)) {
+                    audio.adjustStreamVolume(MEDIA_STREAM, AudioManager.ADJUST_UNMUTE, 0);
+                }
+                if (audio.getStreamVolume(MEDIA_STREAM) <= min) {
+                    // At absolute zero, use the last audible level or the first audible step.
+                    int restore = Math.max(min + 1, Math.min(max, lastAudibleMediaVolume));
+                    audio.setStreamVolume(MEDIA_STREAM, restore, 0);
+                }
+                if (legacyLocalMute()) {
+                    // Recover only on the user's explicit unmute, not on launch or a source switch.
+                    engine.setVolume(0.7f);
+                    engine.saveVolume();
+                }
+            } else {
+                lastAudibleMediaVolume = current;
+                audio.adjustStreamVolume(MEDIA_STREAM, AudioManager.ADJUST_MUTE, 0);
+            }
+        } catch (SecurityException e) {
+            KokerLog.w("Player", "Android did not allow the media mute change", e);
         }
-        engine.saveVolume();
-        syncNow();
+        syncMediaVolumeSlider();
     }
 
     private void playPressed() {
@@ -3154,8 +3180,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat}) {
                 b.setAccent(accent);
             }
-            for (View control : new View[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat,
-                    n.volBtn}) control.setEnabled(true);
+            for (View control : new View[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat})
+                control.setEnabled(true);
             if (engine.onPodcast()) {
                 n.prev.setEnabled(engine.canStepEpisode(-1));
                 n.next.setEnabled(engine.canStepEpisode(1));
@@ -3179,7 +3205,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.vuR.setAccent(accent);
             }
         }
-        syncVolume();
+        syncMediaVolumeSlider();
         updateTime();
     }
 
@@ -3346,7 +3372,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.pause.setLit(state != null && state.getState() == PlaybackState.STATE_PAUSED);
                 n.shuffle.setEnabled(false);
                 n.repeat.setEnabled(false);
-                n.volBtn.setEnabled(false);
+                // Media mute is available independently of the external media session.
                 for (ProPlayerViews.IconButton button : new ProPlayerViews.IconButton[]{
                         n.modeBtn, n.prev, n.next, n.play, n.pause, n.stop, n.shuffle, n.repeat, n.volBtn}) {
                     button.setAccent(accent);
@@ -3454,24 +3480,22 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         AudioManager audio = ctx.getSystemService(AudioManager.class);
         int min = audio == null ? 0 : audio.getStreamMinVolume(MEDIA_STREAM);
         int max = audio == null ? 0 : audio.getStreamMaxVolume(MEDIA_STREAM);
+        int current = audio == null ? min : audio.getStreamVolume(MEDIA_STREAM);
         boolean adjustable = audio != null && !audio.isVolumeFixed() && max > min;
-        float value = audio == null || max <= min || audio.isStreamMute(MEDIA_STREAM) ? 0f
-                : (audio.getStreamVolume(MEDIA_STREAM) - min) / (float) (max - min);
+        boolean streamMuted = audio == null || max <= min || audio.isStreamMute(MEDIA_STREAM) || current <= min;
+        if (!streamMuted) lastAudibleMediaVolume = current;
+        float value = streamMuted ? 0f : (current - min) / (float) (max - min);
+        boolean muted = streamMuted || legacyLocalMute();
         for (NowViews n : new NowViews[]{small, big}) {
             if (n == null) continue;
             n.volume.setLive(!adjustable);
             n.volume.setValue(value);
-        }
-    }
-
-    private void syncVolume() {
-        syncMediaVolumeSlider();
-        for (NowViews n : new NowViews[]{small, big}) {
-            if (n == null) continue;
-            n.volIcon.setColor(ps.volume > 0.001f ? ProTheme.lighten(accent, 0.1f) : ProTheme.TEXT_MUTED);
+            n.volBtn.setEnabled(adjustable);
             n.volBtn.setAccent(accent);
             n.volBtn.setLit(false);
-            n.volBtn.setAlpha(ps.volume > 0.001f ? 1f : 0.5f);
+            n.volBtn.setAlpha(muted ? 0.5f : 1f);
+            n.volBtn.setContentDescription(s(muted ? R.string.player_unmute_media : R.string.player_mute_media));
+            n.volIcon.setColor(muted ? ProTheme.TEXT_MUTED : ProTheme.lighten(accent, 0.1f));
         }
     }
 

@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-22 · 1.0 release candidate
+
+- Owner approved feature freeze and 1.0 closed-test build. Version code 109; cumulative beta.61 plus the approved Now Playing mute fix. Existing release signing; CI pending manual dispatch. No production rollout.
+
 ## 2026-12-21 12:04 PM MST · release-1.0.0-beta.60
 
 - Build commit `6fa4e203eb0bc329027c6c44a2c037545655e225`. [CI #79](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50876158156) passed at `6fa4e203eb0bc329027c6c44a2c037545655e225`: release-signed APK and AAB, 388 core assertions, 12 timeline checks, and noise-profile tests. Both artifact checksums match. The APK signer matches beta.59. No tag, GitHub release, or Play publication.

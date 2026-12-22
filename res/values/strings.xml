@@ -411,6 +411,8 @@
     <string name="player_repeat_one">Repeat one</string>
     <string name="player_volume">Player volume</string>
     <string name="player_media_volume">Android media volume</string>
+    <string name="player_mute_media">Mute media</string>
+    <string name="player_unmute_media">Unmute media</string>
     <string name="player_seek">Position</string>
     <string name="player_big_view">Now playing view</string>
     <string name="player_list_view">List view</string>

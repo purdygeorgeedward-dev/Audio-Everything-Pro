@@ -53,17 +53,29 @@ Orange is the default accent. Choose from ten color swatches or select a custom 
 
 Use large preset controls in Car Mode, assign profiles to Bluetooth devices, and switch profiles when connecting headphones or USB audio devices. Built-in test tones, speaker calibration and microphone measurement tools help refine your sound. Presets can be backed up as JSON.
 
+## Web media and experimental audio tools
+
+The Web deck provides a categorized, searchable catalog of browser shortcuts to music, news, video and AI media services. It opens the selected service rather than hosting its media. With optional playback detection enabled, compatible external players can be controlled from Now Playing. Seeking uses the timeline knob rather than accidental track taps; the speaker button mutes and restores Android media volume.
+
+The Room Noise tool samples a microphone signal to identify steady room hum. It is experimental, not general active noise cancellation or hearing protection. Device microphone processing can affect the result; the capture experiment requests the built-in microphone and attempts to disable Android noise suppression for its own recording.
+
+## Release candidate status
+
+This 1.0.0 source is the closed-test candidate. Google Play testing and device validation are pending; it is not a production release. The planned subscription is $1.99/month or $19.99/year, with actual regional pricing supplied by Google Play. See [the release candidate checklist](docs/releases/v1.0.0.md) and [Play readiness](docs/PLAY_READINESS_2026-12-21.md).
+
+Known limitations to exercise during testing include compatibility of EQ and external media transport with different Android devices, permission and audio routing behavior, the experimental room-noise profiler, and subscription/restore behavior on Play. Third-party Web tile logos were removed for Play readiness; shortcuts remain.
+
 ## Download
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases) provides published versions and source archives. See [release records](docs/releases/) and the [changelog](CHANGELOG.md).
 
-Get the latest successful APK build from [GitHub Actions](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions). Download the `audio-everything-pro-apk` artifact, extract it and install the APK. CI builds are signed with the project's release key; the `audio-everything-pro-aab` artifact is the signed bundle for Google Play. Artifacts are kept for 14 days.
+Installer distribution is planned through Google Play. Signed CI artifacts are reserved for owner testing and Play upload; public GitHub releases contain source archives and release notes.
 <!-- 2026-12-13 old: Test builds may be debug-signed. -->
 
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-beta.61 (`versionCode` 108) |
+| Version | 1.0.0 (`versionCode` 109) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |

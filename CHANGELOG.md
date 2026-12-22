@@ -7,6 +7,10 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22 (release candidate)
+
+- Fix the Now Playing speaker button in external and built-in playback: it mutes and restores the same Android media stream as the adjacent slider, and reflects the real mute state without relocating or resizing controls.
+
 ## [1.0.0-beta.61] - 2026-12-21
 
 - Privacy policy link in the ⋮ menu and on the subscription screen (Google Play User Data policy requires one inside the app).
