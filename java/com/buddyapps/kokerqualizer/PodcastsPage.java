@@ -988,8 +988,8 @@ final class PodcastsPage {
         // button.setMinHeight(ProTheme.dpi(ctx, 44));
         // 2026-12-11: text-only buttons sized to their one line of text (36dp, was 44dp plus 10dp padding).
         button.setMinHeight(ProTheme.dpi(ctx, 36));
-        int side = ProTheme.dpi(ctx, 3);
-        // button.setPadding(side, button.getPaddingTop(), side, button.getPaddingBottom());
+        // Keep the existing compact button height, with an inset for the leading icon.
+        int side = ProTheme.dpi(ctx, 8);
         int tall = ProTheme.dpi(ctx, 6);
         button.setPadding(side, tall, side, tall);
         button.setLetterSpacing(0.02f);
