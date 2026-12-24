@@ -34,6 +34,7 @@ import java.util.concurrent.Executors;
 import android.util.LruCache;
 import android.view.ScaleGestureDetector;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Set;
 
 final class PodcastsPage {
@@ -78,6 +79,10 @@ final class PodcastsPage {
         @Override protected int sizeOf(String url, Bitmap image) { return image.getAllocationByteCount(); }
     };
     private final LruCache<String, Boolean> coverMissing = new LruCache<>(64);
+    private static final long FEATURED_COVER_RETRY_MS = 5 * 60 * 1000L;
+    // Only the finite, built-in Featured set uses this retry clock (never search/chart/follow results).
+    private final Map<String, Long> featuredRetryAfter = new HashMap<>();
+    private long lastFeaturedPreload = -1;
     private final PodcastCoverStore coverDisk;  // 2026-12-11: covers saved on the phone as WebP
     private final ImageView headingArtwork;
     private final Set<String> coverRequested = new HashSet<>();
@@ -484,6 +489,8 @@ final class PodcastsPage {
     }
 
     void onShown() {
+        // Queue just the built-in Featured covers on entry, not when the app constructs its pages.
+        preloadFeaturedArtwork();
         if (!shown) {
             shown = true;
             showDiscovery(true);
@@ -867,28 +874,53 @@ final class PodcastsPage {
         catch (Exception e) { return "1"; }
     }
 
+    private boolean isFeaturedFeed(String feed) {
+        for (PodcastDirectory.Show show : featured) if (show.feed.equals(feed)) return true;
+        return false;
+    }
+
+    private void preloadFeaturedArtwork() {
+        if (destroyed) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (lastFeaturedPreload >= 0 && now - lastFeaturedPreload < FEATURED_COVER_RETRY_MS) return;
+        lastFeaturedPreload = now;
+        for (PodcastDirectory.Show show : featured) requestArtwork(show.feed);
+    }
+
     private void requestArtwork(String feed) {
-        if (destroyed || coverCache.get(feed) != null || coverMissing.get(feed) != null
-                || !coverRequested.add(feed)) return;
+        if (destroyed || coverCache.get(feed) != null) return;
+        boolean featuredCover = isFeaturedFeed(feed);
+        if (featuredCover) {
+            Long retryAfter = featuredRetryAfter.get(feed);
+            if (retryAfter != null && android.os.SystemClock.elapsedRealtime() < retryAfter) return;
+        } else if (coverMissing.get(feed) != null) return;
+        if (!coverRequested.add(feed)) return;
         coverWorkers.execute(() -> {
             // Bitmap result = null;
             // try { result = PodcastArtwork.load(feed); }
             // catch (Exception ignored) { /* Missing cover: keep the title and fallback tile. */ }
             // 2026-12-11: phone copy first; the feed is asked only when there is none or it is due a refresh.
-            PodcastCoverStore.Entry saved = coverDisk.read(feed);
+            // Older missing markers could have been written for a cover rejected by the old size limit.
+            PodcastCoverStore.Entry saved = featuredCover ? coverDisk.readFeatured(feed) : coverDisk.read(feed);
             Bitmap result = saved.cover;
             if (!saved.fresh) {
                 try {
                     Bitmap fetched = PodcastArtwork.load(feed);
                     if (fetched != null) { coverDisk.save(feed, fetched); result = fetched; }
-                    else { coverDisk.saveMissing(feed); result = null; }  // publisher has no cover now
+                    else if (!featuredCover) { coverDisk.saveMissing(feed); result = null; }
+                    // For default covers, preserve any stale image and retry failures after a short cooldown.
                 } catch (Exception ignored) { /* Offline or bad feed: keep any saved cover, else the letter tile. */ }
             }
             Bitmap bitmap = result;
             main.post(() -> {
                 if (destroyed) return;
                 coverRequested.remove(feed);
-                if (bitmap == null) { coverMissing.put(feed, true); return; }
+                if (bitmap == null) {
+                    if (featuredCover) featuredRetryAfter.put(feed, android.os.SystemClock.elapsedRealtime() + FEATURED_COVER_RETRY_MS);
+                    else coverMissing.put(feed, true);
+                    return;
+                }
+                featuredRetryAfter.remove(feed);
                 coverCache.put(feed, bitmap);
                 engine.podcastCoverSaved(feed);  // 2026-12-11: Now Playing shows the cover too
                 if (feed.equals(selectedFeed)) syncHeadingArtwork();
@@ -1330,6 +1362,7 @@ final class PodcastsPage {
         coverWorkers.shutdownNow();
         coverCache.evictAll();
         coverMissing.evictAll();
+        featuredRetryAfter.clear();
         request++;
     }
 }

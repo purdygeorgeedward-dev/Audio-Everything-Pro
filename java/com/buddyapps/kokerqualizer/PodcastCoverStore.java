@@ -58,6 +58,15 @@ final class PodcastCoverStore {
     }
 
     synchronized Entry read(String feed) {
+        return read(feed, false);
+    }
+
+    /** Default show covers retry old negative entries after the larger thumbnail budget upgrade. */
+    synchronized Entry readFeatured(String feed) {
+        return read(feed, true);
+    }
+
+    private Entry read(String feed, boolean ignoreMissing) {
         long now = System.currentTimeMillis();
         String key = key(feed);
         File cover = new File(dir, key + ".webp");
@@ -67,7 +76,8 @@ final class PodcastCoverStore {
             cover.delete();
         }
         File none = new File(dir, key + ".none");
-        if (none.isFile() && now - none.lastModified() < MISSING_RETRY_MS) return new Entry(null, true, true);
+        if (!ignoreMissing && none.isFile() && now - none.lastModified() < MISSING_RETRY_MS)
+            return new Entry(null, true, true);
         return new Entry(null, false, false);
     }
 

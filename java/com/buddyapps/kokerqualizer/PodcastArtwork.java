@@ -18,8 +18,9 @@ import javax.net.ssl.HttpsURLConnection;
 /** Reads publisher-supplied show and episode artwork from the feed, never episode media or directory artwork. */
 final class PodcastArtwork {
     private static final int MAX_HEADER = 256 * 1024;
-    private static final int MAX_IMAGE = 2 * 1024 * 1024;
     private static final int MAX_FULL_IMAGE = 8 * 1024 * 1024;
+    // Publisher originals can exceed 2 MiB (e.g. Lore); thumbnails still decode/downsample to 384 px.
+    private static final int MAX_IMAGE = MAX_FULL_IMAGE;
     static final int FULL_SIDE = 1200;
 
     private interface Reader<T> { T read(InputStream input, URL resolved) throws Exception; }
@@ -27,6 +28,12 @@ final class PodcastArtwork {
     static Bitmap load(String feed) throws Exception {
         URL cover = read(feed, MAX_HEADER, PodcastArtwork::findCover);
         if (cover == null) return null;
+        // The current publisher homepage serves the identical Coverville cover via HTTPS.
+        // Only use this copy when the exact built-in feed still advertises that same old HTTP file.
+        if ("https://feeds.feedburner.com/coverville".equals(feed)
+                && "http://www.coverville.com/art/Coverville_Album_Art_2016_final.jpg".equals(cover.toExternalForm())) {
+            return loadImage("https://www.coverville.com/wp-content/uploads/2017/10/Coverville_Album_Art_2016_final_300px.jpg");
+        }
         return loadImage(cover.toExternalForm());
     }
 

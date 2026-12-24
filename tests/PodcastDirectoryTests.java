@@ -56,6 +56,31 @@ public final class PodcastDirectoryTests {
                 "The official public Coast to Coast AM show is in Featured");
         require(featured.stream().allMatch(show -> show.feed.startsWith("https://")),
                 "Only HTTPS publisher URLs in Featured");
+        // Source-integration checks keep the proactive queue at the actual Podcasts entry point.
+        String pageSource = source("PodcastsPage");
+        String playerSource = source("ProPlayerPage");
+        String artworkSource = source("PodcastArtwork");
+        String diskSource = source("PodcastCoverStore");
+        require(playerSource.contains("if (sub == PlayerStore.SUB_PODCASTS) podcasts.onShown();")
+                && pageSource.contains("void onShown() {") && pageSource.contains("preloadFeaturedArtwork();"),
+                "Preload starts on Podcasts entry");
+        require(pageSource.contains("for (PodcastDirectory.Show show : featured) requestArtwork(show.feed);")
+                && pageSource.contains("Executors.newFixedThreadPool(3)")
+                && pageSource.contains("!coverRequested.add(feed)"),
+                "Only curated Featured shows use the bounded, deduplicated worker queue");
+        require(pageSource.contains("featuredCover ? coverDisk.readFeatured(feed) : coverDisk.read(feed)")
+                && diskSource.contains("!ignoreMissing && none.isFile()")
+                && pageSource.contains("featuredRetryAfter.put(feed, android.os.SystemClock.elapsedRealtime() + FEATURED_COVER_RETRY_MS)"),
+                "Defaults bypass old missing markers and can retry after a transient failure");
+        require(artworkSource.contains("MAX_FULL_IMAGE = 8 * 1024 * 1024")
+                && artworkSource.contains("MAX_IMAGE = MAX_FULL_IMAGE")
+                && artworkSource.contains("loadImage(address, 384, MAX_IMAGE)")
+                && artworkSource.contains("side > 8192"),
+                "Larger compressed originals remain under the existing dimensions and thumbnail limits");
+        require(artworkSource.contains("\"https://feeds.feedburner.com/coverville\".equals(feed)")
+                && artworkSource.contains("\"http://www.coverville.com/art/Coverville_Album_Art_2016_final.jpg\".equals(cover.toExternalForm())")
+                && artworkSource.contains("https://www.coverville.com/wp-content/uploads/2017/10/Coverville_Album_Art_2016_final_300px.jpg"),
+                "Coverville uses only the matching current publisher-hosted HTTPS cover");
         if (args.length == 2) {
             JSONObject realSearch = withFile(args[0]);
             JSONObject realChart = withFile(args[1]);
@@ -63,6 +88,10 @@ public final class PodcastDirectoryTests {
             require(!PodcastDirectory.parseFeeds(realChart, 40).isEmpty(), "Parse recent real trending results");
         }
         System.out.println("Podcast directory tests passed.");
+    }
+
+    private static String source(String name) throws Exception {
+        return new String(Files.readAllBytes(Paths.get("java/com/buddyapps/kokerqualizer/" + name + ".java")), StandardCharsets.UTF_8);
     }
 
     private static JSONObject withFile(String filename) throws Exception {
