@@ -1350,3 +1350,10 @@ Owner: "Whatever it takes to get this app on the Play Store making money, do it.
 
 - Warm up to 16 default station thumbnails from the existing disk cache before publishing cached/refreshed Radio rows. On the first default browse, the existing one-worker prefetch resolves missing addresses via Radio Browser, warms that initial set in memory and caches the remaining default stations on disk; no Favorites/search prefetch, startup network fetch, artwork replacement, or version/build change. Browser order remains the nine curated stations plus the most-voted Top 100, de-duplicated by stream URI.
   Existing starter-dial JVM tests and a local cache-path harness (RadioDirectory source compiled with Android/cache test stubs) passed. Phone/network behavior remains to verify in the next build.
+
+
+## 2026-12-23 · RC-3 (1.0.0 / build 113) staging
+
+- Use the exact approved Play Store icon as launcher artwork; include 24 owner-approved sourced Web logos with the existing offline artwork loader (source and rights inventory: `docs/RC-3_WEB_ASSET_SOURCES.md`). JioSaavn, Free Music Archive and Naxos Music Library retain their existing text fallbacks. No category or other layout changes. Remove the Web screen's external playback-source label on metal; media access and external source links remain available.
+- Headphones factory 10-band curve (31 Hz to 16 kHz): +3.5, +4.4, +3.1, +1.4, −1.5, +0.4, +4.3, +7.5, +8.4, +6.9 dB. Derive the 15-band curve using the existing resampler; migrate untouched legacy curves once without overwriting custom curves, effects, other presets or route bindings.
+- Retains previous staged credits wording/installed build number and default popular radio logo pre-cache. Version name remains 1.0.0, version code rises to 113. Source-only staging; commercial rights review remains outstanding. No production publication or automatic build.

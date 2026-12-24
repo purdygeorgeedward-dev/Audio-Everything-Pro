@@ -41,7 +41,6 @@ final class ProWebDeck {
     private final Activity activity;
     private final LinearLayout view;
     private final TextView back;
-    private final TextView status;
     private final TextView access;
     private final SiteGrid grid;
     private final LinearLayout panel;
@@ -75,11 +74,6 @@ final class ProWebDeck {
         search.setPadding(dp(12), dp(5), dp(12), dp(5));
         search.setBackground(surface(0xff181717, 0xff60534a, 9));
         view.addView(search, ProPages.fullWidth(activity, 4));
-
-        status = ProPages.label(activity, "", 13f, ProTheme.TEXT_DIM, 0);
-        status.setSingleLine(false);
-        status.setVisibility(View.GONE);
-        view.addView(status, ProPages.fullWidth(activity, 2));
 
         access = ProWidgets.metalButton(activity, null, activity.getString(R.string.web_deck_access),
                 accent, 13f, 9);
@@ -173,13 +167,6 @@ final class ProWebDeck {
     void setPlaybackSource(CharSequence name, boolean hasMediaAccess) {
         int visibility = hasMediaAccess ? View.GONE : View.VISIBLE;
         if (access.getVisibility() != visibility) access.setVisibility(visibility);
-        if (name == null) {
-            if (status.getVisibility() != View.GONE) status.setVisibility(View.GONE);
-            return;
-        }
-        String text = activity.getString(R.string.player_web_playing, name);
-        if (!text.contentEquals(status.getText())) status.setText(text);
-        if (status.getVisibility() != View.VISIBLE) status.setVisibility(View.VISIBLE);
     }
 
     private int dp(int size) { return ProTheme.dpi(activity, size); }

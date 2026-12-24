@@ -81,6 +81,7 @@ public class KokerUnitTests {
         runCase("unsaved curves, reset and saved preset recovery", KokerUnitTests::presetEditAndReset);
         runCase("linked drag falloff, reversibility and preset isolation", KokerUnitTests::linkedBands);
         runCase("Pop factory preset and one-time migration", KokerUnitTests::popPresetMigration);
+        runCase("Headphones exact factory curve and one-time migration", KokerUnitTests::headphonesCurveMigration);
         runCase("gain curve is flat for a flat preset", KokerUnitTests::flatCurve);
         runCase("gain curve clamps at +/-18 dB", KokerUnitTests::curveClamp);
         runCase("gain curve survives NaN and Infinity bands", KokerUnitTests::curveNonFinite);
@@ -267,6 +268,37 @@ public class KokerUnitTests {
         check("user-deleted Pop is not resurrected after migration", new EqStore(olderInstall).findPreset("genre_pop") == null);
         migrated.restoreFactoryPresets();
         check("Factory restores Pop on request", migrated.findPreset("genre_pop") != null);
+    }
+
+    private static void headphonesCurveMigration() {
+        float[] wanted = {3.5f, 4.4f, 3.1f, 1.4f, -1.5f, 0.4f, 4.3f, 7.5f, 8.4f, 6.9f};
+        float[] legacy = {3.5f, 4f, 2.5f, 0.5f, -0.5f, 0.5f, 2f, 3.5f, 4f, 3f};
+        SharedPreferences prefs = memoryPreferences();
+        EqStore fresh = new EqStore(prefs);
+        EqStore.EqPreset hp = fresh.findPreset("headphones");
+        check("factory Headphones ten exact bands", Arrays.equals(wanted, hp.bands10));
+        check("factory Headphones fifteen bands derived", Arrays.equals(EqStore.resample10To15(wanted), hp.bands15));
+        float[] speaker = fresh.findPreset("phone_speaker").bands10.clone();
+        hp.bands10 = legacy.clone();
+        hp.bands15 = EqStore.resample10To15(legacy);
+        hp.bassBoost = 41f;
+        fresh.saveNow();
+        prefs.edit().putBoolean("headphones_curve_v2", false).apply();
+        EqStore upgraded = new EqStore(prefs);
+        check("upgrade migrates existing factory curve", Arrays.equals(wanted, upgraded.findPreset("headphones").bands10));
+        check("upgrade preserves effects and other presets", upgraded.findPreset("headphones").bassBoost == 41f
+                && Arrays.equals(speaker, upgraded.findPreset("phone_speaker").bands10));
+        upgraded.saveNow();
+        check("migrated values persist", Arrays.equals(wanted, new EqStore(prefs).findPreset("headphones").bands10));
+        upgraded.findPreset("headphones").bands10 = legacy.clone();
+        upgraded.findPreset("headphones").bands15 = EqStore.resample10To15(legacy);
+        upgraded.findPreset("headphones").bands15[2] += 1f;
+        upgraded.saveNow();
+        prefs.edit().putBoolean("headphones_curve_v2", false).apply();
+        check("upgrade keeps custom 15-band curve even with old ten-band base",
+                Arrays.equals(legacy, new EqStore(prefs).findPreset("headphones").bands10));
+        upgraded.restoreFactoryPresets();
+        check("explicit factory reset uses the new Headphones curve", Arrays.equals(wanted, upgraded.findPreset("headphones").bands10));
     }
 
     private static void linkedBands() {
