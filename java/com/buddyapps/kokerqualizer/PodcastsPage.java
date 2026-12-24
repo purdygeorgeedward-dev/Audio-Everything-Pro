@@ -785,11 +785,12 @@ final class PodcastsPage {
         void bind(PlayerQueue.Track e, String text) {
             episode = e;
             label.setText(text);
-            Bitmap image = e.art.isEmpty() ? null : episodeArt.get(e.art);
+            String feed = PodcastDownloads.feedOf(e.podcastId);
+            boolean ownAddress = !e.art.isEmpty() && !PodcastArtwork.isBundledShowArtAddress(feed, e.art);
+            Bitmap image = ownAddress ? episodeArt.get(e.art) : null;
             ownArt = image != null;
             if (image == null) {
-                if (!e.art.isEmpty()) requestEpisodeArt(e.art);
-                String feed = PodcastDownloads.feedOf(e.podcastId);
+                if (ownAddress) requestEpisodeArt(e.art);
                 image = coverCache.get(feed);
                 if (image == null) requestArtwork(feed);
             }
@@ -843,7 +844,9 @@ final class PodcastsPage {
                         View child = chartGrid.getChildAt(i);
                         if (child instanceof EpisodeTile) {
                             EpisodeTile tile = (EpisodeTile) child;
-                            if (tile.episode != null && url.equals(tile.episode.art)) tile.showImage(bitmap, true);
+                            if (tile.episode != null && url.equals(tile.episode.art)
+                                    && !PodcastArtwork.isBundledShowArtAddress(PodcastDownloads.feedOf(tile.episode.podcastId), url))
+                                tile.showImage(bitmap, true);
                         }
                     }
                 }
@@ -896,20 +899,24 @@ final class PodcastsPage {
         } else if (coverMissing.get(feed) != null) return;
         if (!coverRequested.add(feed)) return;
         coverWorkers.execute(() -> {
-            // Bitmap result = null;
-            // try { result = PodcastArtwork.load(feed); }
-            // catch (Exception ignored) { /* Missing cover: keep the title and fallback tile. */ }
-            // 2026-12-11: phone copy first; the feed is asked only when there is none or it is due a refresh.
-            // Older missing markers could have been written for a cover rejected by the old size limit.
-            PodcastCoverStore.Entry saved = featuredCover ? coverDisk.readFeatured(feed) : coverDisk.read(feed);
-            Bitmap result = saved.cover;
-            if (!saved.fresh) {
-                try {
-                    Bitmap fetched = PodcastArtwork.load(feed);
-                    if (fetched != null) { coverDisk.save(feed, fetched); result = fetched; }
-                    else if (!featuredCover) { coverDisk.saveMissing(feed); result = null; }
-                    // For default covers, preserve any stale image and retry failures after a short cooldown.
-                } catch (Exception ignored) { /* Offline or bad feed: keep any saved cover, else the letter tile. */ }
+            Bitmap result = null;
+            if (PodcastArtwork.hasBundledShowCover(feed)) {
+                // This exact approved bundled show image takes precedence over every old file/marker.
+                try { result = PodcastArtwork.loadBundledShowCover(ctx, feed, 384); }
+                catch (Exception ignored) { /* Leave the fallback tile if the bundled file is unreadable. */ }
+            } else {
+                // 2026-12-11: phone copy first; the feed is asked only when there is none or it is due a refresh.
+                // Older missing markers could have been written for a cover rejected by the old size limit.
+                PodcastCoverStore.Entry saved = featuredCover ? coverDisk.readFeatured(feed) : coverDisk.read(feed);
+                result = saved.cover;
+                if (!saved.fresh) {
+                    try {
+                        Bitmap fetched = PodcastArtwork.load(feed);
+                        if (fetched != null) { coverDisk.save(feed, fetched); result = fetched; }
+                        else if (!featuredCover) { coverDisk.saveMissing(feed); result = null; }
+                        // For default covers, preserve any stale image and retry failures after a short cooldown.
+                    } catch (Exception ignored) { /* Offline or bad feed: keep any saved cover, else the letter tile. */ }
+                }
             }
             Bitmap bitmap = result;
             main.post(() -> {

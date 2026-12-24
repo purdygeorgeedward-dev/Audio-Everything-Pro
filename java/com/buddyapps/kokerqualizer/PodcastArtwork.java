@@ -1,5 +1,6 @@
 package com.buddyapps.kokerqualizer;
 
+import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Xml;
@@ -28,13 +29,28 @@ final class PodcastArtwork {
     static Bitmap load(String feed) throws Exception {
         URL cover = read(feed, MAX_HEADER, PodcastArtwork::findCover);
         if (cover == null) return null;
-        // The current publisher homepage serves the identical Coverville cover via HTTPS.
-        // Only use this copy when the exact built-in feed still advertises that same old HTTP file.
-        if ("https://feeds.feedburner.com/coverville".equals(feed)
-                && "http://www.coverville.com/art/Coverville_Album_Art_2016_final.jpg".equals(cover.toExternalForm())) {
-            return loadImage("https://www.coverville.com/wp-content/uploads/2017/10/Coverville_Album_Art_2016_final_300px.jpg");
-        }
         return loadImage(cover.toExternalForm());
+    }
+
+    private static final String COVERVILLE_FEED = "https://feeds.feedburner.com/coverville";
+    private static final String COVERVILLE_ASSET = "podcast-covers/coverville.png";
+
+    static boolean hasBundledShowCover(String feed) { return COVERVILLE_FEED.equals(feed); }
+
+    /** Some episodes repeat the show's old image address rather than supplying their own art. */
+    static boolean isBundledShowArtAddress(String feed, String address) {
+        return hasBundledShowCover(feed)
+                && ("http://www.coverville.com/art/Coverville_Album_Art_2016_final.jpg".equals(address)
+                || "https://www.coverville.com/art/Coverville_Album_Art_2016_final.jpg".equals(address)
+                || "https://www.coverville.com/wp-content/uploads/2017/10/Coverville_Album_Art_2016_final_300px.jpg".equals(address));
+    }
+
+    /** Exact owner-supplied show artwork: offline, no stale network-cache entry, same decoder. */
+    static Bitmap loadBundledShowCover(Context ctx, String feed, int targetSide) throws IOException {
+        if (!hasBundledShowCover(feed)) return null;
+        try (InputStream in = ctx.getAssets().open(COVERVILLE_ASSET)) {
+            return decodeImage(new PodcastFeed.LimitedInput(in, MAX_FULL_IMAGE), targetSide);
+        }
     }
 
     /** Full-resolution show cover for the player; grid thumbnails keep their smaller budget. */
@@ -58,31 +74,33 @@ final class PodcastArtwork {
     }
 
     private static Bitmap loadImage(String address, int targetSide, int byteLimit) throws Exception {
-        return read(address, byteLimit, (in, ignored) -> {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            for (int n; (n = in.read(buffer)) != -1;) out.write(buffer, 0, n);
-            byte[] image = out.toByteArray();
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inJustDecodeBounds = true;
-            BitmapFactory.decodeByteArray(image, 0, image.length, opts);
-            int side = Math.max(opts.outWidth, opts.outHeight);
-            if (opts.outWidth < 1 || opts.outHeight < 1 || side > 8192) return null;
-            opts.inJustDecodeBounds = false;
-            opts.inSampleSize = 1;
-            // Decode at or above the requested size, then scale down exactly once.
-            // The old loop could turn a 600px publisher image into a blurry 300px bitmap.
-            while (side / (opts.inSampleSize * 2) >= targetSide) opts.inSampleSize *= 2;
-            Bitmap decoded = BitmapFactory.decodeByteArray(image, 0, image.length, opts);
-            if (decoded == null) return null;
-            int actual = Math.max(decoded.getWidth(), decoded.getHeight());
-            if (actual <= targetSide) return decoded;
-            Bitmap result = Bitmap.createScaledBitmap(decoded,
-                    Math.max(1, Math.round(decoded.getWidth() * (targetSide / (float) actual))),
-                    Math.max(1, Math.round(decoded.getHeight() * (targetSide / (float) actual))), true);
-            if (result != decoded) decoded.recycle();
-            return result;
-        });
+        return read(address, byteLimit, (in, ignored) -> decodeImage(in, targetSide));
+    }
+
+    private static Bitmap decodeImage(InputStream in, int targetSide) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        for (int n; (n = in.read(buffer)) != -1;) out.write(buffer, 0, n);
+        byte[] image = out.toByteArray();
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(image, 0, image.length, opts);
+        int side = Math.max(opts.outWidth, opts.outHeight);
+        if (opts.outWidth < 1 || opts.outHeight < 1 || side > 8192) return null;
+        opts.inJustDecodeBounds = false;
+        opts.inSampleSize = 1;
+        // Decode at or above the requested size, then scale down exactly once.
+        // The old loop could turn a 600px publisher image into a blurry 300px bitmap.
+        while (side / (opts.inSampleSize * 2) >= targetSide) opts.inSampleSize *= 2;
+        Bitmap decoded = BitmapFactory.decodeByteArray(image, 0, image.length, opts);
+        if (decoded == null) return null;
+        int actual = Math.max(decoded.getWidth(), decoded.getHeight());
+        if (actual <= targetSide) return decoded;
+        Bitmap result = Bitmap.createScaledBitmap(decoded,
+                Math.max(1, Math.round(decoded.getWidth() * (targetSide / (float) actual))),
+                Math.max(1, Math.round(decoded.getHeight() * (targetSide / (float) actual))), true);
+        if (result != decoded) decoded.recycle();
+        return result;
     }
 
     static URL findCover(InputStream input, URL source) throws Exception {

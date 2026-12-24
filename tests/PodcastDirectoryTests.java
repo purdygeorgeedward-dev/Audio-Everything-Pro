@@ -77,10 +77,20 @@ public final class PodcastDirectoryTests {
                 && artworkSource.contains("loadImage(address, 384, MAX_IMAGE)")
                 && artworkSource.contains("side > 8192"),
                 "Larger compressed originals remain under the existing dimensions and thumbnail limits");
-        require(artworkSource.contains("\"https://feeds.feedburner.com/coverville\".equals(feed)")
-                && artworkSource.contains("\"http://www.coverville.com/art/Coverville_Album_Art_2016_final.jpg\".equals(cover.toExternalForm())")
-                && artworkSource.contains("https://www.coverville.com/wp-content/uploads/2017/10/Coverville_Album_Art_2016_final_300px.jpg"),
-                "Coverville uses only the matching current publisher-hosted HTTPS cover");
+        require(artworkSource.contains("COVERVILLE_FEED = \"https://feeds.feedburner.com/coverville\"")
+                && artworkSource.contains("COVERVILLE_FEED.equals(feed)")
+                && artworkSource.contains("COVERVILLE_ASSET = \"podcast-covers/coverville.png\"")
+                && pageSource.contains("PodcastArtwork.loadBundledShowCover(ctx, feed, 384)")
+                && source("PlayerEngine").contains("PodcastArtwork.loadBundledShowCover(app, feed, PodcastArtwork.FULL_SIDE)")
+                && source("PlayerEngine").contains("!track.art.isEmpty() && !PodcastArtwork.isBundledShowArtAddress(feed, track.art)"),
+                "Coverville exact bundled default takes precedence in the grid and full show cover; episode-specific art remains");
+        byte[] approvedCover = Files.readAllBytes(Paths.get("assets/podcast-covers/coverville.png"));
+        byte[] coverHash = java.security.MessageDigest.getInstance("SHA-256").digest(approvedCover);
+        StringBuilder hex = new StringBuilder();
+        for (byte value : coverHash) hex.append(String.format("%02x", value & 0xff));
+        require(approvedCover.length == 2042766
+                && hex.toString().equals("6df9a4a3f2a16a72970960c151772d42e13d412dfaa0ca0d001a52dbacb27849"),
+                "Bundled artwork is the exact original supplied by the owner");
         if (args.length == 2) {
             JSONObject realSearch = withFile(args[0]);
             JSONObject realChart = withFile(args[1]);

@@ -247,7 +247,8 @@ final class PlayerEngine {
 
     void podcastEpisodeArtSaved(String address, Bitmap image) {
         PlayerQueue.Track t = current();
-        if (t != null && !t.podcastId.isEmpty() && address.equals(t.art)) {
+        if (t != null && !t.podcastId.isEmpty() && address.equals(t.art)
+                && !PodcastArtwork.isBundledShowArtAddress(PodcastDownloads.feedOf(t.podcastId), address)) {
             setPodcastArt(image, EPISODE_THUMB);
         }
     }
@@ -1055,9 +1056,19 @@ final class PlayerEngine {
         PodcastCoverStore disk = PodcastCoverStore.shared(app);
         String feed = PodcastDownloads.feedOf(track.podcastId);
         String showKey = PodcastCoverStore.fullKey(feed);
-        PodcastCoverStore.Entry show = disk.read(showKey);
+        boolean bundledShow = PodcastArtwork.hasBundledShowCover(feed);
+        PodcastCoverStore.Entry show;
+        if (bundledShow) {
+            // Bypass old full/thumbnail WebP files and negative markers for the approved show cover.
+            Bitmap supplied = null;
+            try { supplied = PodcastArtwork.loadBundledShowCover(app, feed, PodcastArtwork.FULL_SIDE); }
+            catch (Exception ignored) { /* Do not substitute cached show art. */ }
+            show = new PodcastCoverStore.Entry(supplied, true, false);
+        } else {
+            show = disk.read(showKey);
+        }
 
-        if (!track.art.isEmpty()) {
+        if (!track.art.isEmpty() && !PodcastArtwork.isBundledShowArtAddress(feed, track.art)) {
             String fullEpisodeKey = PodcastCoverStore.fullEpisodeKey(track.art);
             PodcastCoverStore.Entry fullEpisode = disk.read(fullEpisodeKey);
             Bitmap episode = fullEpisode.cover != null ? fullEpisode.cover
@@ -1065,7 +1076,7 @@ final class PlayerEngine {
             if (episode != null) {
                 postPodcastArt(generation, episode, fullEpisode.cover != null ? EPISODE_FULL : EPISODE_THUMB);
             } else {
-                postPodcastArt(generation, show.cover != null ? show.cover : disk.read(feed).cover,
+                postPodcastArt(generation, show.cover != null ? show.cover : bundledShow ? null : disk.read(feed).cover,
                         show.cover != null ? SHOW_FULL : SHOW_THUMB);
             }
             if (!fullEpisode.fresh && artworkGeneration == generation) {
@@ -1081,7 +1092,7 @@ final class PlayerEngine {
             }
             if (episode != null) return;
         } else {
-            postPodcastArt(generation, show.cover != null ? show.cover : disk.read(feed).cover,
+            postPodcastArt(generation, show.cover != null ? show.cover : bundledShow ? null : disk.read(feed).cover,
                     show.cover != null ? SHOW_FULL : SHOW_THUMB);
         }
         if (show.fresh || artworkGeneration != generation) return;
