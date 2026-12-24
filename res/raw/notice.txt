@@ -1,7 +1,7 @@
 Audio Everything Pro
 Copyright 2026 Purdy Design
 
-Audio Everything Pro is a modified version of Kokerqualizer. Since December 2026
+Audio Everything Pro contains a modified version of Kokerqualizer by StallionNz as its equalizer component. Since December 2026
 Purdy Design has changed, added and switched off files throughout this
 repository; docs/PUSH_LOG.md and CHANGELOG.md list the changes by date, and
 changed source files carry dated comments at each change.

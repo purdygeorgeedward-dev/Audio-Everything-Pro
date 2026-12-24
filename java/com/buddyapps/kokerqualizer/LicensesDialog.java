@@ -44,7 +44,7 @@ final class LicensesDialog {
         col.addView(about);
 
         col.addView(heading(act, act.getString(R.string.licenses_credits), accent));
-        col.addView(body(act, readRaw(act, R.raw.notice)));
+        col.addView(body(act, CreditsText.reflow(readRaw(act, R.raw.notice))));
         col.addView(heading(act, act.getString(R.string.licenses_apache), accent));
         col.addView(body(act, readRaw(act, R.raw.license_apache)));
 
@@ -82,7 +82,9 @@ final class LicensesDialog {
     private static String versionName(Activity act) {
         try {
             PackageInfo info = act.getPackageManager().getPackageInfo(act.getPackageName(), 0);
-            return info.versionName != null ? info.versionName : "";
+            String version = info.versionName != null ? info.versionName : "";
+            long build = android.os.Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+            return version + " (build " + build + ")";
         } catch (Exception e) {
             return "";
         }

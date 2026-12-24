@@ -1339,3 +1339,8 @@ Owner: "Whatever it takes to get this app on the Play Store making money, do it.
 ## 2026-12-21 1:12 PM MST · beta.61 built
 [CI #80](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50886256492) passed on release-1.0.0-beta.61 at da12ec9: release-signed APK (artifact 17474722364) and AAB (artifact 17475396094), both expire 2027-01-04. 388 assertions, timeline and noise-profile tests passed; vector check 14 paths. Release notes, version index and RELEASING updated (this docs commit, [skip ci]). Tag v1.0.0-beta.61 and GitHub release are the owner's.
 
+
+
+## 2026-12-23 9:17 PM MST — next-build credits fix
+
+- George approved component attribution instead of describing Audio Everything Pro as merely a version of Kokerqualizer; original StallionNz copyright/notice and Apache 2.0 text remain intact. Credits display reflows hard-wrapped paragraphs and shows the installed versionCode with versionName. RC-2 source and deployed closed test remain untouched. No new app build.

@@ -307,7 +307,7 @@
     <string name="player_text_size">Playlist text size</string>
     <string name="player_text_size_default">%1$d (default)</string>
     <string name="licenses_title">Licenses and credits</string>
-    <string name="licenses_intro">Audio Everything Pro %1$s by Purdy Design. Built on Kokerqualizer by StallionNz, used under the Apache License 2.0.</string>
+    <string name="licenses_intro">Audio Everything Pro %1$s by Purdy Design. Contains a modified version of Kokerqualizer by StallionNz as its equalizer component, used under the Apache License 2.0.</string>
     <string name="licenses_credits">Credits and notices</string>
     <string name="licenses_apache">Apache License 2.0</string>
     <!-- 2026-12-13: Google Play subscription (⋮ > Subscription; ProSubscription, SubscriptionDialog). -->
