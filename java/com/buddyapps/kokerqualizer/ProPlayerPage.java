@@ -2541,11 +2541,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     // }
 
     private void showPopular(List<PlayerQueue.Track> rows) {
-        List<PlayerQueue.Track> merged = new ArrayList<>(starterStations);
-        java.util.Set<String> seen = new java.util.HashSet<>();
-        for (PlayerQueue.Track t : starterStations) seen.add(t.uri);
-        for (PlayerQueue.Track t : rows) if (seen.add(t.uri)) merged.add(t);
-        popularBrowse = merged;
+        popularBrowse = RadioStarterDial.withPopular(starterStations, rows);
         if (ps.subTab == PlayerStore.SUB_RADIO && !ps.radioFavoritesOnly && ps.radioQuery.isEmpty()) {
             selected = -1;
             adapter.notifyDataSetChanged();
@@ -2560,14 +2556,26 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         popularAttemptAt = now;
         io.execute(() -> {
             List<PlayerQueue.Track> cached = RadioDirectory.cachedPopular(ctx);
+            // Load the first screen's already-downloaded logos before publishing the cached list.
+            boolean warmed = RadioDirectory.warmCachedPopular(ctx, cached);
             if (!cached.isEmpty()) main.post(() -> showPopular(cached));
+            else if (warmed) main.post(this::refreshDefaultRadioLogos);
             List<PlayerQueue.Track> fresh = RadioDirectory.refreshPopular(ctx, cached);
+            if (fresh != cached) RadioDirectory.warmCachedPopular(ctx, fresh);
             main.post(() -> {
                 popularLoading = false;
                 if (fresh != cached) showPopular(fresh);
             });
-            RadioDirectory.prefetchPopular(ctx, fresh);
+            RadioDirectory.prefetchPopular(ctx, fresh, () -> main.post(this::refreshDefaultRadioLogos));
         });
+    }
+
+    /** Batch redraws as the first default station thumbnails arrive, without resetting selection. */
+    private void refreshDefaultRadioLogos() {
+        if (ps.subTab != PlayerStore.SUB_RADIO || ps.radioFavoritesOnly || !ps.radioQuery.isEmpty()
+                || logoRefreshQueued) return;
+        logoRefreshQueued = true;
+        main.postDelayed(() -> { logoRefreshQueued = false; adapter.notifyDataSetChanged(); }, 250);
     }
 
     private void loadRadio() {

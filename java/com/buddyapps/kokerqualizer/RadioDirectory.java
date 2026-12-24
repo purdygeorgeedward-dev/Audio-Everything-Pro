@@ -50,6 +50,8 @@ final class RadioDirectory {
     // 2026-12-14: radio station logos back, from each station's listing in Radio Browser (owner: "Use the radio station logos from that free source.")
     private static final int MAX_LOGO_BYTES = 512 * 1024;
     private static final int POPULAR_LIMIT = 100;
+    // At most 4 MiB of 256px thumbnails, leaving the existing memory cache room for playback.
+    private static final int POPULAR_WARM_THUMBS = 16;
     private static final long POPULAR_TTL_MS = 24L * 3600_000L;
     private static final int MAX_DISK_LOGO_BYTES = 128 * 1024;
     private static final long MAX_LOGO_CACHE_BYTES = 16L * 1024 * 1024;
@@ -209,17 +211,46 @@ final class RadioDirectory {
         }
     }
 
-    /** Disk-only prefetch on a separate worker: searches and playback are never queued behind it. */
-    static synchronized void prefetchPopular(Context ctx, List<PlayerQueue.Track> rows) {
-        if (rows.isEmpty() || System.currentTimeMillis() - prefetchedAt < POPULAR_TTL_MS) return;
+    /** Warm the first default rows from our disk cache before showing a cached/refreshed list.
+     * No network request here, and the caller is a background worker. */
+    static boolean warmCachedPopular(Context ctx, List<PlayerQueue.Track> rows) {
+        List<PlayerQueue.Track> defaults = RadioStarterDial.withPopular(
+                RadioStarterDial.stations(), limitPopular(rows));
+        boolean warmed = false;
+        for (int i = 0; i < Math.min(defaults.size(), POPULAR_WARM_THUMBS); i++) {
+            String url = logoAddress(ctx, defaults.get(i));
+            if (url == null || url.isEmpty() || cachedLogo(url) != null) continue;
+            Bitmap b = diskLogo(ctx, url);
+            if (b != null) {
+                cacheLogo(url, b, 256);
+                warmed = true;
+            }
+        }
+        return warmed;
+    }
+
+    /** Preload only the default Radio list, never search results or Favorites. This separate
+     * single worker warms the first few thumbnails in memory and the rest on disk; station
+     * searches and playback do not wait for it. Called only when browsing Radio, not at launch. */
+    static synchronized void prefetchPopular(Context ctx, List<PlayerQueue.Track> rows, Runnable onLogoReady) {
+        if (System.currentTimeMillis() - prefetchedAt < POPULAR_TTL_MS) return;
         prefetchedAt = System.currentTimeMillis();
         Context app = ctx.getApplicationContext();
-        List<PlayerQueue.Track> copy = new ArrayList<>(RadioStarterDial.stations());
-        copy.addAll(rows);
+        List<PlayerQueue.Track> copy = RadioStarterDial.withPopular(
+                RadioStarterDial.stations(), limitPopular(rows));
         PREFETCH.execute(() -> {
-            for (PlayerQueue.Track t : copy) {
+            Set<String> seen = new LinkedHashSet<>();
+            for (int i = 0; i < copy.size(); i++) {
+                PlayerQueue.Track t = copy.get(i);
+                // Resolve missing addresses through the same existing directory lookup as
+                // visible rows. This also covers the built-in starters on a fresh install.
                 String url = logoAddress(app, t);
-                if (url == null || url.isEmpty()) continue;
+                if (url == null) url = findLogoAddress(app, t);
+                if (url == null || url.isEmpty() || !seen.add(url)) continue;
+                if (i < POPULAR_WARM_THUMBS) {
+                    if (loadLogo(app, url, 256) != null) onLogoReady.run();
+                    continue;
+                }
                 File existing = logoFile(app, url);
                 if (existing != null && existing.isFile()) continue;
                 if (logoFailed(url)) continue;
@@ -564,9 +595,13 @@ final class RadioDirectory {
             if (b == null) return null;
             try { saveDiskLogo(ctx, url, b); } catch (RuntimeException ignored) {}
         }
+        return cacheLogo(url, b, px);
+    }
+
+    private static Bitmap cacheLogo(String url, Bitmap b, int px) {
         Bitmap scaled = limitSide(b, px <= 256 ? 256 : MAX_LOGO_SIDE);
         if (scaled != b) b.recycle();
-        LOGOS.put(key, scaled);
+        LOGOS.put(logoKey(url, px), scaled);
         return scaled;
     }
 }

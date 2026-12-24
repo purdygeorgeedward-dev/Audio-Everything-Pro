@@ -1,7 +1,10 @@
 package com.buddyapps.kokerqualizer;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Editorial presets. Never written to a listener's Favorites unless they tap the star. */
 final class RadioStarterDial {
@@ -37,6 +40,16 @@ final class RadioStarterDial {
                 station("FIP", "France", "Eclectic music", "https://icecast.radiofrance.fr/fip-midfi.mp3?id=radiofrance", "MP3", 128),
                 station("Radio Paradise", "Internet radio", "Eclectic music", "https://stream.radioparadise.com/mp3-192", "MP3", 192),
                 station("Jazz24", "Seattle, US", "Jazz", "https://knkx-live-a.edge.audiocdn.com/6285_256k", "AAC", 256));
+    }
+
+    /** Exact default Radio list: curated stations first, followed by the most-voted rows. */
+    static List<PlayerQueue.Track> withPopular(List<PlayerQueue.Track> starter,
+                                              List<PlayerQueue.Track> popular) {
+        List<PlayerQueue.Track> merged = new ArrayList<>(starter);
+        Set<String> seen = new HashSet<>();
+        for (PlayerQueue.Track t : starter) seen.add(t.uri);
+        for (PlayerQueue.Track t : popular) if (seen.add(t.uri)) merged.add(t);
+        return merged;
     }
 
     private static PlayerQueue.Track station(String title, String location, String genre,

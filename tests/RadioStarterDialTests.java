@@ -40,6 +40,20 @@ public final class RadioStarterDialTests {
         rows.get(0).title = "Edited Favorite";
         if (RadioStarterDial.stations().get(0).title.equals("Edited Favorite"))
             throw new AssertionError("Preset state leaked into a fresh starter list");
+        // Radio browsing and prefetch use the exact same ordered, de-duplicated default list.
+        List<PlayerQueue.Track> starter = RadioStarterDial.stations();
+        PlayerQueue.Track duplicateStarter = starter.get(0).copy();
+        PlayerQueue.Track popular = starter.get(1).copy();
+        popular.uri = "https://example.org/popular";
+        popular.title = "Popular";
+        List<PlayerQueue.Track> merged = RadioStarterDial.withPopular(starter,
+                java.util.Arrays.asList(duplicateStarter, popular, popular.copy()));
+        if (merged.size() != 10 || merged.get(9) != popular || merged.get(0) != starter.get(0))
+            throw new AssertionError("Default prefetch must match starter-first browse order without duplicates");
+        if (RadioStarterDial.withPopular(starter, java.util.Collections.emptyList()).size() != 9)
+            throw new AssertionError("Offline default still includes the starter stations");
+        if (starter.size() != 9)
+            throw new AssertionError("Merge must not change the fixed starter list");
         System.out.println("Radio starter dial tests passed");
     }
 }

@@ -1344,3 +1344,9 @@ Owner: "Whatever it takes to get this app on the Play Store making money, do it.
 ## 2026-12-23 9:17 PM MST — next-build credits fix
 
 - George approved component attribution instead of describing Audio Everything Pro as merely a version of Kokerqualizer; original StallionNz copyright/notice and Apache 2.0 text remain intact. Credits display reflows hard-wrapped paragraphs and shows the installed versionCode with versionName. RC-2 source and deployed closed test remain untouched. No new app build.
+
+
+## 2026-12-23 · next-build default radio logo preload
+
+- Warm up to 16 default station thumbnails from the existing disk cache before publishing cached/refreshed Radio rows. On the first default browse, the existing one-worker prefetch resolves missing addresses via Radio Browser, warms that initial set in memory and caches the remaining default stations on disk; no Favorites/search prefetch, startup network fetch, artwork replacement, or version/build change. Browser order remains the nine curated stations plus the most-voted Top 100, de-duplicated by stream URI.
+  Existing starter-dial JVM tests and a local cache-path harness (RadioDirectory source compiled with Android/cache test stubs) passed. Phone/network behavior remains to verify in the next build.
