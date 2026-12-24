@@ -283,22 +283,38 @@ public class KokerUnitTests {
         hp.bands15 = EqStore.resample10To15(legacy);
         hp.bassBoost = 41f;
         fresh.saveNow();
-        prefs.edit().putBoolean("headphones_curve_v2", false).apply();
-        EqStore upgraded = new EqStore(prefs);
+        // Simulate a separate previous installation. A live EqStore can still have a queued
+        // preference write, which must never race with the legacy migration marker in this test.
+        SharedPreferences olderInstall = headphonesLegacySnapshot(prefs);
+        EqStore upgraded = new EqStore(olderInstall);
         check("upgrade migrates existing factory curve", Arrays.equals(wanted, upgraded.findPreset("headphones").bands10));
         check("upgrade preserves effects and other presets", upgraded.findPreset("headphones").bassBoost == 41f
                 && Arrays.equals(speaker, upgraded.findPreset("phone_speaker").bands10));
         upgraded.saveNow();
-        check("migrated values persist", Arrays.equals(wanted, new EqStore(prefs).findPreset("headphones").bands10));
+        check("migrated values persist", Arrays.equals(wanted, new EqStore(olderInstall).findPreset("headphones").bands10));
         upgraded.findPreset("headphones").bands10 = legacy.clone();
         upgraded.findPreset("headphones").bands15 = EqStore.resample10To15(legacy);
         upgraded.findPreset("headphones").bands15[2] += 1f;
         upgraded.saveNow();
-        prefs.edit().putBoolean("headphones_curve_v2", false).apply();
+        SharedPreferences customInstall = headphonesLegacySnapshot(olderInstall);
+        EqStore customUpgrade = new EqStore(customInstall);
         check("upgrade keeps custom 15-band curve even with old ten-band base",
-                Arrays.equals(legacy, new EqStore(prefs).findPreset("headphones").bands10));
-        upgraded.restoreFactoryPresets();
-        check("explicit factory reset uses the new Headphones curve", Arrays.equals(wanted, upgraded.findPreset("headphones").bands10));
+                Arrays.equals(legacy, customUpgrade.findPreset("headphones").bands10)
+                        && Arrays.equals(upgraded.findPreset("headphones").bands15, customUpgrade.findPreset("headphones").bands15));
+        customUpgrade.restoreFactoryPresets();
+        check("explicit factory reset uses the new Headphones curve", Arrays.equals(wanted, customUpgrade.findPreset("headphones").bands10));
+    }
+
+    private static SharedPreferences headphonesLegacySnapshot(SharedPreferences source) {
+        SharedPreferences snapshot = memoryPreferences();
+        SharedPreferences.Editor editor = snapshot.edit();
+        for (String key : new String[]{"presets_json", "settings_json", "app_rules_json", "bt_rules_json"})
+            editor.putString(key, source.getString(key, ""));
+        for (String key : new String[]{"neon_green_v1", "genre_presets_v1", "genre_pop_v1",
+                "genre_gothic_v1", "phone_speaker_curve_v2"})
+            editor.putBoolean(key, source.getBoolean(key, false));
+        editor.putBoolean("headphones_curve_v2", false).apply();
+        return snapshot;
     }
 
     private static void linkedBands() {
