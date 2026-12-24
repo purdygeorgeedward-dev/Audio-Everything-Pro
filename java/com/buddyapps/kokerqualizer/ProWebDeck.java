@@ -102,10 +102,6 @@ final class ProWebDeck {
         panelSize.topMargin = dp(8);
         view.addView(panel, panelSize);
 
-        TextView heading = ProPages.label(activity, activity.getString(R.string.web_deck_browser),
-                12f, ProTheme.TEXT_DIM, 0);
-        heading.setPadding(dp(4), dp(3), dp(4), dp(6));
-        panel.addView(heading, ProPages.fullWidth(activity, 0));
         FrameLayout gridBox = new FrameLayout(activity);
         gridBox.setClipChildren(true);
         panel.addView(gridBox, new LinearLayout.LayoutParams(-1, 0, 1f));
