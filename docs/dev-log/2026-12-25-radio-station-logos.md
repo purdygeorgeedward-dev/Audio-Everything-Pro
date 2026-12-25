@@ -23,6 +23,7 @@ The owner requested that Radio show all station logos we can find. The current n
 Logo ownership remains with the identified station owners. These links are remote, not packaged assets. Their availability may change; existing cache limits and directory behavior remain in place for all stations outside the exact matches.
 
 ## Verification
+- Executed the exact plain-Java `PlayerQueue`, updated `RadioStarterDial` and `RadioStarterDialTests` classes via Java 21 JShell (local execution, package declaration omitted for the shell). The tests printed `Radio starter dial tests passed`; the shell reported its expected preferences lock error on shutdown in the read-only environment. No Android app was built.
 - Expanded `RadioStarterDialTests`: nine unique approved publisher URLs, stale Favorites override, no match for unrelated hosts, unrelated stations, non-radio tracks, and alternate Indie Pop exact channel; retain default ordering/deduplication checks.
 - Verified the existing `RadioDirectory.logoAddress` and prefetch path prioritizes the known address for starter rows, saved favorites and exact matching popular entries. The top 100 remain dynamic and previously cached logos still use the existing mechanism.
 - Device display and live Android image fetch remain to be verified by the owner when the next build is authorized. No Android build, release, or workflow was started.
