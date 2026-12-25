@@ -120,6 +120,11 @@ class ProUiController {
         // 2026-12-11: fold the header and tab row away; the bar stays at the top to bring them back.
         collapseBar = new ProWidgets.CollapseBar(act);
         collapseBar.setOnClickListener(v -> {
+            // 2026-12-25: while browsing a player selector, the upward chevron returns to Now Playing.
+            if (playerSelectorVisible()) {
+                playerPage.showNowPlaying();
+                return;
+            }
             // 2026-12-11: portrait and landscape keep their own folded state; landscape starts folded.
             // store.updateSettings(x -> x.proTopCollapsed = !x.proTopCollapsed);
             boolean land = isLandscape();
@@ -258,6 +263,18 @@ class ProUiController {
                 == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
     }
 
+    private boolean playerSelectorVisible() {
+        int tab = currentTab();
+        return playerPage != null
+                && (tab == EqStore.PRO_TAB_PLAYER || tab == EqStore.PRO_TAB_PODCASTS)
+                && !playerPage.isNowPlayingShown();
+    }
+
+    /** Re-evaluate the chevron whenever the player scrolls between its two surfaces. */
+    void onPlayerSurfaceChanged() {
+        syncPlayerChrome();
+    }
+
     private void syncPlayerChrome() {
         boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isExpandedListOpen();
         // 2026-12-11: the top can also be folded away by the user (saved in settings). Old:
@@ -269,7 +286,10 @@ class ProUiController {
         header.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         tabs.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
         if (collapseBar != null) {
-            collapseBar.setCollapsed(folded);
+            boolean selector = playerSelectorVisible();
+            collapseBar.setCollapsed(!selector && folded);
+            collapseBar.setContentDescription(act.getString(selector ? R.string.player_big_view
+                    : folded ? R.string.pro_top_expand : R.string.pro_top_collapse));
             collapseBar.setVisibility(editor ? View.GONE : View.VISIBLE);
         }
     }

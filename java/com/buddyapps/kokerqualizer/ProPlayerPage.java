@@ -70,11 +70,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private NowViews big;
 
     private ProPlayerViews.SubTabBar subTabs;
+    private ProPlayerViews.SubTabBar nowPlayingTabs;
     // /** 2026-12-14: holds the list view and Now Playing under the pinned mode buttons. */
     // private FrameLayout modes;
     /** 2026-12-14: Now Playing's pinned controls, and where the mode buttons sit in the list view. */
     private LinearLayout bigBottom;
-    private int subTabsListIndex;
     private LinearLayout expandedListBar;
     private LinearLayout playlistEditorActions;
     private TextView expandedListToggle;
@@ -225,35 +225,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together."). Old: listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 6));
         listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 0));
 
-        // subTabs = new ProPlayerViews.SubTabBar(ctx,
-        //         new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
-        //                 s(R.string.player_sub_settings), s(R.string.podcasts_title)},
-        //         new String[]{"queue_music", "folder", "radio", "settings", "headphones"},
-        //         new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
-        //                 PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
-        // 2026-12-13: Web mode beside Radio (owner: "Let's try a web button." / "I think it will work as another mode.").
-        subTabs = new ProPlayerViews.SubTabBar(ctx,
-                new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
-                        s(R.string.player_sub_web), s(R.string.player_sub_settings), s(R.string.podcasts_title)},
-                new String[]{"queue_music", "folder", "radio", "language", "settings", "headphones"},
-                new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
-                        PlayerStore.SUB_WEB, PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
-        // subTabs.setListener(i -> {
-        //     if (i == PlayerStore.SUB_PODCASTS) c.openTab(EqStore.PRO_TAB_PODCASTS);
-        //     else selectSub(i);
-        // });
-        // 2026-12-14: the mode buttons are on every player screen, always in the same place, and any of
-        // them leaves Now Playing, the full-screen list and Podcasts ("Those goddamned mode buttons should
-        // be on EVERY SCREEN IN THE PLAYER AND ALWAYS IN THE SAME PLACE.").
-        subTabs.setListener(this::onModeButton);
-        // Old: listMode.addView(subTabs, ProPages.fullWidth(ctx, 10));
-        // listMode.addView(subTabs, ProPages.fullWidth(ctx, 8));
-        // listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
-        // 2026-12-14: pinned above both views (see the end of build()).
-        // 2026-12-14 10:45 AM: back in their old place under the controls ("They should go in the same
-        // place as before."); Now Playing shows them under its controls too (see placeModeButtons()).
+        // 2026-12-25: the selector keeps the existing six source buttons above its content.
+        // Both screens use the very same branded button style and share the selected mode.
+        subTabs = buildModeBar();
         listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
-        subTabsListIndex = listMode.indexOfChild(subTabs);
         buildExpandedListBar();
 
         content = new FrameLayout(ctx);
@@ -344,6 +319,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 0));
         // bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
         bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
+        nowPlayingTabs = buildModeBar();
+        bigBottom.addView(nowPlayingTabs, ProPages.fullWidth(ctx, 0));
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         // 2026-12-15: Now Playing on top, the selector one screen down.
@@ -354,16 +331,17 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (nowPlayingShown != nowPlaying) {
                 nowPlayingShown = nowPlaying;
                 engine.setRadioMetadataVisible(visible && nowPlaying && !showingExternalPlayback);
+                c.onPlayerSurfaceChanged();
                 // Now Playing can also be reached without switching away from the Podcasts tab.
                 if (dedicatedPodcasts && root.isShown()) root.post(() -> c.host.refreshAllUi(false));
             }
             if (!nowPlaying && visible && ps.subTab == PlayerStore.SUB_PLAYLIST) autoLoadLibraryOnce();
+            if (nowPlaying && expandedListOpen) setExpandedListOpen(false);
             if (ps.bigView == nowPlaying) return;
             ps.bigView = nowPlaying;
             ps.saveSettings();
             hideCoverView();
             if (nowPlaying) hideKeyboard();
-            if (nowPlaying && expandedListOpen) setExpandedListOpen(false);
         });
         // modes.addView(bigMode, match());  // 2026-12-14, reverted 10:45 AM
         buildCoverView();
@@ -376,11 +354,27 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (width != or - ol) resampleCover(coverShown, width);
         });
 
-        subTabs.setSelected(ps.subTab);
+        selectModeBars(ps.subTab);
         applySub();
         applyMode();
         engine.addListener(this);
         return root;
+    }
+
+    private ProPlayerViews.SubTabBar buildModeBar() {
+        ProPlayerViews.SubTabBar bar = new ProPlayerViews.SubTabBar(ctx,
+                new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
+                        s(R.string.player_sub_web), s(R.string.player_sub_settings), s(R.string.podcasts_title)},
+                new String[]{"queue_music", "folder", "radio", "language", "settings", "headphones"},
+                new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
+                        PlayerStore.SUB_WEB, PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
+        bar.setListener(this::onModeButton);
+        return bar;
+    }
+
+    private void selectModeBars(int id) {
+        subTabs.setSelected(id);
+        nowPlayingTabs.setSelected(id);
     }
 
     private TextView playbackSourceButton() {
@@ -1863,34 +1857,33 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             ps.bigView = true;
             selectSub(PlayerStore.SUB_PODCASTS);
         } else {
-            subTabs.setSelected(previousMusicTab);
             selectSub(previousMusicTab);
         }
         applyMode();
     }
 
-    /** Mode shortcuts open the player; the list control and swipe open the lower deck. */
+    /** A source button opens its selector directly. Switching source while browsing stays in the selector. */
     private void onModeButton(int i) {
-        if (expandedListOpen) setExpandedListOpen(false);
-        if (i == PlayerStore.SUB_PODCASTS) {
+        if (expandedListOpen && i != ps.subTab) setExpandedListOpen(false);
+        if (i == PlayerStore.SUB_PODCASTS && !dedicatedPodcasts) {
             c.openTab(EqStore.PRO_TAB_PODCASTS);
-            showNowPlaying();
-            return;
-        }
-        if (dedicatedPodcasts) {
+        } else if (i != PlayerStore.SUB_PODCASTS && dedicatedPodcasts) {
             previousMusicTab = i;
             c.openTab(EqStore.PRO_TAB_PLAYER);
         } else if (i != ps.subTab) {
             selectSub(i);
         } else {
-            subTabs.setSelected(i);
+            selectModeBars(i);
         }
-        if (i == PlayerStore.SUB_SETTINGS) {
-            // Settings is a lower-deck utility, not a player type.
-            if (ps.bigView) { ps.bigView = false; ps.saveSettings(); applyMode(); }
-        } else {
-            showNowPlaying();
-        }
+        showSelector();
+    }
+
+    /** Pin the lower page, including when already there, without sliding or losing the button row. */
+    private void showSelector() {
+        if (ps.bigView) { ps.bigView = false; ps.saveSettings(); }
+        hideCoverView();
+        pager.setScreen(1, false);
+        syncNow();
     }
 
     private void selectSub(int i) {
@@ -1909,8 +1902,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
         // subTabs.setVisibility(dedicatedPodcasts || expandedListOpen ? View.GONE : View.VISIBLE);
-        subTabs.setVisibility(View.VISIBLE);  // 2026-12-14: on every player screen
-        subTabs.setSelected(sub);
+        selectModeBars(sub);
         syncExpandedListBar();
         syncCompactPlayerVisibility();
         podcasts.view().setVisibility(sub == PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
@@ -2149,7 +2141,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (library == null || library.isEmpty()) { hint(R.string.player_library_empty); return; }
             int n = engine.addTracks(library);
             KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_added, n, n));
-            if (ps.subTab != PlayerStore.SUB_PLAYLIST) { subTabs.setSelected(PlayerStore.SUB_PLAYLIST); selectSub(PlayerStore.SUB_PLAYLIST); }
+            if (ps.subTab != PlayerStore.SUB_PLAYLIST) { selectSub(PlayerStore.SUB_PLAYLIST); }
         });
     }
 
@@ -2959,28 +2951,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     /**
-     * 2026-12-14: the mode buttons sit right under the player controls in both views: the list view
-     * (their old place) and Now Playing (under its pinned controls), so Now Playing can always be left.
-     */
-    private void placeModeButtons() {
-        // ViewGroup want = ps.bigView ? bigBottom : listMode;
-        ViewGroup want = bigBottom;  // 2026-12-15: always under the controls on the Now Playing screen
-        if (subTabs.getParent() == want) return;
-        if (subTabs.getParent() != null) ((ViewGroup) subTabs.getParent()).removeView(subTabs);
-        if (want == listMode) listMode.addView(subTabs, Math.min(subTabsListIndex, listMode.getChildCount()),
-                ProPages.fullWidth(ctx, 0));
-        else bigBottom.addView(subTabs, ProPages.fullWidth(ctx, 0));
-    }
-
-    /**
      * 2026-12-15: tapping Player opens Now Playing, never the selector (owner: "When player is selected it has
      * to start with the player UI, not the selection of tracks or episodes.").
      */
     void showNowPlaying() {
+        if (expandedListOpen) setExpandedListOpen(false);
         if (!ps.bigView) { ps.bigView = true; ps.saveSettings(); }
         hideCoverView();
+        hideKeyboard();
         pager.setScreen(0, false);
-        placeModeButtons();
         syncNow();
     }
 
@@ -2989,8 +2968,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
         // bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
         // 2026-12-15: both screens stay on one page; this slides to the one asked for.
+        if (ps.bigView && expandedListOpen) setExpandedListOpen(false);
         pager.setScreen(ps.bigView ? 0 : 1, pager.getHeight() > 0 && root.isShown());
-        placeModeButtons();  // 2026-12-14
         if (ps.bigView) hideKeyboard();
         syncNow();
     }
@@ -3004,6 +2983,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProPages.tintFrame(listMode, accent);
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);
+        nowPlayingTabs.setAccent(accent);
         ProWidgets.tintButton(expandedListToggle, accent, 0.4f);
         playlistPlay.setAccent(accent);
         // for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
@@ -3647,7 +3627,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             main.post(() -> {
                 int n = engine.addTracks(got);
                 KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_added, n, n));
-                if (ps.subTab != PlayerStore.SUB_PLAYLIST) { subTabs.setSelected(PlayerStore.SUB_PLAYLIST); selectSub(PlayerStore.SUB_PLAYLIST); }
+                if (ps.subTab != PlayerStore.SUB_PLAYLIST) { selectSub(PlayerStore.SUB_PLAYLIST); }
             });
         });
     }
