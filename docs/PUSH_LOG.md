@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-24 10:45 PM MST · RC-4
+
+- Owner-authorized build `a3d582d33f5fce49c4b2630504c6defaa86fb088`, code 114. [CI #89](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51734164556) passed, signed APK and AAB produced. Approval-limited launcher artwork and Web order changes. No production rollout.
+
 ## 2026-12-22 · review-access candidate
 
 - Code 110 adds review-access entitlement without changing billing or artwork. CI pending.
