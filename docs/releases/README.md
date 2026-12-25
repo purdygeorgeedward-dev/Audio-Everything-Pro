@@ -2,13 +2,13 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [RC-4 (code 114), CI #89](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51734164556). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest verified build job:** [RC-5 (code 115), CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0 RC-5](v1.0.0-rc5.md) | 115 | `dot/aepro-next-fixes` | Player navigation, radio logos, Web shortcuts and Advanced controls. | Owner-authorized CI build |
+| [1.0.0 RC-5](v1.0.0-rc5.md) | 115 | `dot/aepro-next-fixes` | Player navigation, radio logos, Web shortcuts and Advanced controls. | [CI #90 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) |
 | [1.0.0 RC-4](v1.0.0-rc4.md) | 114 | `dot/aepro-next-fixes` | Approved launcher artwork and Music-first Web ordering. | [CI #89 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51734164556) |
 | [1.0.0 (review access)](v1.0.0-review-access.md) | 110 | `release-1.0.0-review-access` | Private review-access entitlement; normal subscriptions unchanged. | CI pending |
 | [1.0.0](v1.0.0.md) | 109 | `release-1.0.0` | Release candidate with approved mute fix; closed testing only. | CI pending |
