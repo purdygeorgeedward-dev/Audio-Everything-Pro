@@ -7,6 +7,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-4 / code 114] - 2026-12-24
+
+- Use George's exact approved 432px launcher, 512px Play Store and 1024px master PNGs. Inset the launcher layer within Android's adaptive mask without altering the PNG.
 - Put Music first in the Web category view, with Suno and Udio adjacent at the start of Music. Preserve all 131 links and the order of all other categories.
 
 ## [1.0.0 / code 110] - 2026-12-22 (review-access candidate)
