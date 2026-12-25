@@ -1,5 +1,9 @@
 # Audio Equalizer Pro developer journal
 
+## 2026-12-25 · Audio Everything Pro RC-5
+
+[CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) passed at `4fef19818e2cbcb2bb380d15445c66454996f449`: release-signed APK and AAB, APK signing certificate identical to RC-4, AAB bundletool validation, 395 core assertions, 12 timeline gesture checks, noise-profile checks and eight review-access verifier checks. New build code 115; intended source-only tag `v1.0.0-rc5`, exact target `4fef19818e2cbcb2bb380d15445c66454996f449`. No installer assets on public GitHub releases. No new graphics, pricing, permissions or DSP changes. Verify selector, radio logos, Web shortcuts and new circular Advanced dials on Galaxy A26. RC-4 remains live until owner updates closed testing.
+
 ## 2026-12-21 · AEPro beta.60
 
 [CI #79](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50876158156) passed at `6fa4e203eb0bc329027c6c44a2c037545655e225`: release-signed APK and AAB, 388 core assertions, 12 timeline checks, and noise-profile tests. Both artifact checksums match. The APK signer matches beta.59. Source target for this build is `6fa4e203eb0bc329027c6c44a2c037545655e225`. No public publication.
