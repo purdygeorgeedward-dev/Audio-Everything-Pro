@@ -8,6 +8,10 @@ effect binding, session handling, lifecycle and every `View`.
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-5 device acceptance checks
+
+[CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) passed at `4fef19818e2cbcb2bb380d15445c66454996f449`: release-signed APK and AAB, APK certificate matches RC-4, AAB bundletool validation passed, 395 core assertions, 12 timeline checks, noise-profile tests and eight review-access checks. Verify all six selector routes and the return chevron, nine starter logos, new Web shortcuts, and all six Advanced controls including circular rotation, reset and gesture release. Keep virtualizer functionality as a separate DSP issue.
+
 ## Beta.40 device acceptance checks
 
 Verify the A26 5G with header expanded and folded, all transport and source buttons visible; swipe to selector and back. Confirm three analyzer text lines plus upper/lower blank lines, sharp publisher cover or cached fallback offline, and transparent navigation in gesture and three-button modes. CI #55 passed (388 assertions, 0 failed); device acceptance checks remain open.
