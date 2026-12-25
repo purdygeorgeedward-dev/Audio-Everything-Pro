@@ -7,7 +7,7 @@ import java.util.Set;
 
 public final class WebDeckSitesTests {
     public static void main(String[] args) {
-        require(WebDeckSites.ALL.size() == 131, "eligible shortcuts are retained");
+        require(WebDeckSites.ALL.size() == 134, "eligible shortcuts are retained");
         Set<String> names = new HashSet<>();
         Set<String> urls = new HashSet<>();
         Set<String> iconKeys = new HashSet<>();
@@ -20,13 +20,13 @@ public final class WebDeckSitesTests {
             require(urls.add(site.url), "unique URL " + site.url);
             require(iconKeys.add(WebDeckSites.iconKey(site.name)), "unique bundled icon key for " + site.name);
         }
-        for (String name : new String[]{"NPR", "iHeart", "TuneIn", "SomaFM", "KROQ",
+        for (String name : new String[]{"NPR", "SomaFM", "KROQ",
                 "WFMU", "Pocket Casts", "Apple Podcasts", "Radiolab", "This American Life", "Podbean"}) {
             require(WebDeckSites.search(name).isEmpty(), "excluded from Web: " + name);
         }
         require(WebDeckSites.ALL.get(0).name.equals("YouTube") && WebDeckSites.ALL.get(1).name.equals("Suno"),
                 "keep the approved first tiles");
-        require(WebDeckSites.search("  ").size() == 131, "clear search shows the entire catalog");
+        require(WebDeckSites.search("  ").size() == 134, "clear search shows the entire catalog");
         require(WebDeckSites.search("yOuTuBe").size() == 3, "find YouTube variants");
         require(WebDeckSites.search("tubitv.com").get(0).name.equals("Tubi"), "search by host");
         require(WebDeckSites.search("Suno").get(0).url.equals("https://suno.com/explore"), "Suno Explore");
@@ -75,13 +75,27 @@ public final class WebDeckSitesTests {
                 {"LivePhish", "https://plus.livephish.com/"},
                 {"Qobuz", "https://play.qobuz.com/"},
                 {"Deezer", "https://www.deezer.com/"},
-                {"Udio", "https://www.udio.com/"}
+                {"Udio", "https://www.udio.com/"},
+                {"iHeartRadio", "https://www.iheart.com/radio/"},
+                {"TuneIn", "https://tunein.com/radio/home/"},
+                {"SiriusXM", "https://siriusxm.com/player"}
         };
         for (String[] link : musicLinks) {
             require(WebDeckSites.search(link[0], WebDeckSites.Category.MUSIC).stream()
                     .anyMatch(site -> site.name.equals(link[0]) && site.url.equals(link[1])),
                     "official MUSIC link: " + link[0]);
         }
+        java.util.List<WebDeckSites.Site> music = WebDeckSites.search("", WebDeckSites.Category.MUSIC);
+        require(music.get(0).name.equals("Suno") && music.get(1).name.equals("Udio"),
+                "preserve the approved first Music pair");
+        require(music.get(music.size() - 3).name.equals("iHeartRadio")
+                && music.get(music.size() - 2).name.equals("TuneIn")
+                && music.get(music.size() - 1).name.equals("SiriusXM"),
+                "append radio web shortcuts after the existing Music sequence");
+        require(WebDeckSites.iconKey("iHeartRadio").equals("iheartradio")
+                && WebDeckSites.iconKey("TuneIn").equals("tunein")
+                && WebDeckSites.iconKey("SiriusXM").equals("siriusxm"),
+                "stable artwork keys for the added shortcuts");
         require(WebDeckSites.search("PixVerse", WebDeckSites.Category.VIDEO).stream()
                 .anyMatch(site -> site.name.equals("PixVerse") && site.url.equals("https://app.pixverse.ai/discover/285")), "official PixVerse link");
         require(WebDeckSites.search("Hailuo AI", WebDeckSites.Category.VIDEO).stream()
@@ -98,7 +112,7 @@ public final class WebDeckSitesTests {
                 .anyMatch(site -> site.name.equals("Instagram Reels") && site.url.equals("https://www.instagram.com/reels/")), "official Instagram Reels link");
         require(WebDeckSites.search("IMDb Trailers", WebDeckSites.Category.VIDEO).stream()
                 .anyMatch(site -> site.name.equals("IMDb Trailers") && site.url.equals("https://www.imdb.com/trailers/")), "official IMDb Trailers link");
-        System.out.println("Web Deck: 131 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
+        System.out.println("Web Deck: 134 HTTPS destinations, unique icon keys, category, exclusion and search checks passed.");
     }
 
     private static void require(boolean pass, String check) {

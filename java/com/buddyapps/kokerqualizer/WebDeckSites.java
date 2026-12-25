@@ -151,6 +151,9 @@ final class WebDeckSites {
         new Site(Category.VIDEO, "Runway Watch", "https://watch.runwayml.com/"),
         new Site(Category.MUSIC, "KEXP", "https://www.kexp.org/watch/"),
         new Site(Category.MUSIC, "Radio Garden", "https://radio.garden/browse"),
+        new Site(Category.MUSIC, "iHeartRadio", "https://www.iheart.com/radio/"),
+        new Site(Category.MUSIC, "TuneIn", "https://tunein.com/radio/home/"),
+        new Site(Category.MUSIC, "SiriusXM", "https://siriusxm.com/player"),
         new Site(Category.VIDEO, "9GAG", "https://9gag.com/"),
         new Site(Category.VIDEO, "Instagram Reels", "https://www.instagram.com/reels/"),
         new Site(Category.VIDEO, "IMDb Trailers", "https://www.imdb.com/trailers/")
