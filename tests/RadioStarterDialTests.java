@@ -34,9 +34,45 @@ public final class RadioStarterDialTests {
         saved.uri = "https://example.org/direct/audacy-kroqfmaac-imc";
         if (!RadioStarterDial.publishedLogo(saved).isEmpty())
             throw new AssertionError("Do not match unrelated stream hosts");
-        for (int i = 1; i < rows.size(); i++)
-            if (!rows.get(i).favicon.isEmpty())
-                throw new AssertionError("Unrelated station artwork changed");
+        String[] expected = {
+                "images.castfire.com/", "somafm.com/logos/400/indiepop400.png",
+                "www.kexp.org/static/assets/img/KEXP_ios_safari_152px.png",
+                "kera-org-media-library.s3.us-west-2.amazonaws.com/",
+                "kxt.org/wp-content/themes/kxt-joints/assets/images/apple-icon-touch.png",
+                "ichef.bbci.co.uk/images/ic/raw/p0kps3vt.png.webp",
+                "thumb.wikimedia.org/wikipedia/commons/thumb/1/16/FIP_logo_2021.svg/",
+                "radioparadise.com/apple-touch-icon.png", "www.jazz24.org/apple-touch-icon.png"
+        };
+        Set<String> logos = new HashSet<>();
+        for (int i = 0; i < rows.size(); i++) {
+            PlayerQueue.Track t = rows.get(i);
+            if (!t.favicon.startsWith("https://" + expected[i]) || !logos.add(t.favicon))
+                throw new AssertionError("Missing or wrong published artwork for " + t.title);
+            PlayerQueue.Track oldFavorite = t.copy();
+            oldFavorite.favicon = "https://example.org/stale-wrong-icon.png";
+            if (!t.favicon.equals(RadioStarterDial.publishedLogo(oldFavorite)))
+                throw new AssertionError("Old Favorite retains stale artwork for " + t.title);
+        }
+        saved.uri = "https://ice5.somafm.com/indiepop-128-aac";
+        if (!rows.get(1).favicon.equals(RadioStarterDial.publishedLogo(saved)))
+            throw new AssertionError("SomaFM alternate Indie Pop stream must recover its own logo");
+        for (String unrelated : new String[]{
+                "https://ice5.somafm.com/groovesalad-128-mp3",
+                "https://ice5.somafm.com/indiepop2-128-mp3",
+                "https://ice5.somafm.com.example.org/indiepop-128-mp3",
+                "https://kera-ice.streamguys1.com/keraother",
+                "https://icecast.radiofrance.fr/fiprock-midfi.mp3",
+                "https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm",
+                "https://knkx-live-a.edge.audiocdn.com/other_256k",
+                "file:///indiepop-128-mp3", "not a URL"}) {
+            saved.uri = unrelated;
+            if (!RadioStarterDial.publishedLogo(saved).isEmpty())
+                throw new AssertionError("Unrelated channel got a starter station's logo " + unrelated);
+        }
+        saved.uri = rows.get(3).uri;
+        saved.radio = false;
+        if (!RadioStarterDial.publishedLogo(saved).isEmpty())
+            throw new AssertionError("Do not match non-radio tracks");
         rows.get(0).title = "Edited Favorite";
         if (RadioStarterDial.stations().get(0).title.equals("Edited Favorite"))
             throw new AssertionError("Preset state leaked into a fresh starter list");
