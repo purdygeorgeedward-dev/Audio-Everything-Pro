@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-25 4:15 PM MST · RC-5
+
+- Owner-authorized cumulative build, code 115, from approved source 3393074. Version/README/changelog/release notes prepared in commits 556ea26, bbe57a6, c3c366a, d1fe6b6 and 4fef198. [CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) passed at `4fef19818e2cbcb2bb380d15445c66454996f449`: release-signed APK and AAB, APK certificate matches RC-4, AAB bundletool validation passed, 395 core assertions, 12 timeline checks, noise-profile tests and eight review-access checks. No public release or Play rollout authorized in this build step; RC-4 is the live closed-test build.
+
 ## 2026-12-24 10:45 PM MST · RC-4
 
 - Owner-authorized build `a3d582d33f5fce49c4b2630504c6defaa86fb088`, code 114. [CI #89](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51734164556) passed, signed APK and AAB produced. Approval-limited launcher artwork and Web order changes. No production rollout.
