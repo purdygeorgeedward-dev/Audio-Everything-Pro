@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-5 / code 115] - 2026-12-25
+
+- Preserve the six Player navigation buttons across the selector and Now Playing; return to Now Playing using the chevron.
+- Correct starter radio station logo references and retain cached preloading of the popular-station list.
+- Add iHeartRadio, TuneIn and SiriusXM Web shortcuts; clarify compatible equalizer support without replacing third-party services or bypassing subscriptions and advertisements.
+- Restyle Advanced controls to match the player; all six rotary knobs share the volume knob's circular drag behavior and steel-dial styling using existing components. Original functions remain unchanged.
+
 ## [1.0.0 RC-4 / code 114] - 2026-12-24
 
 - Use George's exact approved 432px launcher, 512px Play Store and 1024px master PNGs. Inset the launcher layer within Android's adaptive mask without altering the PNG.
