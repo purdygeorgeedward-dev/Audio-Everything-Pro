@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner test build | 1.0.0-beta.60 (`versionCode` 107), built 2026-12-21: [CI #79](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/50876158156) passed at `6fa4e203eb0bc329027c6c44a2c037545655e225`: release-signed APK and AAB, 388 core assertions, 12 timeline checks, and noise-profile tests. Both artifact checksums match. The APK signer matches beta.59. |
+| Latest owner test build | 1.0.0 RC-5 (`versionCode` 115), built 2026-12-25. [CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) passed at `4fef19818e2cbcb2bb380d15445c66454996f449`: release-signed APK and AAB, APK certificate matches RC-4, AAB bundletool validation passed, 395 core assertions, 12 timeline checks, noise-profile tests and eight review-access checks. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.36 (`versionCode` 83), built 2026-12-14 from `a72a380` | -->
