@@ -1,0 +1,9 @@
+# 2026-12-25 — Official radio-service Web shortcuts
+
+- Add three browser-only Music destinations: iHeartRadio `https://www.iheart.com/radio/` (official live-radio page), TuneIn `https://tunein.com/radio/home/` (the official Listen Now player destination), and SiriusXM `https://siriusxm.com/player` ([official help](https://www.siriusxm.com/help/web-player-problems)).
+- Append the three after Radio Garden within Music. Preserve every existing shortcut, category ordinal, and the Music-first layout with Suno/Udio adjacent. Catalog: 131 → 134.
+- Keep existing browser launching, session and equalizer behavior. No stream URLs, subscription access, sign-in integration, service APIs or playback changes.
+- Artwork: no files added, changed, recreated or substituted. The three new shortcuts use the existing text fallback. Official references found: [iHeartRadio brand guidelines](https://brand.iheart.com/logo/), [TuneIn brand guidelines](https://cms.tunein.com/brand/), [SiriusXM media assets](https://corporate.siriusxm.com/media-assets). These do not establish commercial redistribution clearance for this app. See existing Web deck artwork guidance; await approved/cleared assets rather than introducing new logo files.
+- Clarify README's durable companion/equalizer role without changing release status wording.
+- Expand catalog regression tests to include the three official URLs, count, unique keys and Music order; remove only iHeart and TuneIn from the historical exclusion assertions. No other exclusions changed.
+- Verification: source-level checks confirmed 134 unique labels, URLs and artwork keys, all HTTPS, and the original 131 shortcuts unchanged and in sequence. The JRE here has no javac or jshell; the updated JVM regression suite remains to be run in the next authorized CI build. No APK build, workflow dispatch, release or Play change.
