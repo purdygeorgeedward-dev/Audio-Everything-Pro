@@ -3,7 +3,6 @@ package com.buddyapps.kokerqualizer;
 import android.Manifest;
 import android.app.Activity;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -45,7 +44,7 @@ class MainVisualizerController {
     private final Host host;
 
     private LinearLayout vizCard;
-    private GradientDrawable vizCardBg;
+    private MetalPanelDrawable vizCardBg;
     private VisualizerView visualizerView;
     private TextView telemetryTv;
     private TextView micHintBtn;
@@ -68,8 +67,7 @@ class MainVisualizerController {
     View build() {
         vizCard = new LinearLayout(act);
         vizCard.setOrientation(LinearLayout.VERTICAL);
-        vizCardBg = UiStyle.roundRect(UiStyle.SURFACE_CARD, UiStyle.BORDER_SUBTLE,
-                UiStyle.dp(act, 1), UiStyle.dp(act, 20));
+        vizCardBg = AdvancedStyle.panel(act, 16);
         vizCard.setBackground(vizCardBg);
         vizCard.setPadding(UiStyle.dp(act, 12), UiStyle.dp(act, 10),
                 UiStyle.dp(act, 12), UiStyle.dp(act, 8));
@@ -80,9 +78,9 @@ class MainVisualizerController {
 
         TextView lbl = new TextView(act);
         lbl.setText("SPECTRUM");
-        lbl.setTextColor(UiStyle.TEXT_MUTED);
+        lbl.setTextColor(ProTheme.TEXT_MUTED);
         lbl.setTextSize(11f);
-        lbl.setTypeface(null, android.graphics.Typeface.BOLD);
+        lbl.setTypeface(ProTheme.FACE_MEDIUM);
         row.addView(lbl, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         micHintBtn = new TextView(act);
@@ -96,7 +94,7 @@ class MainVisualizerController {
 
         for (int i = 0; i < MODE_LABELS.length; i++) {
             final int mode = i;
-            modeBtns[i] = UiStyle.makePill(act, MODE_LABELS[i], i == 0, UiStyle.ACCENT_GREEN);
+            modeBtns[i] = AdvancedStyle.makeButton(act, MODE_LABELS[i], i == 0, UiStyle.ACCENT_GREEN);
             modeBtns[i].setTextSize(10f);
             modeBtns[i].setPadding(UiStyle.dp(act, 8), UiStyle.dp(act, 4),
                     UiStyle.dp(act, 8), UiStyle.dp(act, 4));
@@ -120,7 +118,7 @@ class MainVisualizerController {
         vizCard.addView(visualizerView, vLp);
 
         telemetryTv = new TextView(act);
-        telemetryTv.setTextColor(UiStyle.TEXT_MUTED);
+        telemetryTv.setTextColor(ProTheme.TEXT_MUTED);
         telemetryTv.setTextSize(10.5f);
         telemetryTv.setSingleLine(true);
         telemetryTv.setEllipsize(TextUtils.TruncateAt.END);
@@ -178,12 +176,13 @@ class MainVisualizerController {
     /** Push settings, preset and EQ state into the card. */
     void sync(EqStore.Settings s, EqStore.EqPreset p, boolean active) {
         if (!s.reactiveGlow || !active) {
-            if (vizCardBg != null) vizCardBg.setStroke(UiStyle.dp(act, 1), UiStyle.BORDER_SUBTLE);
+            if (vizCardBg != null) vizCardBg.glow(0f);
             host.resetDeckGlow();
         }
         if (vizCard != null) vizCard.setVisibility(s.compactDeckMode ? View.GONE : View.VISIBLE);
         // int accent = p.accentColor;
         int accent = s.uiAccent;  // 2026-12-11: the analyzer follows the app accent, not the preset's own color
+        if (vizCardBg != null) vizCardBg.setAccent(accent);
         visualizerView.setMode(s.visualizerMode);
         visualizerView.setAccentColor(accent);
         visualizerView.setEqActive(active);
@@ -191,7 +190,7 @@ class MainVisualizerController {
         visualizerView.setGradientBars(s.vizGradientBars);
         setEqOverlayCurve(s.bandMode == EqStore.BANDS_15 ? p.bands15 : p.bands10, s.vizEqOverlay);
         for (int i = 0; i < modeBtns.length; i++) {
-            UiStyle.stylePill(act, modeBtns[i], s.visualizerMode == i, accent);
+            AdvancedStyle.styleButton(act, modeBtns[i], s.visualizerMode == i, accent);
         }
         boolean hasMic = act.checkSelfPermission(Manifest.permission.RECORD_AUDIO)
                 == PackageManager.PERMISSION_GRANTED;
@@ -220,7 +219,7 @@ class MainVisualizerController {
                 ? String.format(Locale.US, " • ⚠ %d CLIPS (Tap Trim)", clips)
                 : (pkDb > -55f ? String.format(Locale.US, " • Peak %.0fdB", pkDb) : " • Safe");
         telemetryTv.setText(route + " • " + agStr + " • " + mbcStr + loudStr + clipStr);
-        telemetryTv.setTextColor(clips > 0 ? 0xFFFF5252 : UiStyle.TEXT_MUTED);
+        telemetryTv.setTextColor(clips > 0 ? 0xFFFF5252 : ProTheme.TEXT_MUTED);
     }
 
     private void applyReactiveGlow(float bassEnergy) {
@@ -228,12 +227,12 @@ class MainVisualizerController {
         EqStore.Settings s = store.getSettings();
         EqStore.EqPreset p = store.getActivePreset();
         if (p == null || !s.eqEnabled || engine.isAbFlatCompare()) return;
-        int accent = p.accentColor;
+        int accent = s.uiAccent;
         int alpha = Math.min(240, Math.round(35 + bassEnergy * 195));
         if (s.reactiveGlow) {
             if (vizCardBg != null) {
-                vizCardBg.setStroke(UiStyle.dp(act, 1.0f + bassEnergy * 1.4f),
-                        EqStore.withAlpha(accent, alpha));
+                vizCardBg.setAccent(accent);
+                vizCardBg.glow(alpha / 255f);
             }
             host.tintDeckGlow(accent, Math.max(30, alpha - 25), bassEnergy);
         }

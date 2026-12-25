@@ -34,6 +34,7 @@ class MainHeaderController {
 
     private LinearLayout header;
     private TextView titleTv;
+    private TextView menuBtn;
     private TextView bubblePill;
     private TextView statusPill;
 
@@ -46,13 +47,12 @@ class MainHeaderController {
         header = new LinearLayout(ctx);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setBackgroundColor(UiStyle.BG_AMOLED);
+        header.setBackground(AdvancedStyle.panel(ctx, 8));
         header.setPadding(UiStyle.dp(ctx, 12), UiStyle.dp(ctx, 10),
                 UiStyle.dp(ctx, 14), UiStyle.dp(ctx, 10));
 
-        TextView menuBtn = new TextView(ctx);
-        menuBtn.setText("≡");
-        menuBtn.setTextColor(UiStyle.TEXT_PRIMARY);
+        menuBtn = AdvancedStyle.makeButton(ctx, "≡", false, ProTheme.accent(ctx));
+        menuBtn.setTextColor(ProTheme.TEXT);
         menuBtn.setTextSize(26f);
         menuBtn.setGravity(Gravity.CENTER);
         menuBtn.setPadding(UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 2),
@@ -67,16 +67,16 @@ class MainHeaderController {
         // 2026-12-08 renamed; old: titleTv.setText("KOKERQUALIZER");
         // 2026-12-14 renamed to Audio Everything Pro; old: titleTv.setText("AUDIO EQUALIZER PRO");
         titleTv.setText("AUDIO EVERYTHING PRO");
-        titleTv.setTextColor(UiStyle.TEXT_PRIMARY);
+        titleTv.setTextColor(ProTheme.TEXT);
         titleTv.setTextSize(14.5f);
-        titleTv.setTypeface(null, android.graphics.Typeface.BOLD);
+        titleTv.setTypeface(ProTheme.FACE_MEDIUM);
         titleTv.setLetterSpacing(0.05f);
         titleTv.setSingleLine(true);
         titleTv.setEllipsize(TextUtils.TruncateAt.END);
         header.addView(titleTv, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        bubblePill = UiStyle.makePill(ctx, "🫧", false, UiStyle.ACCENT_GREEN);
+        bubblePill = AdvancedStyle.makeButton(ctx, "🫧", false, UiStyle.ACCENT_GREEN);
         bubblePill.setTextSize(12f);
         bubblePill.setPadding(UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4),
                 UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4));
@@ -94,7 +94,7 @@ class MainHeaderController {
         statusPill = new TextView(ctx);
         statusPill.setText("● DSP+MBC");
         statusPill.setTextSize(10f);
-        statusPill.setTypeface(null, android.graphics.Typeface.BOLD);
+        statusPill.setTypeface(ProTheme.FACE_MEDIUM);
         statusPill.setSingleLine(true);
         statusPill.setPadding(UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 5),
                 UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 5));
@@ -107,9 +107,9 @@ class MainHeaderController {
         spLp.rightMargin = UiStyle.dp(ctx, 5);
         header.addView(statusPill, spLp);
 
-        TextView shutdownPill = UiStyle.makePill(ctx, "⏻", true, 0xFFFF5252);
+        TextView shutdownPill = AdvancedStyle.makeButton(ctx, "⏻", true, 0xFFFF5252);
         shutdownPill.setTextSize(13f);
-        shutdownPill.setTypeface(null, android.graphics.Typeface.BOLD);
+        shutdownPill.setTypeface(ProTheme.FACE_MEDIUM);
         shutdownPill.setPadding(UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4),
                 UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4));
         shutdownPill.setOnClickListener(v -> {
@@ -127,21 +127,20 @@ class MainHeaderController {
 
     /** Tint the wordmark with the active preset's accent. */
     void setAccent(int accent) {
-        titleTv.setTextColor(accent);
+        AdvancedStyle.tintPanel(header, accent);
+        AdvancedStyle.styleButton(ctx, menuBtn, false, accent);
+        titleTv.setTextColor(ProTheme.TEXT);
     }
 
     void setBubble(boolean enabled) {
         boolean on = enabled && host.canShowBubble();
         bubblePill.setText(on ? "🫧 ON" : "🫧");
-        UiStyle.stylePill(ctx, bubblePill, on, EqStore.DEFAULT_ACCENT);
+        AdvancedStyle.styleButton(ctx, bubblePill, on, EqStore.DEFAULT_ACCENT);
     }
 
     void setStatus(String text, boolean isActive, int accent) {
         int col = isActive ? accent : 0xFF94A3B8;
         statusPill.setText((isActive ? "● " : "○ ") + text);
-        statusPill.setTextColor(col);
-        statusPill.setBackground(UiStyle.roundRect(
-                EqStore.withAlpha(col, 30), EqStore.withAlpha(col, 140),
-                UiStyle.dp(ctx, 1), UiStyle.dp(ctx, 14)));
+        AdvancedStyle.styleButton(ctx, statusPill, isActive, col);
     }
 }

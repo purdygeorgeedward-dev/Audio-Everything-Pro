@@ -69,6 +69,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     private static final int REQ_MUSIC_PERM = 104;
     private static final int REQ_PICK_AUDIO = 205;
     private LinearLayout legacyCol;
+    private TextView advancedBack;
     private boolean advancedShown = false;
 
     private long lastLockToastMs = 0;
@@ -609,18 +610,18 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
 
         LinearLayout mainCol = new LinearLayout(this);
         mainCol.setOrientation(LinearLayout.VERTICAL);
+        mainCol.setBackgroundColor(ProTheme.BG);
         legacyCol = mainCol;
 
         mainCol.addView(headerCtrl.build());
 
         // Way back from Advanced controls to the Pro screen (Back does the same).
-        TextView backToPro = new TextView(this);
-        backToPro.setText(R.string.pro_back_to_pro);
-        backToPro.setTextColor(UiStyle.TEXT_PRIMARY);
+        TextView backToPro = AdvancedStyle.makeButton(this, getString(R.string.pro_back_to_pro),
+                false, ProTheme.accent(this));
+        advancedBack = backToPro;
         backToPro.setTextSize(14f);
         int bp = UiStyle.dp(this, 12);
         backToPro.setPadding(UiStyle.dp(this, 16), bp, UiStyle.dp(this, 16), bp);
-        backToPro.setBackgroundColor(0xFF161A22);
         backToPro.setOnClickListener(v -> {
             UiStyle.hapticTick(v, this);
             setAdvancedShown(false);
@@ -628,7 +629,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         mainCol.addView(backToPro, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = new ProWidgets.ClipScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -705,11 +706,12 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         EqStore.Settings s = store.getSettings();
         EqStore.EqPreset p = store.getActivePreset();
         if (p == null) return;
-        int accent = p.accentColor;
+        int accent = s.uiAccent;
         boolean active = s.eqEnabled && !engine.isAbFlatCompare();
         ProTheme.applyAccentTheme(this); // 2026-12-08: only re-applies when the accent changed
 
         headerCtrl.setAccent(accent);
+        if (advancedBack != null) AdvancedStyle.styleButton(this, advancedBack, false, accent);
         headerCtrl.setBubble(s.bubbleEnabled);
         updateStatusBadge(engine.getStatusText(), engine.isEngineActive());
         vizCtrl.refreshTelemetry();
@@ -742,8 +744,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     }
 
     private void updateStatusBadge(String text, boolean isActive) {
-        EqStore.EqPreset p = store.getActivePreset();
-        int accent = p != null ? p.accentColor : UiStyle.ACCENT_GREEN;
+        int accent = store.getSettings().uiAccent;
         headerCtrl.setStatus(text, isActive, accent);
         if (proCtrl != null) proCtrl.refreshStatus();
     }

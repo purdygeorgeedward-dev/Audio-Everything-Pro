@@ -40,14 +40,14 @@ class MainBottomBarController {
     /** The reactive-glow strip that sits directly above the bar; null until {@link #buildPulseLine()}. */
     View buildPulseLine() {
         pulseLine = new View(activity);
-        pulseLine.setBackgroundColor(EqStore.withAlpha(EqStore.DEFAULT_ACCENT, 80));
+        pulseLine.setBackgroundColor(EqStore.withAlpha(store.getSettings().uiAccent, 80));
         return pulseLine;
     }
 
     View buildBar() {
         bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setBackgroundColor(0xFF0A0D14);
+        bar.setBackground(AdvancedStyle.panel(activity, 8));
         bar.setPadding(UiStyle.dp(activity, 10), UiStyle.dp(activity, 10),
                 UiStyle.dp(activity, 10), UiStyle.dp(activity, 10));
 
@@ -97,22 +97,19 @@ class MainBottomBarController {
     /** Paint one frame of the bass-energy pulse; no-op when the strip is hidden or not built. */
     void pulse(int alpha) {
         if (pulseLine == null) return;
-        pulseLine.setBackgroundColor(EqStore.withAlpha(EqStore.DEFAULT_ACCENT, alpha));
+        pulseLine.setBackgroundColor(EqStore.withAlpha(store.getSettings().uiAccent, alpha));
     }
 
     void setPulseVisible(boolean visible, boolean active) {
         if (pulseLine == null) return;
         pulseLine.setVisibility(visible ? View.VISIBLE : View.GONE);
-        if (!active) pulseLine.setBackgroundColor(0xFF1F2937);
+        if (!active) pulseLine.setBackgroundColor(ProTheme.METAL_DARK);
     }
 
     void syncUi(EqStore.Settings s, EqStore.EqPreset p, int accent) {
         thumbPower.setText(s.eqEnabled ? "● POWER ON" : "○ POWER OFF");
-        thumbPower.setTextColor(s.eqEnabled ? accent : UiStyle.TEXT_SECONDARY);
-        thumbPower.setBackground(UiStyle.roundRect(
-                s.eqEnabled ? EqStore.withAlpha(accent, 42) : UiStyle.SURFACE_ELEV,
-                s.eqEnabled ? accent : UiStyle.BORDER_SUBTLE,
-                UiStyle.dp(activity, 1.5f), UiStyle.dp(activity, 14)));
+        AdvancedStyle.tintPanel(bar, accent);
+        AdvancedStyle.styleButton(activity, thumbPower, s.eqEnabled, accent);
 
         int cmpMode = engine.getCompareMode();
         boolean cmpOn = cmpMode != 0;
@@ -124,29 +121,19 @@ class MainBottomBarController {
         } else {
             thumbAb.setText(s.comparePresetId != null ? "A/B/C" : "A/B");
         }
-        thumbAb.setTextColor(cmpOn ? 0xFFFFB300 : UiStyle.TEXT_PRIMARY);
-        thumbAb.setBackground(UiStyle.roundRect(
-                cmpOn ? 0x33FFB300 : UiStyle.SURFACE_ELEV,
-                cmpOn ? 0xFFFFB300 : UiStyle.BORDER_SUBTLE,
-                UiStyle.dp(activity, 1.3f), UiStyle.dp(activity, 14)));
+        AdvancedStyle.styleButton(activity, thumbAb, cmpOn, 0xFFFFB300);
 
         thumbPreset.setText(p.name);
-        thumbPreset.setTextColor(UiStyle.TEXT_PRIMARY);
-        thumbPreset.setBackground(UiStyle.roundRect(
-                UiStyle.SURFACE_ELEV, EqStore.withAlpha(accent, 120),
-                UiStyle.dp(activity, 1.2f), UiStyle.dp(activity, 14)));
-
-        thumbCar.setTextColor(accent);
-        thumbCar.setBackground(UiStyle.roundRect(
-                EqStore.withAlpha(accent, 28), EqStore.withAlpha(accent, 170),
-                UiStyle.dp(activity, 1.3f), UiStyle.dp(activity, 14)));
+        AdvancedStyle.styleButton(activity, thumbPreset, false, accent);
+        AdvancedStyle.styleButton(activity, thumbCar, false, accent);
     }
 
     private TextView makeThumbBtn(String label) {
-        TextView tv = new TextView(activity);
-        tv.setText(label);
+        TextView tv = AdvancedStyle.makeButton(activity, label, false, ProTheme.accent(activity));
+        tv.setPadding(ProTheme.dpi(activity, 3), ProTheme.dpi(activity, 4),
+                ProTheme.dpi(activity, 3), ProTheme.dpi(activity, 4));
         tv.setTextSize(12.5f);
-        tv.setTypeface(null, android.graphics.Typeface.BOLD);
+        tv.setTypeface(ProTheme.FACE_MEDIUM);
         tv.setGravity(Gravity.CENTER);
         tv.setSingleLine(true);
         return tv;

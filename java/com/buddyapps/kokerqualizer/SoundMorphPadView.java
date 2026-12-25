@@ -40,7 +40,7 @@ public class SoundMorphPadView extends View {
     public SoundMorphPadView(Context context) {
         super(context);
         bgPaint.setStyle(Paint.Style.FILL);
-        bgPaint.setColor(0xFF090C12);
+        bgPaint.setColor(ProTheme.INSET);
 
         gridPaint.setColor(0x18FFFFFF);
         gridPaint.setStrokeWidth(UiStyle.dpf(context, 1f));
@@ -54,8 +54,9 @@ public class SoundMorphPadView extends View {
         puckRimPaint.setStrokeWidth(UiStyle.dpf(context, 2.2f));
 
         labelPaint.setTextSize(UiStyle.dpf(context, 10f));
+        labelPaint.setTypeface(ProTheme.FACE_MEDIUM);
         labelPaint.setFakeBoldText(true);
-        labelPaint.setColor(UiStyle.TEXT_MUTED);
+        labelPaint.setColor(ProTheme.TEXT_MUTED);
 
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
         updateA11y();
@@ -94,7 +95,7 @@ public class SoundMorphPadView extends View {
 
         float pad = UiStyle.dpf(getContext(), 6f);
         float rad = UiStyle.dpf(getContext(), 16f);
-        int col = eqActive ? accentColor : 0xFF64748B;
+        int col = eqActive ? accentColor : ProTheme.TEXT_MUTED;
 
         padRect.set(pad, pad, w - pad, h - pad);
         canvas.drawRoundRect(padRect, rad, rad, bgPaint);
@@ -113,17 +114,17 @@ public class SoundMorphPadView extends View {
 
         // Edge labels
         labelPaint.setTextAlign(Paint.Align.CENTER);
-        labelPaint.setColor(posY > 0.25f ? col : UiStyle.TEXT_MUTED);
+        labelPaint.setColor(posY > 0.25f ? col : ProTheme.TEXT_MUTED);
         canvas.drawText("CRYSTAL VOCAL", w * 0.5f, padRect.top + UiStyle.dpf(getContext(), 14f), labelPaint);
-        labelPaint.setColor(posY < -0.25f ? col : UiStyle.TEXT_MUTED);
+        labelPaint.setColor(posY < -0.25f ? col : ProTheme.TEXT_MUTED);
         canvas.drawText("DEEP SUB", w * 0.5f, padRect.bottom - UiStyle.dpf(getContext(), 6f), labelPaint);
 
         labelPaint.setTextAlign(Paint.Align.LEFT);
-        labelPaint.setColor(posX < -0.25f ? col : UiStyle.TEXT_MUTED);
+        labelPaint.setColor(posX < -0.25f ? col : ProTheme.TEXT_MUTED);
         canvas.drawText("WARM", padRect.left + UiStyle.dpf(getContext(), 8f), h * 0.5f - UiStyle.dpf(getContext(), 5f), labelPaint);
 
         labelPaint.setTextAlign(Paint.Align.RIGHT);
-        labelPaint.setColor(posX > 0.25f ? col : UiStyle.TEXT_MUTED);
+        labelPaint.setColor(posX > 0.25f ? col : ProTheme.TEXT_MUTED);
         canvas.drawText("PUNCHY", padRect.right - UiStyle.dpf(getContext(), 8f), h * 0.5f - UiStyle.dpf(getContext(), 5f), labelPaint);
 
         // Glowing morph puck position

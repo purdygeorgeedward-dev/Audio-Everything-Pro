@@ -71,9 +71,9 @@ class MainPresetBarController {
         row.addView(colorDot, dLp);
 
         nameTv = new TextView(ctx);
-        nameTv.setTextColor(UiStyle.TEXT_PRIMARY);
+        nameTv.setTextColor(ProTheme.TEXT);
         nameTv.setTextSize(15f);
-        nameTv.setTypeface(null, android.graphics.Typeface.BOLD);
+        nameTv.setTypeface(ProTheme.FACE_MEDIUM);
         nameTv.setSingleLine(true);
         nameTv.setEllipsize(TextUtils.TruncateAt.END);
         final float[] downX = new float[1];
@@ -103,7 +103,7 @@ class MainPresetBarController {
         row.addView(nameTv, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        favBtn = UiStyle.makePill(ctx, "★", false, UiStyle.ACCENT_GREEN);
+        favBtn = AdvancedStyle.makeButton(ctx, "★", false, UiStyle.ACCENT_GREEN);
         favBtn.setOnClickListener(v -> {
             UiStyle.hapticTick(v, ctx);
             EqStore.EqPreset p = store.getActivePreset();
@@ -117,7 +117,7 @@ class MainPresetBarController {
         fLp.rightMargin = UiStyle.dp(ctx, 6);
         row.addView(favBtn, fLp);
 
-        saveBtn = UiStyle.makePill(ctx, "+ Save As", false, UiStyle.ACCENT_GREEN);
+        saveBtn = AdvancedStyle.makeButton(ctx, "+ Save As", false, UiStyle.ACCENT_GREEN);
         saveBtn.setOnClickListener(v -> {
             UiStyle.hapticTick(v, ctx);
             DrawerPanels.showSaveAsDialog(ctx, store, store.getActivePreset(), host.drawerHost());
@@ -142,18 +142,18 @@ class MainPresetBarController {
     /** Redraw both views for the given active preset and accent. */
     void sync(EqStore.EqPreset p, int accent) {
         colorDot.setBackground(UiStyle.roundRect(
-                accent, 0xCCFFFFFF, UiStyle.dp(ctx, 1.5f), UiStyle.dp(ctx, 10)));
+                p.accentColor, 0xCCFFFFFF, UiStyle.dp(ctx, 1.5f), UiStyle.dp(ctx, 10)));
         nameTv.setText(p.name);
         favBtn.setText(p.favorite ? "★" : "☆");
-        UiStyle.stylePill(ctx, favBtn, p.favorite, accent);
-        UiStyle.stylePill(ctx, saveBtn, false, accent);
+        AdvancedStyle.styleButton(ctx, favBtn, p.favorite, accent);
+        AdvancedStyle.styleButton(ctx, saveBtn, false, accent);
 
         chipRow.removeAllViews();
         List<EqStore.EqPreset> allPresets = store.getPresets();
         View[] selectedChipRef = new View[1];
         for (EqStore.EqPreset item : allPresets) {
             boolean sel = item.id.equals(p.id);
-            TextView chip = UiStyle.makePill(ctx,
+            TextView chip = AdvancedStyle.makeButton(ctx,
                     (item.favorite ? "★ " : "") + item.name, sel, item.accentColor);
             chip.setOnClickListener(v -> {
                 UiStyle.hapticTick(v, ctx);

@@ -114,7 +114,7 @@ public class EqDeckView extends View {
         zeroPaint.setColor(0x38FFFFFF);
         zeroPaint.setStrokeWidth(UiStyle.dpf(context, 1.4f));
 
-        trackPaint.setColor(0xFF1A202E);
+        trackPaint.setColor(ProTheme.INSET);
         trackPaint.setStyle(Paint.Style.FILL);
 
         fillPaint.setStyle(Paint.Style.FILL);
@@ -124,16 +124,19 @@ public class EqDeckView extends View {
         thumbBorderPaint.setStyle(Paint.Style.STROKE);
         thumbBorderPaint.setStrokeWidth(UiStyle.dpf(context, 1.4f));
 
-        labelPaint.setColor(UiStyle.TEXT_SECONDARY);
+        labelPaint.setColor(ProTheme.TEXT_DIM);
         labelPaint.setTextAlign(Paint.Align.CENTER);
+        labelPaint.setTypeface(ProTheme.FACE_MEDIUM);
         labelPaint.setFakeBoldText(true);
 
-        valPaint.setColor(UiStyle.TEXT_PRIMARY);
+        valPaint.setColor(ProTheme.TEXT);
         valPaint.setTextAlign(Paint.Align.CENTER);
+        valPaint.setTypeface(ProTheme.FACE);
 
         hudBgPaint.setStyle(Paint.Style.FILL);
         hudTextPaint.setTextSize(UiStyle.dpf(context, 11.5f));
         hudTextPaint.setTextAlign(Paint.Align.CENTER);
+        hudTextPaint.setTypeface(ProTheme.FACE_MEDIUM);
         hudTextPaint.setFakeBoldText(true);
 
         curveLinePaint.setStyle(Paint.Style.STROKE);
@@ -424,13 +427,13 @@ public class EqDeckView extends View {
         float b = bottomY();
         float lx = leftX();
         float rx = rightX();
-        int col = eqActive ? accentColor : 0xFF475569;
+        int col = eqActive ? accentColor : ProTheme.TEXT_MUTED;
 
         labelPaint.setTextSize(UiStyle.dpf(getContext(), bandCount == 15 ? 8.2f : 10.2f));
         valPaint.setTextSize(UiStyle.dpf(getContext(), bandCount == 15 ? 8.0f : 9.4f));
 
         valPaint.setTextAlign(Paint.Align.RIGHT);
-        valPaint.setColor(UiStyle.TEXT_MUTED);
+        valPaint.setColor(ProTheme.TEXT_MUTED);
         for (float m : DB_MARKS) {
             float y = dbToY(m);
             canvas.drawLine(lx, y, rx, y, m == 0f ? zeroPaint : gridPaint);
@@ -445,7 +448,7 @@ public class EqDeckView extends View {
         String[] labels = activeLabels();
         for (int i = 0; i < bandCount; i++) {
             float x = bandX(i);
-            labelPaint.setColor(i == draggingBand ? col : UiStyle.TEXT_SECONDARY);
+            labelPaint.setColor(i == draggingBand ? col : ProTheme.TEXT_DIM);
             canvas.drawText(labels[i], x, getHeight() - UiStyle.dpf(getContext(), 8f), labelPaint);
         }
 
@@ -458,7 +461,7 @@ public class EqDeckView extends View {
             float cx = Math.max(lx + tw * 0.5f, Math.min(rx - tw * 0.5f, bandX(draggingBand)));
             float top = UiStyle.dpf(getContext(), 2f);
             rectF.set(cx - tw * 0.5f, top, cx + tw * 0.5f, top + th);
-            hudBgPaint.setColor(0xEE0B0E16);
+            hudBgPaint.setColor(0xEE0A0908);
             canvas.drawRoundRect(rectF, th * 0.5f, th * 0.5f, hudBgPaint);
             thumbBorderPaint.setColor(col);
             canvas.drawRoundRect(rectF, th * 0.5f, th * 0.5f, thumbBorderPaint);
@@ -494,7 +497,7 @@ public class EqDeckView extends View {
                 canvas.drawRoundRect(rectF, r, r, fillPaint);
             }
 
-            thumbPaint.setColor(active ? 0xFF283144 : 0xFF1B2230);
+            thumbPaint.setColor(active ? ProTheme.METAL_LIGHT : ProTheme.METAL);
             thumbBorderPaint.setColor(active ? 0xFFFFFFFF : EqStore.withAlpha(col, 220));
             rectF.set(x - thumbW * 0.5f, y - thumbH * 0.5f, x + thumbW * 0.5f, y + thumbH * 0.5f);
             canvas.drawRoundRect(rectF, UiStyle.dpf(getContext(), 3.5f), UiStyle.dpf(getContext(), 3.5f), thumbPaint);
@@ -503,7 +506,7 @@ public class EqDeckView extends View {
             canvas.drawLine(x - thumbW * 0.25f, y, x + thumbW * 0.25f, y, thumbBorderPaint);
 
             if (draggingBand < 0) {
-                valPaint.setColor(Math.abs(gains[i]) > 0.05f ? UiStyle.TEXT_PRIMARY : UiStyle.TEXT_MUTED);
+                valPaint.setColor(Math.abs(gains[i]) > 0.05f ? ProTheme.TEXT : ProTheme.TEXT_MUTED);
                 canvas.drawText(formatCompactDb(gains[i]), x, UiStyle.dpf(getContext(), 17f), valPaint);
             }
         }
@@ -558,13 +561,13 @@ public class EqDeckView extends View {
             glowPaint.setColor(EqStore.withAlpha(col, active ? 130 : 60));
             canvas.drawCircle(curveXs[i], curveYs[i], nodeR * (active ? 2.1f : 1.55f), glowPaint);
 
-            thumbPaint.setColor(active ? 0xFFFFFFFF : 0xFF0A0D14);
+            thumbPaint.setColor(active ? 0xFFFFFFFF : ProTheme.INSET);
             canvas.drawCircle(curveXs[i], curveYs[i], nodeR, thumbPaint);
             thumbBorderPaint.setColor(col);
             canvas.drawCircle(curveXs[i], curveYs[i], nodeR, thumbBorderPaint);
 
             if (draggingBand < 0) {
-                valPaint.setColor(Math.abs(gains[i]) > 0.05f ? UiStyle.TEXT_PRIMARY : UiStyle.TEXT_MUTED);
+                valPaint.setColor(Math.abs(gains[i]) > 0.05f ? ProTheme.TEXT : ProTheme.TEXT_MUTED);
                 canvas.drawText(formatCompactDb(gains[i]), curveXs[i], UiStyle.dpf(getContext(), 17f), valPaint);
             }
         }

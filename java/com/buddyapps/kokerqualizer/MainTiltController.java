@@ -45,8 +45,7 @@ class MainTiltController {
     View buildCard() {
         card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(UiStyle.roundRect(UiStyle.SURFACE_CARD, UiStyle.BORDER_SUBTLE,
-                UiStyle.dp(ctx, 1), UiStyle.dp(ctx, 18)));
+        card.setBackground(AdvancedStyle.panel(ctx, 16));
         card.setPadding(UiStyle.dp(ctx, 12), UiStyle.dp(ctx, 8),
                 UiStyle.dp(ctx, 12), UiStyle.dp(ctx, 8));
 
@@ -56,9 +55,9 @@ class MainTiltController {
         LinearLayout bCol = new LinearLayout(ctx);
         bCol.setOrientation(LinearLayout.VERTICAL);
         bassLbl = new TextView(ctx);
-        bassLbl.setTextColor(UiStyle.TEXT_SECONDARY);
+        bassLbl.setTextColor(ProTheme.TEXT_DIM);
         bassLbl.setTextSize(11f);
-        bassLbl.setTypeface(null, android.graphics.Typeface.BOLD);
+        bassLbl.setTypeface(ProTheme.FACE_MEDIUM);
         bCol.addView(bassLbl);
         bassSeek = new SeekBar(ctx);
         bassSeek.setMax(120);
@@ -90,9 +89,9 @@ class MainTiltController {
         LinearLayout tCol = new LinearLayout(ctx);
         tCol.setOrientation(LinearLayout.VERTICAL);
         trebleLbl = new TextView(ctx);
-        trebleLbl.setTextColor(UiStyle.TEXT_SECONDARY);
+        trebleLbl.setTextColor(ProTheme.TEXT_DIM);
         trebleLbl.setTextSize(11f);
-        trebleLbl.setTypeface(null, android.graphics.Typeface.BOLD);
+        trebleLbl.setTypeface(ProTheme.FACE_MEDIUM);
         tCol.addView(trebleLbl);
         trebleSeek = new SeekBar(ctx);
         trebleSeek.setMax(120);
@@ -140,11 +139,14 @@ class MainTiltController {
     void sync(EqStore.Settings s, EqStore.EqPreset p, int accent) {
         if (card == null) return;
         card.setVisibility(s.tiltBarVisible ? View.VISIBLE : View.GONE);
+        AdvancedStyle.tintPanel(card, accent);
         bassLbl.setText(String.format(Locale.US, "Bass Tilt: %+.1f dB", p.bassTiltDb));
         bassSeek.setProgress(Math.round((p.bassTiltDb + 6f) * 10f));
         UiStyle.tintSeekBar(bassSeek, accent);
+        bassSeek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(ProTheme.METAL_DARK));
         trebleLbl.setText(String.format(Locale.US, "Treble Tilt: %+.1f dB", p.trebleTiltDb));
         trebleSeek.setProgress(Math.round((p.trebleTiltDb + 6f) * 10f));
         UiStyle.tintSeekBar(trebleSeek, accent);
+        trebleSeek.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(ProTheme.METAL_DARK));
     }
 }

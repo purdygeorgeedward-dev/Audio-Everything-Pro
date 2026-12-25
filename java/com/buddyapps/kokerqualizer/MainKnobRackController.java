@@ -84,7 +84,7 @@ class MainKnobRackController {
         knobRackCard = new LinearLayout(ctx);
         LinearLayout card = knobRackCard;
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(UiStyle.roundRect(UiStyle.SURFACE_CARD, UiStyle.BORDER_SUBTLE, UiStyle.dp(ctx, 1), UiStyle.dp(ctx, 22)));
+        card.setBackground(AdvancedStyle.panel(ctx, 16));
         card.setPadding(UiStyle.dp(ctx, 12), UiStyle.dp(ctx, 14), UiStyle.dp(ctx, 12), UiStyle.dp(ctx, 14));
 
         LinearLayout topRow = new LinearLayout(ctx);
@@ -93,12 +93,12 @@ class MainKnobRackController {
 
         TextView rackTitle = new TextView(ctx);
         rackTitle.setText("MASTERING RACK");
-        rackTitle.setTextColor(UiStyle.TEXT_MUTED);
+        rackTitle.setTextColor(ProTheme.TEXT_MUTED);
         rackTitle.setTextSize(11f);
-        rackTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        rackTitle.setTypeface(ProTheme.FACE_MEDIUM);
         topRow.addView(rackTitle, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        loudnessPill = UiStyle.makePill(ctx, "Loudness", false, EqStore.DEFAULT_ACCENT);
+        loudnessPill = AdvancedStyle.makeButton(ctx, "Loudness", false, EqStore.DEFAULT_ACCENT);
         loudnessPill.setTextSize(10f);
         loudnessPill.setPadding(UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4));
         loudnessPill.setOnClickListener(v -> {
@@ -113,7 +113,7 @@ class MainKnobRackController {
         // Labelled "Center": this centres the stereo image and disables widening, it does
         // not sum L+R into real mono (audit P0-2). The setting key keeps its old name so
         // existing user preferences keep loading.
-        monoPill = UiStyle.makePill(ctx, "Center", false, EqStore.DEFAULT_ACCENT);
+        monoPill = AdvancedStyle.makeButton(ctx, "Center", false, EqStore.DEFAULT_ACCENT);
         monoPill.setTextSize(10f);
         monoPill.setPadding(UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4));
         monoPill.setOnClickListener(v -> {
@@ -124,7 +124,7 @@ class MainKnobRackController {
         });
         topRow.addView(monoPill, UiStyle.wrapLp(0, pGapPx));
 
-        autoGainPill = UiStyle.makePill(ctx, "Auto-Gain", true, EqStore.DEFAULT_ACCENT);
+        autoGainPill = AdvancedStyle.makeButton(ctx, "Auto-Gain", true, EqStore.DEFAULT_ACCENT);
         autoGainPill.setTextSize(10f);
         autoGainPill.setPadding(UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 8), UiStyle.dp(ctx, 4));
         autoGainPill.setOnClickListener(v -> {
@@ -144,7 +144,7 @@ class MainKnobRackController {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         drLp.topMargin = UiStyle.dp(ctx, 8);
 
-        subCutPill = UiStyle.makePill(ctx, "SubCut", false, EqStore.DEFAULT_ACCENT);
+        subCutPill = AdvancedStyle.makeButton(ctx, "SubCut", false, EqStore.DEFAULT_ACCENT);
         subCutPill.setTextSize(10f);
         subCutPill.setPadding(UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4));
         subCutPill.setOnClickListener(v -> {
@@ -159,7 +159,7 @@ class MainKnobRackController {
             host.refreshAllUi(false);
         });
 
-        warmthPill = UiStyle.makePill(ctx, "Warmth", false, EqStore.DEFAULT_ACCENT);
+        warmthPill = AdvancedStyle.makeButton(ctx, "Warmth", false, EqStore.DEFAULT_ACCENT);
         warmthPill.setTextSize(10f);
         warmthPill.setPadding(UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4));
         warmthPill.setOnClickListener(v -> {
@@ -174,7 +174,7 @@ class MainKnobRackController {
             host.refreshAllUi(false);
         });
 
-        xfeedPill = UiStyle.makePill(ctx, "XFeed", false, EqStore.DEFAULT_ACCENT);
+        xfeedPill = AdvancedStyle.makeButton(ctx, "XFeed", false, EqStore.DEFAULT_ACCENT);
         xfeedPill.setTextSize(10f);
         xfeedPill.setPadding(UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4));
         xfeedPill.setOnClickListener(v -> {
@@ -189,7 +189,7 @@ class MainKnobRackController {
             host.refreshAllUi(false);
         });
 
-        nightPill = UiStyle.makePill(ctx, "🌙 Night", false, EqStore.DEFAULT_ACCENT);
+        nightPill = AdvancedStyle.makeButton(ctx, "🌙 Night", false, EqStore.DEFAULT_ACCENT);
         nightPill.setTextSize(10f);
         nightPill.setPadding(UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4));
         nightPill.setOnClickListener(v -> {
@@ -220,7 +220,7 @@ class MainKnobRackController {
         lmrLp.topMargin = UiStyle.dp(ctx, 8);
         TextView lcLbl = new TextView(ctx);
         lcLbl.setText("Ceiling:");
-        lcLbl.setTextColor(UiStyle.TEXT_SECONDARY);
+        lcLbl.setTextColor(ProTheme.TEXT_DIM);
         lcLbl.setTextSize(11.5f);
         LinearLayout.LayoutParams lclLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -233,7 +233,7 @@ class MainKnobRackController {
         String[] lcNames = new String[]{"-0.1 Loud", "-0.5 Pro", "-1.0 Safe", "-3.0 Studio"};
         for (int i = 0; i < LIM_PILL_MODES.length; i++) {
             final int cm = LIM_PILL_MODES[i];
-            limCeilingBtns[i] = UiStyle.makePill(ctx, lcNames[i], cm == EqStore.LIM_SAFE, EqStore.DEFAULT_ACCENT);
+            limCeilingBtns[i] = AdvancedStyle.makeButton(ctx, lcNames[i], cm == EqStore.LIM_SAFE, EqStore.DEFAULT_ACCENT);
             limCeilingBtns[i].setTextSize(10f);
             limCeilingBtns[i].setPadding(UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4));
             limCeilingBtns[i].setOnClickListener(v -> {
@@ -264,7 +264,7 @@ class MainKnobRackController {
 
         TextView bLbl = new TextView(ctx);
         bLbl.setText("Bass Style:");
-        bLbl.setTextColor(UiStyle.TEXT_SECONDARY);
+        bLbl.setTextColor(ProTheme.TEXT_DIM);
         bLbl.setTextSize(12f);
         LinearLayout.LayoutParams blLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -274,7 +274,7 @@ class MainKnobRackController {
         String[] styles = new String[]{"Tight", "Deep", "Boomy"};
         for (int i = 0; i < 3; i++) {
             final int st = i;
-            bassStyleBtns[i] = UiStyle.makePill(ctx, styles[i], false, UiStyle.ACCENT_GREEN);
+            bassStyleBtns[i] = AdvancedStyle.makeButton(ctx, styles[i], false, UiStyle.ACCENT_GREEN);
             bassStyleBtns[i].setTextSize(11f);
             bassStyleBtns[i].setOnClickListener(v -> {
                 if (store.getSettings().presetLocked) { host.showLockedToast(); return; }
@@ -303,7 +303,7 @@ class MainKnobRackController {
 
         TextView rLbl = new TextView(ctx);
         rLbl.setText("Space:");
-        rLbl.setTextColor(UiStyle.TEXT_SECONDARY);
+        rLbl.setTextColor(ProTheme.TEXT_DIM);
         rLbl.setTextSize(11.5f);
         LinearLayout.LayoutParams rlLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -313,7 +313,7 @@ class MainKnobRackController {
         String[] revLabels = new String[]{"Off", "Studio", "Club", "Hall", "Cabin"};
         for (int i = 0; i < 5; i++) {
             final int rm = i;
-            reverbBtns[i] = UiStyle.makePill(ctx, revLabels[i], i == 0, EqStore.DEFAULT_ACCENT);
+            reverbBtns[i] = AdvancedStyle.makeButton(ctx, revLabels[i], i == 0, EqStore.DEFAULT_ACCENT);
             reverbBtns[i].setTextSize(10f);
             reverbBtns[i].setPadding(UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4), UiStyle.dp(ctx, 6), UiStyle.dp(ctx, 4));
             reverbBtns[i].setOnClickListener(v -> {
@@ -377,24 +377,26 @@ class MainKnobRackController {
     }
 
     void syncUi(EqStore.EqPreset p, EqStore.Settings s, int accent, boolean active, boolean animate) {
-        UiStyle.stylePill(ctx, loudnessPill, s.autoLoudness, accent);
-        UiStyle.stylePill(ctx, monoPill, s.monoAudio, 0xFFFFB300);
-        UiStyle.stylePill(ctx, autoGainPill, s.autoGain, accent);
-        UiStyle.stylePill(ctx, subCutPill, p.subSonicFilter, accent);
-        UiStyle.stylePill(ctx, warmthPill, p.analogWarmth, 0xFFFF6D00);
-        UiStyle.stylePill(ctx, xfeedPill, p.crossfeed, 0xFF00E5FF);
-        UiStyle.stylePill(ctx, nightPill, p.nightWhisper, 0xFFB388FF);
+        accent = s.uiAccent;
+        AdvancedStyle.tintPanel(knobRackCard, accent);
+        AdvancedStyle.styleButton(ctx, loudnessPill, s.autoLoudness, accent);
+        AdvancedStyle.styleButton(ctx, monoPill, s.monoAudio, 0xFFFFB300);
+        AdvancedStyle.styleButton(ctx, autoGainPill, s.autoGain, accent);
+        AdvancedStyle.styleButton(ctx, subCutPill, p.subSonicFilter, accent);
+        AdvancedStyle.styleButton(ctx, warmthPill, p.analogWarmth, 0xFFFF6D00);
+        AdvancedStyle.styleButton(ctx, xfeedPill, p.crossfeed, 0xFF00E5FF);
+        AdvancedStyle.styleButton(ctx, nightPill, p.nightWhisper, 0xFFB388FF);
         // for (int i = 0; i < 3; i++) {
-        //     UiStyle.stylePill(ctx, limCeilingBtns[i], p.limiterCeilingMode == i, accent);
+        //     AdvancedStyle.styleButton(ctx, limCeilingBtns[i], p.limiterCeilingMode == i, accent);
         // }
         for (int i = 0; i < LIM_PILL_MODES.length; i++) {
-            UiStyle.stylePill(ctx, limCeilingBtns[i], p.limiterCeilingMode == LIM_PILL_MODES[i], accent);
+            AdvancedStyle.styleButton(ctx, limCeilingBtns[i], p.limiterCeilingMode == LIM_PILL_MODES[i], accent);
         }
         for (int i = 0; i < 3; i++) {
-            UiStyle.stylePill(ctx, bassStyleBtns[i], p.bassStyle == i, accent);
+            AdvancedStyle.styleButton(ctx, bassStyleBtns[i], p.bassStyle == i, accent);
         }
         for (int i = 0; i < 5; i++) {
-            UiStyle.stylePill(ctx, reverbBtns[i], p.reverbMode == i, accent);
+            AdvancedStyle.styleButton(ctx, reverbBtns[i], p.reverbMode == i, accent);
         }
 
         knobBass.setValue(p.bassBoost, animate);

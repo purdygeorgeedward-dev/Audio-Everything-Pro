@@ -47,8 +47,7 @@ class MainMorphPadController {
     View build() {
         morphCard = new LinearLayout(act);
         morphCard.setOrientation(LinearLayout.VERTICAL);
-        morphCard.setBackground(UiStyle.roundRect(UiStyle.SURFACE_CARD, UiStyle.BORDER_SUBTLE,
-                UiStyle.dp(act, 1), UiStyle.dp(act, 22)));
+        morphCard.setBackground(AdvancedStyle.panel(act, 16));
         morphCard.setPadding(UiStyle.dp(act, 12), UiStyle.dp(act, 10),
                 UiStyle.dp(act, 12), UiStyle.dp(act, 10));
 
@@ -57,9 +56,9 @@ class MainMorphPadController {
         hdr.setGravity(Gravity.CENTER_VERTICAL);
         TextView lbl = new TextView(act);
         lbl.setText("✨ 2D X/Y SOUND MORPH PAD  (double-tap to center)");
-        lbl.setTextColor(UiStyle.TEXT_MUTED);
+        lbl.setTextColor(ProTheme.TEXT_MUTED);
         lbl.setTextSize(10.5f);
-        lbl.setTypeface(null, android.graphics.Typeface.BOLD);
+        lbl.setTypeface(ProTheme.FACE_MEDIUM);
         hdr.addView(lbl, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         morphCard.addView(hdr);
@@ -134,7 +133,8 @@ class MainMorphPadController {
         lastPresetId = p.id;
         if (morphCard != null) {
             morphCard.setVisibility(s.morphPadVisible ? View.VISIBLE : View.GONE);
-            pad.setStyle(p.accentColor, active, s.presetLocked);
+            AdvancedStyle.tintPanel(morphCard, s.uiAccent);
+            pad.setStyle(s.uiAccent, active, s.presetLocked);
         }
     }
 

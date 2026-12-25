@@ -1,12 +1,7 @@
 package com.buddyapps.kokerqualizer;
 
 import android.content.Context;
-import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.RectF;
-import android.graphics.Shader;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.View;
@@ -23,9 +18,6 @@ class VolumeKnobView extends View {
         void onKnobChanged(float value);
     }
 
-    private static final float START = 135f;   // degrees, Android canvas (0 = 3 o'clock, clockwise)
-    private static final float SWEEP = 270f;
-
     private float value;            // 0..1
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private Listener listener;
@@ -34,30 +26,12 @@ class VolumeKnobView extends View {
     private boolean enabledLook = true;
 
     private final float d;
-    private final Paint tick = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint arc = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint arcGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint well = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint pointer = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint pointerGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint endLabel;
-    private final RectF oval = new RectF();
+    private final SteelDialFace face;
 
     VolumeKnobView(Context ctx) {
         super(ctx);
         d = ProTheme.dp(ctx, 1f);
-        tick.setStrokeCap(Paint.Cap.ROUND);
-        track.setStyle(Paint.Style.STROKE);
-        track.setStrokeCap(Paint.Cap.ROUND);
-        arc.setStyle(Paint.Style.STROKE);
-        arc.setStrokeCap(Paint.Cap.ROUND);
-        arcGlow.setStyle(Paint.Style.STROKE);
-        arcGlow.setStrokeCap(Paint.Cap.ROUND);
-        pointer.setStrokeCap(Paint.Cap.ROUND);
-        pointerGlow.setStrokeCap(Paint.Cap.ROUND);
-        endLabel = ProTheme.textPaint(ctx, 13f, ProTheme.TEXT_DIM, ProTheme.FACE, 0.05f);
-        endLabel.setTextAlign(Paint.Align.CENTER);
+        face = new SteelDialFace(ctx);
         setClickable(true);
         setFocusable(true);
         setContentDescription("Volume");
@@ -116,105 +90,11 @@ class VolumeKnobView extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        float cx = cx(), cy = cy(), R = outerR();
-        float tickOut = R, tickIn = R - 9 * d, tickInMajor = R - 14 * d;
-        float arcR = R - 24 * d;
-        float wellR = arcR - 10 * d;
-        float knobR = wellR - 10 * d;
-        // 2026-12-11: a view too small for the knob would give a zero or negative radius, and
-        // RadialGradient throws on that. Draw nothing until the view has room.
-        if (knobR <= 0f) return;
-
-        // dark recessed disc behind everything
-        well.setShader(new RadialGradient(cx, cy, R, new int[]{0xFF141210, 0xFF0B0A09, 0x00000000},
-                new float[]{0f, 0.92f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(cx, cy, R, well);
-
-        // ticks
-        int n = 40;
-        for (int i = 0; i <= n; i++) {
-            float a = (float) Math.toRadians(START + SWEEP * i / n);
-            boolean major = i % 5 == 0;
-            boolean lit = enabledLook && i / (float) n <= value + 0.0001f;
-            tick.setColor(lit ? ProTheme.lighten(accent, 0.55f) : (major ? 0xFFD8D2CC : 0xFF8A837D));
-            tick.setStrokeWidth((major ? 2.2f : 1.4f) * d);
-            float ri = major ? tickInMajor : tickIn;
-            c.drawLine(cx + (float) Math.cos(a) * ri, cy + (float) Math.sin(a) * ri,
-                    cx + (float) Math.cos(a) * tickOut, cy + (float) Math.sin(a) * tickOut, tick);
-        }
-
-        // arc track and value
-        oval.set(cx - arcR, cy - arcR, cx + arcR, cy + arcR);
-        track.setStrokeWidth(9 * d);
-        track.setColor(0xFF2A2725);
-        c.drawArc(oval, START, SWEEP, false, track);
-        track.setStrokeWidth(1 * d);
-        track.setColor(0xFF000000);
-        float sweep = SWEEP * value;
-        if (sweep > 0.5f) {
-            int col = enabledLook ? accent : 0xFF6E6863;
-            // if (enabledLook) {
-            //     arcGlow.setColor(ProTheme.alpha(col, 150));
-            //     arcGlow.setStrokeWidth(14 * d);
-            //     arcGlow.setMaskFilter(new BlurMaskFilter(10 * d, BlurMaskFilter.Blur.NORMAL));
-            //     c.drawArc(oval, START, sweep, false, arcGlow);
-            // }
-            // 2026-12-13: way more glow (owner): a wide soft pass, then a bright tight pass.
-            if (enabledLook) {
-                // 2026-12-13: toned down a step ("Make it less on the knob and line around the knob").
-                arcGlow.setColor(ProTheme.alpha(col, 95));
-                arcGlow.setStrokeWidth(22 * d);
-                arcGlow.setMaskFilter(new BlurMaskFilter(16 * d, BlurMaskFilter.Blur.NORMAL));
-                c.drawArc(oval, START, sweep, false, arcGlow);
-                arcGlow.setColor(ProTheme.alpha(col, 180));
-                arcGlow.setStrokeWidth(14 * d);
-                arcGlow.setMaskFilter(new BlurMaskFilter(9 * d, BlurMaskFilter.Blur.NORMAL));
-                c.drawArc(oval, START, sweep, false, arcGlow);
-            }
-            arc.setStrokeWidth(8 * d);
-            arc.setColor(col);
-            c.drawArc(oval, START, sweep, false, arc);
-            arc.setStrokeWidth(3 * d);
-            arc.setColor(ProTheme.lighten(col, 0.45f));
-            c.drawArc(oval, START, sweep, false, arc);
-        }
-
-        // well ring between arc and knob
-        well.setShader(new RadialGradient(cx, cy, wellR, new int[]{0xFF000000, 0xFF1D1B19, 0xFF050404},
-                new float[]{0.86f, 0.96f, 1f}, Shader.TileMode.CLAMP));
-        c.drawCircle(cx, cy, wellR, well);
-
-        ProTheme.drawSteel(c, getContext(), cx, cy, knobR, true);
-
-        // pointer
-        double pa = Math.toRadians(START + SWEEP * value);
-        float p0 = knobR * 0.55f, p1 = knobR * 0.84f;
-        float x0 = cx + (float) Math.cos(pa) * p0, y0 = cy + (float) Math.sin(pa) * p0;
-        float x1 = cx + (float) Math.cos(pa) * p1, y1 = cy + (float) Math.sin(pa) * p1;
-        int pc = enabledLook ? accent : 0xFF9A938D;
-        // pointerGlow.setColor(ProTheme.alpha(pc, 170));
-        // pointerGlow.setStrokeWidth(10 * d);
-        // pointerGlow.setMaskFilter(new BlurMaskFilter(6 * d, BlurMaskFilter.Blur.NORMAL));
-        // c.drawLine(x0, y0, x1, y1, pointerGlow);
-        // 2026-12-13: way more glow on the pointer too.
-        // 2026-12-13: toned down a step; one pass.
-        pointerGlow.setColor(ProTheme.alpha(pc, 220));
-        pointerGlow.setStrokeWidth(13 * d);
-        pointerGlow.setMaskFilter(new BlurMaskFilter(9 * d, BlurMaskFilter.Blur.NORMAL));
-        c.drawLine(x0, y0, x1, y1, pointerGlow);
-        pointer.setColor(ProTheme.lighten(pc, 0.4f));
-        pointer.setStrokeWidth(5 * d);
-        c.drawLine(x0, y0, x1, y1, pointer);
-
-        // end labels
-        double a0 = Math.toRadians(START), a1 = Math.toRadians(START + SWEEP);
-        float lr = arcR + 2 * d;
-        c.drawText("0%", cx + (float) Math.cos(a0) * lr + 10 * d, cy + (float) Math.sin(a0) * lr + 26 * d, endLabel);
-        c.drawText("100%", cx + (float) Math.cos(a1) * lr - 14 * d, cy + (float) Math.sin(a1) * lr + 26 * d, endLabel);
+        face.draw(c, getContext(), cx(), cy(), outerR(), d, value, accent, enabledLook, false, true);
     }
 
     private float angleOf(float x, float y) {
-        return (float) Math.toDegrees(Math.atan2(y - cy(), x - cx()));
+        return KnobRotation.angle(x, y, cx(), cy());
     }
 
     @Override
@@ -233,11 +113,9 @@ class VolumeKnobView extends View {
             case MotionEvent.ACTION_MOVE: {
                 if (!dragging) return false;
                 float a = angleOf(e.getX(), e.getY());
-                float delta = a - lastAngle;
-                if (delta > 180f) delta -= 360f;
-                if (delta < -180f) delta += 360f;
+                float delta = KnobRotation.delta(lastAngle, a);
                 lastAngle = a;
-                float nv = Math.max(0f, Math.min(1f, value + delta / SWEEP));
+                float nv = KnobRotation.adjust(value, 0f, 1f, delta);
                 if (nv != value) {
                     value = nv;
                     invalidate();

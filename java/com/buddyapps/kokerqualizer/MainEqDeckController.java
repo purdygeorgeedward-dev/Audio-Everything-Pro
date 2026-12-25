@@ -1,7 +1,6 @@
 package com.buddyapps.kokerqualizer;
 
 import android.app.Activity;
-import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.HorizontalScrollView;
@@ -41,7 +40,7 @@ class MainEqDeckController {
     private final Host host;
 
     private LinearLayout eqCard;
-    private GradientDrawable eqCardBg;
+    private MetalPanelDrawable eqCardBg;
     private EqDeckView deck;
     private final LinkedBandDrag linkedDrag = new LinkedBandDrag();
 
@@ -60,8 +59,7 @@ class MainEqDeckController {
     View build() {
         eqCard = new LinearLayout(act);
         eqCard.setOrientation(LinearLayout.VERTICAL);
-        eqCardBg = UiStyle.roundRect(UiStyle.SURFACE_CARD, UiStyle.BORDER_SUBTLE,
-                UiStyle.dp(act, 1), UiStyle.dp(act, 22));
+        eqCardBg = AdvancedStyle.panel(act, 16);
         eqCard.setBackground(eqCardBg);
         eqCard.setPadding(UiStyle.dp(act, 10), UiStyle.dp(act, 12),
                 UiStyle.dp(act, 10), UiStyle.dp(act, 10));
@@ -252,7 +250,7 @@ class MainEqDeckController {
 
         TextView hint = new TextView(act);
         hint.setText("±18 dB  •  Double-tap to zero  •  Long-press any band for 0.1 dB fine tune");
-        hint.setTextColor(UiStyle.TEXT_MUTED);
+        hint.setTextColor(ProTheme.TEXT_MUTED);
         hint.setTextSize(10.5f);
         hint.setGravity(Gravity.CENTER);
         hint.setPadding(0, UiStyle.dp(act, 4), 0, 0);
@@ -271,43 +269,44 @@ class MainEqDeckController {
 
     /** Push settings, preset and EQ state into the toolbar and the deck. */
     void sync(EqStore.Settings s, EqStore.EqPreset p, boolean active, boolean animate) {
+        eqCardBg.setAccent(s.uiAccent);
         String bmLbl = s.bandMode == EqStore.BANDS_15 ? "15B Pro"
                 : (s.bandMode == EqStore.BANDS_10 ? "10-Band" : "5-Band");
         btnBandCount.setText(bmLbl);
-        UiStyle.stylePill(act, btnBandCount, s.bandMode >= EqStore.BANDS_10, p.accentColor);
+        AdvancedStyle.styleButton(act, btnBandCount, s.bandMode >= EqStore.BANDS_10, s.uiAccent);
 
         btnFreqLayout.setVisibility(s.bandMode == EqStore.BANDS_15 ? View.GONE : View.VISIBLE);
         btnFreqLayout.setText(p.carSubMode ? "Car Sub" : "ISO");
-        UiStyle.stylePill(act, btnFreqLayout, p.carSubMode, p.accentColor);
+        AdvancedStyle.styleButton(act, btnFreqLayout, p.carSubMode, s.uiAccent);
 
         btnViewMode.setText(s.curveViewMode ? "Curve" : "Sliders");
-        UiStyle.stylePill(act, btnViewMode, s.curveViewMode, p.accentColor);
+        AdvancedStyle.styleButton(act, btnViewMode, s.curveViewMode, s.uiAccent);
 
         btnBrush.setText(s.brushMode ? "Brush ON" : "Brush");
-        UiStyle.stylePill(act, btnBrush, s.brushMode, p.accentColor);
+        AdvancedStyle.styleButton(act, btnBrush, s.brushMode, s.uiAccent);
         btnLinked.setText(s.linkedBands && !s.brushMode
                 ? R.string.pro_linked_bands_on : R.string.pro_linked_bands);
-        UiStyle.stylePill(act, btnLinked, s.linkedBands && !s.brushMode, p.accentColor);
+        AdvancedStyle.styleButton(act, btnLinked, s.linkedBands && !s.brushMode, s.uiAccent);
 
-        UiStyle.stylePill(act, btnSmooth, false, p.accentColor);
+        AdvancedStyle.styleButton(act, btnSmooth, false, s.uiAccent);
 
         btnTilt.setText(s.tiltBarVisible ? "⚖ Tilt ON" : "⚖ Tilt");
-        UiStyle.stylePill(act, btnTilt, s.tiltBarVisible, p.accentColor);
+        AdvancedStyle.styleButton(act, btnTilt, s.tiltBarVisible, s.uiAccent);
 
         btnMorph.setText(s.morphPadVisible ? "✨ Morph ON" : "✨ Morph");
-        UiStyle.stylePill(act, btnMorph, s.morphPadVisible, p.accentColor);
+        AdvancedStyle.styleButton(act, btnMorph, s.morphPadVisible, s.uiAccent);
 
         btnZen.setText(s.compactDeckMode ? "🧘 Zen ON" : "🧘 Zen");
-        UiStyle.stylePill(act, btnZen, s.compactDeckMode, p.accentColor);
+        AdvancedStyle.styleButton(act, btnZen, s.compactDeckMode, s.uiAccent);
 
         btnHwy.setText(s.highwayBoost ? "🛣 HWY ON" : "🛣 HWY");
-        UiStyle.stylePill(act, btnHwy, s.highwayBoost, 0xFF00E676);
+        AdvancedStyle.styleButton(act, btnHwy, s.highwayBoost, 0xFF00E676);
 
         btnLock.setText(s.presetLocked ? "🔒 Locked" : "🔓 Free");
-        UiStyle.stylePill(act, btnLock, s.presetLocked, s.presetLocked ? 0xFFFFB300 : p.accentColor);
+        AdvancedStyle.styleButton(act, btnLock, s.presetLocked, s.presetLocked ? 0xFFFFB300 : s.uiAccent);
 
         refreshUndoRedoPills();
-        UiStyle.stylePill(act, btnReset, false, p.accentColor);
+        AdvancedStyle.styleButton(act, btnReset, false, s.uiAccent);
 
         setDeckState(p, s, active, animate);
     }
@@ -315,26 +314,26 @@ class MainEqDeckController {
     /** Redraw the deck alone, for edits that touch band values but not the toolbar. */
     void setDeckState(EqStore.EqPreset p, EqStore.Settings s, boolean active, boolean animate) {
         deck.setState(p.bands10, p.bands15, s.bandMode, p.carSubMode, s.curveViewMode,
-                s.brushMode, s.presetLocked, active, p.accentColor, animate);
+                s.brushMode, s.presetLocked, active, s.uiAccent, animate);
     }
 
     void refreshUndoRedoPills() {
         EqStore.EqPreset p = store.getActivePreset();
-        int accent = p != null ? p.accentColor : UiStyle.ACCENT_GREEN;
-        UiStyle.stylePill(act, btnUndo, undoCtrl.canUndo(), accent);
-        UiStyle.stylePill(act, btnRedo, undoCtrl.canRedo(), accent);
+        int accent = store.getSettings().uiAccent;
+        AdvancedStyle.styleButton(act, btnUndo, undoCtrl.canUndo(), accent);
+        AdvancedStyle.styleButton(act, btnRedo, undoCtrl.canRedo(), accent);
     }
 
     void tintGlow(int accent, int alpha, float bassEnergy) {
         if (eqCardBg != null) {
-            eqCardBg.setStroke(UiStyle.dp(act, 1.0f + bassEnergy * 1.0f),
-                    EqStore.withAlpha(accent, alpha));
+            eqCardBg.setAccent(accent);
+            eqCardBg.glow(alpha / 255f);
         }
     }
 
     void resetGlow() {
         if (eqCardBg != null) {
-            eqCardBg.setStroke(UiStyle.dp(act, 1), UiStyle.BORDER_SUBTLE);
+            eqCardBg.glow(0f);
         }
     }
 
@@ -362,7 +361,7 @@ class MainEqDeckController {
 
     private TextView addToolbarPill(LinearLayout row, String label, int rightMargin,
                                    View.OnClickListener l) {
-        TextView tv = UiStyle.makePill(act, label, false, UiStyle.ACCENT_GREEN);
+        TextView tv = AdvancedStyle.makeButton(act, label, false, UiStyle.ACCENT_GREEN);
         tv.setOnClickListener(v -> {
             UiStyle.hapticTick(v, act);
             l.onClick(v);
