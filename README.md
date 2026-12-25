@@ -6,6 +6,9 @@
 
 A native Android equalizer, music player, internet radio and podcast player by **Purdy Design**, inspired by classic hi-fi components. Brushed-metal panels, illuminated controls, analog-style VU meters and a customizable accent color bring the stereo experience to your phone.
 
+> [!IMPORTANT]
+> **Audio Everything Pro supports your listening experience. It does not replace the services you use.** We offer equalizer support and compatible media controls, not access to third-party content or subscriptions. We do not bypass subscriptions, advertisements, access controls or service terms. Sign in and subscribe directly with each service using your own account where required. Audio Everything Pro is not affiliated with those services.
+
 <p align="center">
 <img src="screenshots/volume.jpg" width="31%" alt="Volume dial and boost control">
 <img src="screenshots/equalizer.jpg" width="31%" alt="Ten-band equalizer with the Phone Speaker preset">
@@ -55,7 +58,7 @@ Use large preset controls in Car Mode, assign profiles to Bluetooth devices, and
 
 ## Web media and experimental audio tools
 
-The Web deck provides a categorized, searchable catalog of browser shortcuts to music, news, video and AI media services, including iHeartRadio, TuneIn and SiriusXM. Audio Everything Pro complements these services rather than replacing them: it offers equalizer support and, with optional playback detection enabled, media controls through Now Playing where Android and the selected service permit. Shortcuts open the official web player; users can also use the service's official app. Sign in and subscribe directly with each service using your own account where required. Audio Everything Pro does not host or supply third-party content or subscriptions, does not bypass subscriptions, ads, access controls or service terms, and is not affiliated with these third-party services. Seeking uses the timeline knob rather than accidental track taps; the speaker button mutes and restores Android media volume.
+The Web deck provides a categorized, searchable catalog of browser shortcuts to music, news, video and AI media services, including iHeartRadio, TuneIn and SiriusXM. Audio Everything Pro complements these services rather than replacing them: it offers equalizer support and, with optional playback detection enabled, media controls through Now Playing where Android and the selected service permit. Shortcuts open the official web player; users can also use the service's official app. Seeking uses the timeline knob rather than accidental track taps; the speaker button mutes and restores Android media volume.
 
 The Room Noise tool samples a microphone signal to identify steady room hum. It is experimental, not general active noise cancellation or hearing protection. Device microphone processing can affect the result; the capture experiment requests the built-in microphone and attempts to disable Android noise suppression for its own recording.
 
