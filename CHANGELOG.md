@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Put Music first in the Web category view, with Suno and Udio adjacent at the start of Music. Preserve all 131 links and the order of all other categories.
+
 ## [1.0.0 / code 110] - 2026-12-22 (review-access candidate)
 
 - Add reusable private reviewer access via the subscription dialog, separate from Play purchases and prices.

@@ -8,10 +8,28 @@ public final class WebDeckSectionTests {
     public static void main(String[] args) {
         for (int columns = 2; columns <= 6; columns++) {
             verify(WebDeckSites.ALL, columns);
+            verifyMusicFirst(columns);
             verify(WebDeckSites.search("YouTube"), columns);
             verify(WebDeckSites.search("no-such-site.example"), columns);
         }
-        System.out.println("Web deck sections: 15 grouping, layout and search cases passed.");
+        System.out.println("Web deck sections: 20 grouping, layout, search and display-order cases passed.");
+    }
+    private static void verifyMusicFirst(int columns) {
+        List<WebDeckSections.Row> rows = WebDeckSections.rows(WebDeckSites.ALL, columns);
+        require(rows.get(0).isHeading() && rows.get(0).category == WebDeckSites.Category.MUSIC,
+                "Music must be the first visible heading");
+        require(rows.get(1).category == WebDeckSites.Category.MUSIC
+                && rows.get(1).sites.get(0).name.equals("Suno")
+                && rows.get(1).sites.get(1).name.equals("Udio"),
+                "Suno and Udio must be adjacent in the first Music row");
+        WebDeckSites.Category[] expected = {WebDeckSites.Category.MUSIC, WebDeckSites.Category.NEWS,
+                WebDeckSites.Category.FILM_TV, WebDeckSites.Category.VIDEO, WebDeckSites.Category.SPORTS,
+                WebDeckSites.Category.FREE_LIBRARY, WebDeckSites.Category.INTERNATIONAL, WebDeckSites.Category.AUDIOBOOKS};
+        int heading = 0;
+        for (WebDeckSections.Row row : rows) if (row.isHeading())
+            require(heading < expected.length && row.category == expected[heading++],
+                    "remaining category order must be preserved");
+        require(heading == expected.length, "all category headings present");
     }
     private static void verify(List<WebDeckSites.Site> input, int columns) {
         Set<WebDeckSites.Site> actual = new HashSet<>();

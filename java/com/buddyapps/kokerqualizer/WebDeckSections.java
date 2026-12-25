@@ -25,7 +25,12 @@ final class WebDeckSections {
             grouped.computeIfAbsent(site.category, ignored -> new ArrayList<>()).add(site);
         }
         List<Row> result = new ArrayList<>();
-        for (WebDeckSites.Category category : WebDeckSites.Category.values()) {
+        // Music leads the visible deck, without changing enum ordinals or other category order.
+        List<WebDeckSites.Category> displayOrder = new ArrayList<>();
+        Collections.addAll(displayOrder, WebDeckSites.Category.values());
+        displayOrder.remove(WebDeckSites.Category.MUSIC);
+        displayOrder.add(0, WebDeckSites.Category.MUSIC);
+        for (WebDeckSites.Category category : displayOrder) {
             List<WebDeckSites.Site> group = grouped.get(category);
             if (group == null || group.isEmpty()) continue;
             result.add(new Row(category, Collections.emptyList()));

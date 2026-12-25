@@ -25,6 +25,7 @@ final class WebDeckSites {
     static final List<Site> ALL = Collections.unmodifiableList(Arrays.asList(
         new Site(Category.VIDEO, "YouTube", "https://www.youtube.com/"),
         new Site(Category.MUSIC, "Suno", "https://suno.com/explore"),
+        new Site(Category.MUSIC, "Udio", "https://www.udio.com/"),
         new Site(Category.VIDEO, "Vimeo", "https://vimeo.com/watch"),
         new Site(Category.VIDEO, "Twitch", "https://www.twitch.tv/"),
         new Site(Category.MUSIC, "SoundCloud", "https://soundcloud.com/"),
@@ -101,7 +102,6 @@ final class WebDeckSites {
         new Site(Category.INTERNATIONAL, "ARTE", "https://www.arte.tv/"),
         new Site(Category.INTERNATIONAL, "France.tv", "https://www.france.tv/"),
         new Site(Category.INTERNATIONAL, "ZDF", "https://www.zdf.de/"),
-        new Site(Category.MUSIC, "Udio", "https://www.udio.com/"),
         new Site(Category.MUSIC, "Mureka", "https://www.mureka.ai/explore"),
         new Site(Category.MUSIC, "MusicGPT", "https://musicgpt.com/explore/playlists"),
         new Site(Category.MUSIC, "Soundverse", "https://www.soundverse.ai/playlists"),
