@@ -6,6 +6,9 @@
 
 A native Android equalizer, music player, internet radio and podcast player by **Purdy Design**, inspired by classic hi-fi components. Brushed-metal panels, illuminated controls, analog-style VU meters and a customizable accent color bring the stereo experience to your phone.
 
+> [!IMPORTANT]
+> **Audio Everything Pro supports your listening experience. It does not replace the services you use.** We offer equalizer support and compatible media controls, not access to third-party content or subscriptions. We do not bypass subscriptions, advertisements, access controls or service terms. Sign in and subscribe directly with each service using your own account where required. Audio Everything Pro is not affiliated with those services.
+
 <p align="center">
 <img src="screenshots/volume.jpg" width="31%" alt="Volume dial and boost control">
 <img src="screenshots/equalizer.jpg" width="31%" alt="Ten-band equalizer with the Phone Speaker preset">
