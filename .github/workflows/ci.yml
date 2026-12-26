@@ -172,6 +172,8 @@ jobs:
           java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
           javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/TimelineDrag.java tests/TimelineDragTests.java
           java -cp build/test com.buddyapps.kokerqualizer.TimelineDragTests
+          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/PlayerStepPolicy.java tests/PlayerStepPolicyTests.java
+          java -cp build/test com.buddyapps.kokerqualizer.PlayerStepPolicyTests
           java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.NoiseProfileTests
 
       - name: Test review-access code verifier

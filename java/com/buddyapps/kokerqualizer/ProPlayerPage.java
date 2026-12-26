@@ -1206,8 +1206,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
             n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
             boolean web = ps.subTab == PlayerStore.SUB_WEB;
-            n.prev.setContentDescription(s(pod ? R.string.podcasts_previous_episode : web ? R.string.player_prev : R.string.podcasts_back));
-            n.next.setContentDescription(s(pod ? R.string.podcasts_next_episode : web ? R.string.player_next : R.string.podcasts_forward));
+            n.prev.setContentDescription(s(!pod && web ? R.string.player_prev : R.string.podcasts_back));
+            n.next.setContentDescription(s(!pod && web ? R.string.player_next : R.string.podcasts_forward));
         }
         if (!n.isBig) {
             n.prev.setLabel(pod ? s(R.string.player_rwd) : null);
@@ -1215,8 +1215,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             n.pause.setLabel(pod ? s(R.string.player_pause) : null);
             n.play.setLabel(pod ? s(R.string.player_play) : null);
             n.stop.setLabel(pod ? s(R.string.player_stop) : null);
-            n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_previous_episode : R.string.player_prev));
-            n.next.setIcon(pod ? "fast_forward" : "skip_next", s(pod ? R.string.podcasts_next_episode : R.string.player_next));
+            n.prev.setIcon(pod ? "fast_rewind" : "skip_previous", s(pod ? R.string.podcasts_back : R.string.player_prev));
+            n.next.setIcon(pod ? "fast_forward" : "skip_next", s(pod ? R.string.podcasts_forward : R.string.player_next));
         }
         n.speed.setLabel(pod ? s(R.string.podcasts_speed_short) : null);
         n.shuffle.setVisibility(pod ? View.GONE : View.VISIBLE);
@@ -3184,11 +3184,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
             for (View control : new View[]{n.prev, n.pause, n.play, n.next, n.stop, n.shuffle, n.repeat})
                 control.setEnabled(true);
-            if (engine.onPodcast()) {
-                n.prev.setEnabled(engine.canStepEpisode(-1));
-                n.next.setEnabled(engine.canStepEpisode(1));
-            } else if (n.isBig) {
-                boolean canJump = t != null && !t.radio && engine.durationMs() > 0;
+            if (PlayerStepPolicy.usesTimeStep(n.isBig, engine.onPodcast())) {
+                // RWD/FFW seek within a podcast episode even when it is the only one.
+                boolean canJump = PlayerStepPolicy.canTimeStep(t != null, t != null && t.radio, engine.durationMs());
                 n.prev.setEnabled(canJump);
                 n.next.setEnabled(canJump);
             }
@@ -3214,10 +3212,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     /** Skip in the session actually shown by Now Playing, independent of the selected deck. */
     private void stepShownPlayback(boolean large, boolean forward) {
         if (!showingExternalPlayback) {
-            if (large && !engine.onPodcast()) {
+            if (PlayerStepPolicy.usesTimeStep(large, engine.onPodcast())) {
+                PlayerQueue.Track track = engine.current();
                 long duration = engine.durationMs();
-                long offset = forward ? 30000L : -15000L;
-                if (duration > 0) engine.seekTo(Math.max(0L, Math.min(duration, engine.positionMs() + offset)));
+                if (PlayerStepPolicy.canTimeStep(track != null, track != null && track.radio, duration)) {
+                    engine.seekTo(PlayerStepPolicy.target(engine.positionMs(), duration, forward));
+                }
             } else if (forward) {
                 engine.next();
             } else {
