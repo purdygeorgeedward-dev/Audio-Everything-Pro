@@ -6,6 +6,8 @@ model, codec and gain-curve layer. The curve arithmetic that used to be trapped 
 ([audit P2-8](AUDIT-2026-12-04.md#p2-8)); what remains untested is the Android plumbing around it —
 effect binding, session handling, lifecycle and every `View`.
 
+Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHECKLIST.md).
+
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
 ## RC-6 device acceptance checks

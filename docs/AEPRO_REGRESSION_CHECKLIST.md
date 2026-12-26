@@ -1,0 +1,32 @@
+# AEPro release regression checklist
+
+Owner-confirmed requirements and tests consolidated December 26, 2026. Maintain this checklist whenever an approved UI or behavior correction is made. It is a test record, not permission to redesign any screen.
+
+## Player and selector
+
+- Exactly one six-button source-mode row on the continuous vertical player page. The same row moves with the whole page to its intended position when a source is selected. Scrolling between top and selector must never reveal a second row. Test each mode: Playlist, Folders, Radio, Web, Settings, Podcasts.
+- Return from every selector to Now Playing; test swiping in both directions, intermediate scroll offsets, expanded/folded header, landscape/portrait and full-screen list. Confirm no controls are hidden or duplicated.
+- One narrow 1 dp face gap between adjacent source-mode buttons; original artwork, icon and caption alignment, height, and equal touch targets retained. Keep the selected-state glow subtle and beneath the button, not painted over its face. Do not alter approved graphics.
+- Podcast rewind seeks backward 15 seconds, fast-forward seeks forward 30 seconds within a seekable episode, even if first/only in queue. Clamp at start/end. Verify playing and paused in Now Playing and compact player. Live or unavailable sources must not offer impossible seeks; existing local and external media behavior preserved.
+- Ensure seek thumb can be dragged; preserve the approved thumb-only timeline behavior and existing transport layout. Volume/mute should work as previously approved.
+
+## Equalizer and presets
+
+- On a fresh install and on upgrading from the earlier release, verify separate Gothic, Phone Speaker, Headphones, and Earbuds entries.
+- Earbuds exact 10-band values from owner's original screenshot, 31 Hz through 16 kHz: +3.5, +4.0, +1.5, −2.0, −5.5, −2.0, +1.0, +3.5, +4.0, +3.0 dB. The 15-band curve uses existing interpolation.
+- Existing custom profiles, their values and current selection are preserved on upgrade. Factory restore works; intentionally deleted newly migrated presets stay deleted unless restored by the owner.
+- Linked Bands / Link enabled by default for fresh installs or missing setting. Explicitly saved off/on choices persist. Check coordinated adjacent-band movement and on/off behavior without changing the existing curve or drag math.
+
+## Web, Radio and Podcasts
+
+- Music first in the Web catalog; Suno and Udio adjacent. Keep previously approved service shortcuts and original artwork. No subscriptions or ads bypass.
+- Do not introduce redundant instructional labels. The rejected introductory podcast hint and Featured/Top-20 status chatter should not occupy panel space; retain genuine actionable loading/error feedback, search and required credits.
+- Default podcast and radio logos should appear as available, correspond to the correct named source and retain aspect ratios. Test online and cached offline separately. Only explicitly approved existing artwork may be used. Do not misstate remote-only artwork as bundled.
+- Check curated Radio stations first, dynamic top 100 after, source sorting and selection behavior. Do not silently replace the identity of any station.
+
+## Release procedure
+
+- Audit every pending owner-approved change against the exact intended commit before starting an explicitly authorized build. Compare the actual built commit, version, signing, artifacts and tests; do not confuse a staged fix with an installed build.
+- Run existing unit tests and new regression cases for all affected source paths. Confirm visual and gesture behavior on the Galaxy A26 with screenshots or direct owner confirmation; a successful compile is not visual verification.
+- Update the dev log and release notes with exact scope, verified checks and remaining device checks. Preserve current owner-approved main-branch README images on any integration.
+- Do not change unrelated UI or artwork. Do not publish a release or upload to Play without separate authorization.
