@@ -58,6 +58,30 @@ public final class PodcastDirectoryTests {
                 "Only HTTPS publisher URLs in Featured");
         // Source-integration checks keep the proactive queue at the actual Podcasts entry point.
         String pageSource = source("PodcastsPage");
+        // 2026-12-26: the same rejected status label used to switch between Featured's
+        // redundant guidance and Top 20/search attribution. It must not return or reserve space.
+        String strings = new String(Files.readAllBytes(Paths.get("res/values/strings.xml")), StandardCharsets.UTF_8);
+        String credits = new String(Files.readAllBytes(Paths.get("res/raw/notice.txt")), StandardCharsets.UTF_8);
+        require(!pageSource.contains("directorySource") && !pageSource.contains("podcasts_featured_hint")
+                && !pageSource.contains("podcasts_directory_source")
+                && !strings.contains("podcasts_featured_hint") && !strings.contains("podcasts_directory_source"),
+                "No redundant Featured/Top 20 status label or strings remain");
+        require(pageSource.contains("R.string.podcasts_featured_tab")
+                && pageSource.contains("R.string.podcasts_popular")
+                && pageSource.contains("R.string.podcasts_results")
+                && pageSource.contains("R.string.podcasts_search_hint"),
+                "Collection buttons, results heading and search hint remain");
+        require(pageSource.contains("empty.setText(browsing ? chartStatus : searchStatus);")
+                && pageSource.contains("R.string.podcasts_directory_error")
+                && pageSource.contains("R.string.podcasts_directory_not_set_up")
+                && pageSource.contains("R.string.podcasts_no_matches")
+                && pageSource.contains("R.string.podcasts_feed_error")
+                && pageSource.contains("R.string.podcasts_empty")
+                && pageSource.contains("R.string.player_loading"),
+                "Genuine empty, loading and error states remain");
+        require(credits.contains("Podcast search and the popular list come from Podcast Index")
+                && credits.contains("https://podcastindex.org/"),
+                "Podcast Index attribution remains in Credits");
         String playerSource = source("ProPlayerPage");
         String artworkSource = source("PodcastArtwork");
         String diskSource = source("PodcastCoverStore");

@@ -101,7 +101,7 @@ final class PodcastsPage {
     };
     private final LruCache<String, Boolean> episodeArtMissing = new LruCache<>(256);
     private final Set<String> episodeArtRequested = new HashSet<>();
-    private final TextView directorySource, featuredButton, topButton, moreFeatured;
+    private final TextView featuredButton, topButton, moreFeatured;
     private final LinearLayout discoveryTabs;
     // 2026-12-11: cover grid size (columns), set by pinch or the - / + buttons on the heading row.
     private int gridColumns;
@@ -192,8 +192,6 @@ final class PodcastsPage {
         topButton = button(discoveryTabs, "arrow_upward", R.string.podcasts_popular, v -> selectCollection(true));
         // root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
         root.addView(discoveryTabs, ProPages.fullWidth(ctx, 0));
-        directorySource = ProPages.label(ctx, "", 12f, ProTheme.TEXT_DIM, 0f);
-        directorySource.setSingleLine(false);
         LinearLayout featuredActions = new LinearLayout(ctx);
         moreFeatured = button(featuredActions, "expand_more", R.string.podcasts_more_featured, v -> {
             allFeatured = true;
@@ -201,7 +199,7 @@ final class PodcastsPage {
         });
         root.addView(featuredActions, ProPages.fullWidth(ctx, 3));
 
-        // Keep the heading and directory status on the same inset black surface as the content.
+        // Keep the heading on the same inset black surface as the content; no redundant status row.
         // Button rows retain their existing order, hit targets and behavior.
         LinearLayout contentPanel = new LinearLayout(ctx);
         contentPanel.setOrientation(LinearLayout.VERTICAL);
@@ -218,8 +216,6 @@ final class PodcastsPage {
         ProPlayerViews.applyContentBevel(contentPanel, 12);
         heading.setPadding(ProTheme.dpi(ctx, 8), 0, ProTheme.dpi(ctx, 4), 0);
         contentPanel.addView(headingRow, ProPages.fullWidth(ctx, 0));
-        directorySource.setPadding(ProTheme.dpi(ctx, 8), 0, ProTheme.dpi(ctx, 4), 0);
-        contentPanel.addView(directorySource, ProPages.fullWidth(ctx, 3));
         LinearLayout.LayoutParams contentParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         contentParams.topMargin = ProTheme.dpi(ctx, 6);
@@ -1086,7 +1082,6 @@ final class PodcastsPage {
         selectedTitle = null;
         discovery = false;
         searchRow.setVisibility(View.GONE);
-        directorySource.setVisibility(View.GONE);
         discoveryTabs.setVisibility(View.GONE);
         moreFeatured.setVisibility(View.GONE);
         addresses.clear();
@@ -1141,7 +1136,6 @@ final class PodcastsPage {
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
         searchRow.setVisibility(View.VISIBLE);
-        directorySource.setVisibility(View.VISIBLE);
         renderDiscovery();
         if (refresh && (searchTerm.isEmpty() ? showTopChart && !popularLoaded : searchStatus == R.string.player_loading)) {
             loadDirectory(searchTerm);
@@ -1165,8 +1159,6 @@ final class PodcastsPage {
         syncDiscoveryTabs();
         heading.setText(browsing ? (showTopChart ? R.string.podcasts_popular : R.string.podcasts_featured)
                 : R.string.podcasts_results);
-        directorySource.setText(browsing && !showTopChart ? R.string.podcasts_featured_hint
-                : R.string.podcasts_directory_source);
         rows.clear();
         addresses.clear();
         if (!browsing) {
@@ -1227,7 +1219,6 @@ final class PodcastsPage {
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
         searchRow.setVisibility(View.GONE);
-        directorySource.setVisibility(View.GONE);
         discoveryTabs.setVisibility(View.GONE);
         moreFeatured.setVisibility(View.GONE);
         heading.setText(shows.containsKey(address) ? shows.get(address)

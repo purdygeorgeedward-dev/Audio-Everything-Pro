@@ -493,14 +493,12 @@
     <string name="podcasts_featured_tab">Featured</string>
     <string name="podcasts_more_featured">See All Featured</string>
     <string name="podcasts_featured">Featured Podcasts</string>
-    <string name="podcasts_featured_hint">Start with one of these, or search for a show.</string>
     <string name="podcasts_results">Search Results</string>
     <string name="podcasts_no_matches">No public shows found. Try a different title or creator.</string>
     <!-- 2026-12-11: shown when the build has no Podcast Index key. -->
     <string name="podcasts_directory_not_set_up">Podcast search isn’t set up in this build. Your followed shows are still in My Shows.</string>
     <string name="podcasts_directory_error">The podcast directory couldn’t load. Try again in a moment. Your followed shows are still in My Shows.</string>
     <!-- 2026-12-11: directory changed from Apple to Podcast Index. Old: Discovery: Apple Podcasts · U.S. · Public feeds only -->
-    <string name="podcasts_directory_source">Discovery: Podcast Index (podcastindex.org) · Public feeds only</string>
     <string name="podcasts_following">Following</string>
     <string name="podcasts_browse_back">Back to podcast browsing</string>
     <string name="podcasts_timeline">Episode playback position</string>
