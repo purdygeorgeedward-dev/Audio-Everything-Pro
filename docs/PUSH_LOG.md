@@ -2,7 +2,7 @@
 
 ## 2026-12-25 11:49 PM MST · RC-6 preparation
 
-- Owner authorized build 116 on `dot/aepro-next-fixes`, including source fix `75f2384c75ddcda20df596ce6497b0530616ccfb`. Updated version matrix, changelog and candidate record. CI dispatch pending. No public release or Play rollout authorized.
+- Owner authorized build 116 on `dot/aepro-next-fixes`, including source fix `75f2384c75ddcda20df596ce6497b0530616ccfb`. Updated version matrix, changelog and candidate record. CI #91 passed (run 51911593624, commit `3bec372d3cd680559689f0351e836811480662b1`), signed APK artifact 17898055650 and AAB artifact 17896924260. No public release or Play rollout authorized.
 
 ## 2026-12-25 4:15 PM MST · RC-5
 

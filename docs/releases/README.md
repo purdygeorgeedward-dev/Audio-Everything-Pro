@@ -8,7 +8,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0 RC-6](v1.0.0-rc6.md) | 116 | `dot/aepro-next-fixes` | Podcast rewind and fast-forward within episode. | CI pending |
+| [1.0.0 RC-6](v1.0.0-rc6.md) | 116 | `dot/aepro-next-fixes` | Podcast rewind and fast-forward within episode. | [CI #91 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51911593624) |
 | [1.0.0 RC-5](v1.0.0-rc5.md) | 115 | `dot/aepro-next-fixes` | Player navigation, radio logos, Web shortcuts and Advanced controls. | [CI #90 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) |
 | [1.0.0 RC-4](v1.0.0-rc4.md) | 114 | `dot/aepro-next-fixes` | Approved launcher artwork and Music-first Web ordering. | [CI #89 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51734164556) |
 | [1.0.0 (review access)](v1.0.0-review-access.md) | 110 | `release-1.0.0-review-access` | Private review-access entitlement; normal subscriptions unchanged. | CI pending |
