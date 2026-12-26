@@ -399,7 +399,7 @@ public class KokerUnitTests {
         SharedPreferences prefs = memoryPreferences();
         EqStore store = new EqStore(prefs);
         check("linking defaults on", store.getSettings().linkedBands);
-        check("old settings without a link choice default on", EqStore.Settings.fromJson(new JSONObject()).linkedBands);
+        check("old settings without a link choice default on", EqStore.Settings.fromJson(new org.json.JSONObject()).linkedBands);
         store.updateSettings(settings -> settings.linkedBands = false);
         store.saveNow();
         check("explicit disabled setting survives reload", !new EqStore(prefs).getSettings().linkedBands);
