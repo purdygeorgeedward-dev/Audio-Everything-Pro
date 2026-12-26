@@ -12,9 +12,9 @@ A native Android equalizer, music player, internet radio and podcast player by *
 > Audio Everything Pro supports your listening experience. It does not replace the services you use. We offer equalizer support and compatible media controls, not access to third-party content or subscriptions. We do not bypass subscriptions, advertisements, access controls or service terms. Sign in and subscribe directly with each service using your own account where required. Audio Everything Pro is not affiliated with those services.
 
 <p align="center">
-<img src="screenshots/volume.jpg" width="31%" alt="Volume dial and boost control">
-<img src="screenshots/equalizer.jpg" width="31%" alt="Ten-band equalizer with the Phone Speaker preset">
-<img src="screenshots/presets.jpg" width="31%" alt="Genre preset library">
+<img src="https://krimble.org/assets/aepro/volume.jpg" width="31%" alt="Volume dial and boost control">
+<img src="https://krimble.org/assets/aepro/equalizer.jpg" width="31%" alt="Ten-band equalizer with the Phone Speaker preset">
+<img src="https://krimble.org/assets/aepro/presets.jpg" width="31%" alt="Genre preset library">
 </p>
 
 ## Sound control
@@ -29,13 +29,13 @@ When the built-in player is idle, the Player follows whichever app is playing (w
 <!-- 2026-12-13 old: Control compatible external media sessions, such as Spotify. --> Discover podcasts, search by show or creator, and follow favorites. The Podcasts screen streams public episodes over http or https and remembers where you stopped. You can still add a show by feed URL.
 
 <p align="center">
-<img src="screenshots/external-player.jpg" width="38%" alt="External playback deck and navigation">
-<img src="screenshots/playback-controls.jpg" width="38%" alt="Expanded transport controls and volume slider">
+<img src="https://krimble.org/assets/aepro/external-player.jpg" width="38%" alt="External playback deck and navigation">
+<img src="https://krimble.org/assets/aepro/playback-controls.jpg" width="38%" alt="Expanded transport controls and volume slider">
 </p>
 
 <p align="center">
-<img src="screenshots/radio.jpg" width="38%" alt="Internet radio station list with station logos">
-<img src="screenshots/podcast-discovery.jpg" width="38%" alt="Featured podcasts and search">
+<img src="https://krimble.org/assets/aepro/radio.jpg" width="38%" alt="Internet radio station list with station logos">
+<img src="https://krimble.org/assets/aepro/podcast-discovery.jpg" width="38%" alt="Featured podcasts and search">
 </p>
 
 ### Playlist editor
@@ -50,8 +50,8 @@ Drag the column dividers in the header to adjust widths; columns have no minimum
 Orange is the default accent. Choose from ten color swatches or select a custom hue. Configure audio engine hook modes, automatic loudness, gain transitions, visualizer behavior and haptic feedback.
 
 <p align="center">
-<img src="screenshots/audio-settings.jpg" width="38%" alt="Audio engine modes and gain settings">
-<img src="screenshots/accent-color.jpg" width="38%" alt="Accent palette and custom hue, saturation, and brightness">
+<img src="https://krimble.org/assets/aepro/audio-settings.jpg" width="38%" alt="Audio engine modes and gain settings">
+<img src="https://krimble.org/assets/aepro/accent-color.jpg" width="38%" alt="Accent palette and custom hue, saturation, and brightness">
 </p>
 
 ## Car Mode and calibration
