@@ -10,18 +10,13 @@ import android.view.ViewGroup;
 import android.widget.OverScroller;
 
 /**
- * 2026-12-15: the player as one scrolling page of two full screens (owner: "How about scroll down for
- * selection?" ... "All one scrolling screen." ... "Like up top you get one whole screen of stuff and then
- * below it you get another whole screen of stuff." ... "Make it work."). Screen 0 is Now Playing with the
- * controls and mode buttons; screen 1 is the current mode's selector. Each child is exactly one screen
- * tall. A vertical drag moves between them and settles on one; a list inside a screen scrolls first, and
- * only a drag past its end moves the page.
+ * The Player is one freely scrolling page. Now Playing fills one viewport. Its single source
+ * mode row sits at the bottom of its existing controls; at the selector endpoint the page has
+ * scrolled that same row to the top, with the shorter selector content filling the rest.
+ * A vertical drag can stop anywhere; nested lists keep their own scrolling.
  *
- * 2026-12-15 (later, after beta.37 on the owner's phone): no snapping and no forced screen height for Now
- * Playing (owner: "Keep the top until the user decides to fold it away, but the UI should scroll down
- * smoothly as needed."). The outer page still scrolls freely to the selector, but Now Playing
- * occupies one viewport so the playback and source controls are always visible. Oversized artwork
- * can scroll inside the upper area. The snapping version is kept below in comments.
+ * 2026-12-26: the owner clarified that each mode button should position the whole page so the
+ * original buttons are at the top of the selector. Do not mount another row at that end.
  */
 final class TwoScreenPager extends ViewGroup {
     interface Listener { void onScreenChanged(int screen); }
@@ -32,7 +27,11 @@ final class TwoScreenPager extends ViewGroup {
     private float downX, downY, lastY;
     private boolean dragging;
     private int screen;
-    private boolean pinSelector;  // keep the selector in view across layouts after setScreen(1)
+    private boolean pinSelector;  // re-anchor after header/fullscreen/rotation height changes
+    private boolean programmaticScroll;
+    private int selectorOffset;
+    private int lastLayoutOffset = -1;
+    private View sharedModeRow;
     private Listener listener;
 
     TwoScreenPager(Context ctx) {
@@ -49,17 +48,38 @@ final class TwoScreenPager extends ViewGroup {
 
     int screen() { return screen; }
 
-    /** Top of the selector screen, which is also the furthest the page scrolls. */
-    private int selectorTop() { return getChildCount() > 0 ? getChildAt(0).getMeasuredHeight() : 0; }
+    /**
+     * The shared mode row must be the final child of Now Playing's bottom controls. Keep that
+     * existing frame and row; the selector starts after the frame rather than owning another row.
+     */
+    void setSharedModeRow(View row) {
+        sharedModeRow = row;
+        requestLayout();
+    }
 
-    /** Scrolls to the top of Now Playing (0) or to the selector (1), sliding there when {@code animate}. */
+    private int modeRowTailHeight() {
+        if (sharedModeRow == null || sharedModeRow.getVisibility() == GONE) return 0;
+        // The row is the final child in a WRAP_CONTENT controls column, itself the final child
+        // of Now Playing. The distance from its top to the end of Now Playing is its measured
+        // height plus the column's existing bottom padding and its own bottom margin.
+        int height = sharedModeRow.getMeasuredHeight();
+        if (sharedModeRow.getParent() instanceof View) {
+            height += ((View) sharedModeRow.getParent()).getPaddingBottom();
+        }
+        ViewGroup.LayoutParams lp = sharedModeRow.getLayoutParams();
+        if (lp instanceof ViewGroup.MarginLayoutParams) height += ((ViewGroup.MarginLayoutParams) lp).bottomMargin;
+        return height;
+    }
+
+    /** Position the full page at Now Playing (0) or the top of the original mode row (1). */
     void setScreen(int which, boolean animate) {
         which = which <= 0 ? 0 : 1;
         pinSelector = which == 1;
-        int target = which == 1 ? selectorTop() : 0;
+        int target = which == 1 ? selectorOffset : 0;
         boolean changed = which != screen;
         screen = which;
-        if (!animate || getHeight() <= 0) {
+        programmaticScroll = animate && getHeight() > 0 && getScrollY() != target;
+        if (!programmaticScroll) {
             scroller.forceFinished(true);
             scrollTo(0, target);
         } else {
@@ -71,11 +91,15 @@ final class TwoScreenPager extends ViewGroup {
 
     @Override protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
-        int cw = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), ch = MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY);
-        // Now Playing must fit the available viewport: its weighted artwork scrolls,
-        // but its transport, volume and source buttons stay on screen.
-        // The outer pager still scrolls freely to the selector (no snapping).
-        for (int i = 0; i < getChildCount(); i++) getChildAt(i).measure(cw, ch);
+        int cw = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY);
+        // Measure Now Playing first: its artwork takes the variable height. Its controls, including
+        // the one shared row, remain at the bottom of the original viewport.
+        if (getChildCount() > 0) getChildAt(0).measure(cw, MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+        selectorOffset = PlayerPageGeometry.selectorOffset(h, modeRowTailHeight());
+        // Once the row is at the top, the retained row + the selector must fill exactly one
+        // viewport. Otherwise the lower toolbar would remain cut off when anchored to the row.
+        if (getChildCount() > 1) getChildAt(1).measure(cw,
+                MeasureSpec.makeMeasureSpec(selectorOffset, MeasureSpec.EXACTLY));
         setMeasuredDimension(w, h);
     }
 
@@ -86,25 +110,33 @@ final class TwoScreenPager extends ViewGroup {
             c.layout(0, y, w, y + c.getMeasuredHeight());
             y += c.getMeasuredHeight();
         }
-        if (scroller.isFinished() && !dragging) {
-            int max = selectorTop();
-            scrollTo(0, pinSelector ? max : Math.max(0, Math.min(max, getScrollY())));
+        if (lastLayoutOffset != selectorOffset && programmaticScroll) {
+            // If a header or rotation changed the height during an explicit page transition,
+            // finish at the newly measured intended endpoint, not the obsolete pixel offset.
+            scroller.forceFinished(true);
+            programmaticScroll = false;
+            scrollTo(0, pinSelector ? selectorOffset : 0);
+        } else if (scroller.isFinished() && !dragging) {
+            scrollTo(0, PlayerPageGeometry.layoutOffset(getScrollY(), selectorOffset, pinSelector));
+        } else {
+            scrollTo(0, PlayerPageGeometry.clampOffset(getScrollY(), selectorOffset));
         }
+        lastLayoutOffset = selectorOffset;
     }
 
     @Override public void computeScroll() {
         if (scroller.computeScrollOffset()) {
-            scrollTo(0, scroller.getCurrY());
+            scrollTo(0, PlayerPageGeometry.clampOffset(scroller.getCurrY(), selectorOffset));
             postInvalidateOnAnimation();
             if (scroller.isFinished()) settle();
         }
     }
 
-    /** Works out which screen most of the view shows, once the page has stopped. */
+    /** Works out which surface most of the view shows, once the freely scrolling page has stopped. */
     private void settle() {
-        int max = selectorTop();
-        int now = getScrollY() > max - getHeight() / 2 ? 1 : 0;
-        pinSelector = getScrollY() >= max - 1;
+        programmaticScroll = false;
+        int now = PlayerPageGeometry.screenAt(getScrollY(), selectorOffset, screen);
+        pinSelector = selectorOffset > 0 && getScrollY() >= selectorOffset - 1;
         if (now != screen) {
             screen = now;
             if (listener != null) listener.onScreenChanged(screen);
@@ -117,7 +149,11 @@ final class TwoScreenPager extends ViewGroup {
                 downX = e.getX();
                 downY = lastY = e.getY();
                 dragging = !scroller.isFinished();
-                if (dragging) scroller.forceFinished(true);
+                if (dragging) {
+                    scroller.forceFinished(true);
+                    programmaticScroll = false;
+                    pinSelector = false;
+                }
                 trackStart(e);
                 return dragging;
             case MotionEvent.ACTION_MOVE: {
@@ -125,10 +161,12 @@ final class TwoScreenPager extends ViewGroup {
                 if (Math.abs(dy) < touchSlop || Math.abs(dy) < Math.abs(dx) * 1.5f) return false;
                 int dir = dy < 0 ? 1 : -1;  // the scroll direction the drag asks for
                 if (dir < 0 && getScrollY() <= 0) return false;
-                if (dir > 0 && getScrollY() >= selectorTop()) return false;
+                if (dir > 0 && getScrollY() >= selectorOffset) return false;
                 // A list under the finger that can still scroll that way scrolls first.
                 if (innerCanScroll(this, (int) downX, (int) downY + getScrollY(), dir)) return false;
                 dragging = true;
+                programmaticScroll = false;
+                pinSelector = false;
                 lastY = e.getY();
                 getParent().requestDisallowInterceptTouchEvent(true);
                 if (velocity != null) velocity.addMovement(e);
@@ -154,11 +192,13 @@ final class TwoScreenPager extends ViewGroup {
                     float dy = e.getY() - downY;
                     if (Math.abs(dy) < touchSlop) return true;
                     dragging = true;
+                    programmaticScroll = false;
+                    pinSelector = false;
                     lastY = e.getY();
                     getParent().requestDisallowInterceptTouchEvent(true);
                 }
                 int y = Math.round(getScrollY() - (e.getY() - lastY));
-                y = Math.max(0, Math.min(selectorTop(), y));
+                y = PlayerPageGeometry.clampOffset(y, selectorOffset);
                 scrollTo(0, y);
                 lastY = e.getY();
                 return true;
@@ -170,7 +210,7 @@ final class TwoScreenPager extends ViewGroup {
                     float vy = velocity.getYVelocity();
                     dragging = false;
                     if (Math.abs(vy) > minFling) {
-                        scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, selectorTop());
+                        scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, selectorOffset);
                         postInvalidateOnAnimation();
                     } else {
                         settle();

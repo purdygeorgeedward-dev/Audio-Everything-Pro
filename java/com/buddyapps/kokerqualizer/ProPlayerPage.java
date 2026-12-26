@@ -69,11 +69,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private NowViews small;
     private NowViews big;
 
+    /** The one source mode row, shared by scrolling the page rather than duplicating controls. */
     private ProPlayerViews.SubTabBar subTabs;
-    private ProPlayerViews.SubTabBar nowPlayingTabs;
     // /** 2026-12-14: holds the list view and Now Playing under the pinned mode buttons. */
     // private FrameLayout modes;
-    /** 2026-12-14: Now Playing's pinned controls, and where the mode buttons sit in the list view. */
+    /** Now Playing's pinned transport, volume and single source mode row. */
     private LinearLayout bigBottom;
     private LinearLayout expandedListBar;
     private LinearLayout playlistEditorActions;
@@ -225,10 +225,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together."). Old: listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 6));
         listMode.addView(small.volumeRow, ProPages.fullWidth(ctx, 0));
 
-        // 2026-12-25: the selector keeps the existing six source buttons above its content.
-        // Both screens use the very same branded button style and share the selected mode.
-        subTabs = buildModeBar();
-        listMode.addView(subTabs, ProPages.fullWidth(ctx, 0));
+        // The source buttons live once, at the bottom of Now Playing. The pager scrolls those
+        // exact buttons to the top when this selector is opened.
         buildExpandedListBar();
 
         content = new FrameLayout(ctx);
@@ -319,13 +317,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         bigBottom.addView(big.transport, ProPages.fullWidth(ctx, 0));
         // bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 6));
         bigBottom.addView(big.volumeRow, ProPages.fullWidth(ctx, 0));
-        nowPlayingTabs = buildModeBar();
-        bigBottom.addView(nowPlayingTabs, ProPages.fullWidth(ctx, 0));
+        subTabs = buildModeBar();
+        bigBottom.addView(subTabs, ProPages.fullWidth(ctx, 0));
         bigMode.addView(bigBottom, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         // 2026-12-15: Now Playing on top, the selector one screen down.
         pager.addView(bigMode);
         pager.addView(listMode);
+        pager.setSharedModeRow(subTabs);
         pager.setListener(screen -> {
             boolean nowPlaying = screen == 0;
             if (nowPlayingShown != nowPlaying) {
@@ -354,7 +353,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (width != or - ol) resampleCover(coverShown, width);
         });
 
-        selectModeBars(ps.subTab);
+        selectModeBar(ps.subTab);
         applySub();
         applyMode();
         engine.addListener(this);
@@ -372,9 +371,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return bar;
     }
 
-    private void selectModeBars(int id) {
+    private void selectModeBar(int id) {
         subTabs.setSelected(id);
-        nowPlayingTabs.setSelected(id);
     }
 
     private TextView playbackSourceButton() {
@@ -1873,12 +1871,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         } else if (i != ps.subTab) {
             selectSub(i);
         } else {
-            selectModeBars(i);
+            selectModeBar(i);
         }
         showSelector();
     }
 
-    /** Pin the lower page, including when already there, without sliding or losing the button row. */
+    /** Move the full page until its one source row reaches the top, with the selector beneath it. */
     private void showSelector() {
         if (ps.bigView) { ps.bigView = false; ps.saveSettings(); }
         hideCoverView();
@@ -1902,7 +1900,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
         // subTabs.setVisibility(dedicatedPodcasts || expandedListOpen ? View.GONE : View.VISIBLE);
-        selectModeBars(sub);
+        selectModeBar(sub);
         syncExpandedListBar();
         syncCompactPlayerVisibility();
         podcasts.view().setVisibility(sub == PlayerStore.SUB_PODCASTS ? View.VISIBLE : View.GONE);
@@ -2983,7 +2981,6 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProPages.tintFrame(listMode, accent);
         ProPages.tintFrame(bigCol, accent);
         subTabs.setAccent(accent);
-        nowPlayingTabs.setAccent(accent);
         ProWidgets.tintButton(expandedListToggle, accent, 0.4f);
         playlistPlay.setAccent(accent);
         // for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{
@@ -3155,7 +3152,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (n == big && coverShown == COVER_MUSIC) refreshCoverView();  // 2026-12-12
             if (t == null) {
                 n.title.setText(R.string.player_now_nothing);
-                n.artist.setText(engine.queue().size() == 0 ? s(R.string.player_tap_add) : "");
+                // The empty title already indicates the state; the selector has its own Add action.
+                n.artist.setText("");
                 n.format.setText("");
                 tempoActive = false;  // 2026-12-15
             } else {

@@ -1,0 +1,27 @@
+package com.buddyapps.kokerqualizer;
+
+/** Shared source-row geometry for the Player's single freely scrolling page. */
+final class PlayerPageGeometry {
+    private PlayerPageGeometry() {}
+
+    /** Max page offset and selector height, retaining the existing mode row at the very top. */
+    static int selectorOffset(int viewport, int retainedModeTail) {
+        int h = Math.max(0, viewport);
+        return h - Math.max(0, Math.min(h, retainedModeTail));
+    }
+
+    static int clampOffset(int current, int max) {
+        return Math.max(0, Math.min(current, Math.max(0, max)));
+    }
+
+    /** Explicit mode selection stays pinned after remeasurement; free-scrolled offsets stay free. */
+    static int layoutOffset(int current, int max, boolean selectorPinned) {
+        return selectorPinned ? Math.max(0, max) : clampOffset(current, max);
+    }
+
+    /** The shared row belongs to both ends, so compare relative to the usable travel distance. */
+    static int screenAt(int offset, int max, int previousScreen) {
+        if (max <= 0) return previousScreen;
+        return clampOffset(offset, max) > max / 2 ? 1 : 0;
+    }
+}
