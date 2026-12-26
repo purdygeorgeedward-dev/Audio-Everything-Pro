@@ -82,6 +82,7 @@ public class KokerUnitTests {
         runCase("linked drag falloff, reversibility and preset isolation", KokerUnitTests::linkedBands);
         runCase("Pop factory preset and one-time migration", KokerUnitTests::popPresetMigration);
         runCase("Headphones exact factory curve and one-time migration", KokerUnitTests::headphonesCurveMigration);
+        runCase("Earbuds exact factory curve and one-time migration", KokerUnitTests::earbudsPresetMigration);
         runCase("gain curve is flat for a flat preset", KokerUnitTests::flatCurve);
         runCase("gain curve clamps at +/-18 dB", KokerUnitTests::curveClamp);
         runCase("gain curve survives NaN and Infinity bands", KokerUnitTests::curveNonFinite);
@@ -303,6 +304,55 @@ public class KokerUnitTests {
                         && Arrays.equals(upgraded.findPreset("headphones").bands15, customUpgrade.findPreset("headphones").bands15));
         customUpgrade.restoreFactoryPresets();
         check("explicit factory reset uses the new Headphones curve", Arrays.equals(wanted, customUpgrade.findPreset("headphones").bands10));
+    }
+
+    private static void earbudsPresetMigration() {
+        float[] wanted = {3.5f, 4f, 1.5f, -2f, -5.5f, -2f, 1f, 3.5f, 4f, 3f};
+        SharedPreferences prefs = memoryPreferences();
+        EqStore fresh = new EqStore(prefs);
+        EqStore.EqPreset buds = fresh.findPreset("earbuds");
+        check("new install shows separate Earbuds factory preset", buds != null && buds.builtIn
+                && "Earbuds".equals(buds.name) && buds.favorite);
+        check("Earbuds exact owner ten bands", Arrays.equals(wanted, buds.bands10));
+        check("Earbuds fifteen-band interpolation", Arrays.equals(EqStore.resample10To15(wanted), buds.bands15));
+        float[] gothic = fresh.findPreset("genre_gothic").bands10.clone();
+        float[] phone = fresh.findPreset("phone_speaker").bands10.clone();
+        float[] headphones = fresh.findPreset("headphones").bands10.clone();
+        fresh.setActivePreset("headphones");
+        EqStore.EqPreset custom = fresh.getActivePreset().copy("usr_my_earbuds", "My Earbuds", false);
+        custom.bands10[0] = 7f;
+        fresh.addOrUpdatePreset(custom);
+        fresh.setActivePreset(custom.id);
+        fresh.deletePreset("earbuds");
+        fresh.saveNow();
+        SharedPreferences older = memoryPreferences();
+        SharedPreferences.Editor editor = older.edit();
+        for (String key : new String[]{"presets_json", "settings_json", "app_rules_json", "bt_rules_json"})
+            editor.putString(key, prefs.getString(key, ""));
+        for (String key : new String[]{"neon_green_v1", "genre_presets_v1", "genre_pop_v1",
+                "genre_gothic_v1", "phone_speaker_curve_v2", "headphones_curve_v2"})
+            editor.putBoolean(key, true);
+        editor.apply();
+        EqStore upgraded = new EqStore(older);
+        upgraded.saveNow();
+        check("existing install gains one Earbuds preset",
+                upgraded.getPresets().stream().filter(p -> "earbuds".equals(p.id)).count() == 1
+                && Arrays.equals(wanted, upgraded.findPreset("earbuds").bands10));
+        check("other presets and current selection unchanged",
+                Arrays.equals(gothic, upgraded.findPreset("genre_gothic").bands10)
+                && Arrays.equals(phone, upgraded.findPreset("phone_speaker").bands10)
+                && Arrays.equals(headphones, upgraded.findPreset("headphones").bands10)
+                && upgraded.getActivePreset().id.equals(custom.id)
+                && upgraded.findPreset(custom.id).bands10[0] == 7f);
+        upgraded.findPreset("earbuds").bands10[0] = 6f;
+        upgraded.saveNow();
+        EqStore reloaded = new EqStore(older);
+        check("preserve edited Earbuds across restarts", reloaded.findPreset("earbuds").bands10[0] == 6f);
+        reloaded.deletePreset("earbuds");
+        reloaded.saveNow();
+        check("user-deleted Earbuds stays deleted", new EqStore(older).findPreset("earbuds") == null);
+        reloaded.restoreFactoryPresets();
+        check("factory restores exact Earbuds curve", Arrays.equals(wanted, reloaded.findPreset("earbuds").bands10));
     }
 
     private static SharedPreferences headphonesLegacySnapshot(SharedPreferences source) {

@@ -40,6 +40,10 @@ public class EqStore {
     private static final String KEY_HEADPHONES_CURVE_MIGRATED = "headphones_curve_v2";
     private static final float[] LEGACY_HEADPHONES_BANDS = {3.5f, 4f, 2.5f, 0.5f, -0.5f, 0.5f, 2f, 3.5f, 4f, 3f};
     private static final float[] HEADPHONES_BANDS = {3.5f, 4.4f, 3.1f, 1.4f, -1.5f, 0.4f, 4.3f, 7.5f, 8.4f, 6.9f};
+    private static final String KEY_EARBUDS_MIGRATED = "earbuds_preset_v1";
+    private static final String EARBUDS_ID = "earbuds";
+    // Owner-provided Earbuds screenshot, 2026-12-22: 31 Hz through 16 kHz.
+    private static final float[] EARBUDS_BANDS = {3.5f, 4f, 1.5f, -2f, -5.5f, -2f, 1f, 3.5f, 4f, 3f};
 
     public static final int DEFAULT_ACCENT = 0xFF39FF14; // Neon Shocking Green!
 
@@ -771,6 +775,9 @@ public class EqStore {
         // 2026-12-13: existing installs get the Gothic card once; deleting it later sticks.
         boolean migrateGothic = !prefs.getBoolean(KEY_GOTHIC_MIGRATED, false);
         if (migrateGothic && findPreset(GOTHIC_ID) == null) presets.add(gothicPreset());
+        // Existing installs get the missing device preset once; never overwrite a saved curve.
+        boolean migrateEarbuds = !prefs.getBoolean(KEY_EARBUDS_MIGRATED, false);
+        if (migrateEarbuds && findPreset(EARBUDS_ID) == null) presets.add(earbudsPreset());
 
         String bJson = prefs.getString(KEY_BT_RULES, null);
         if (bJson != null) {
@@ -834,7 +841,7 @@ public class EqStore {
         }
         // The migration marker and preset are written in the same preferences transaction.
         // if (migratePop) save();
-        if (migratePop || migrateGothic || migratePhoneSpeaker || migrateHeadphones) save();
+        if (migratePop || migrateGothic || migratePhoneSpeaker || migrateHeadphones || migrateEarbuds) save();
         if (settings.presetLocked) captureLockedSnapshot();
     }
 
@@ -925,6 +932,7 @@ public class EqStore {
                 .putBoolean(KEY_GOTHIC_MIGRATED, true)
                 .putBoolean(KEY_PHONE_SPEAKER_CURVE_MIGRATED, true)
                 .putBoolean(KEY_HEADPHONES_CURVE_MIGRATED, true)
+                .putBoolean(KEY_EARBUDS_MIGRATED, true)
                 .apply();
     }
 
@@ -1825,6 +1833,8 @@ public class EqStore {
                 HEADPHONES_BANDS,
                 28f, BASS_TIGHT, 20f, 1f, 65f, 35f, false));
 
+        list.add(earbudsPreset());
+
         list.add(make("deep_sub", "Deep Sub", DEFAULT_ACCENT, true, true, true,
                 new float[]{13f, 11.5f, 7.5f, 2.5f, -1f, 0f, 2.5f, 4f, 5f, 4f},
                 82f, BASS_BOOMY, 60f, 3f, 85f, 15f, true));
@@ -1909,6 +1919,12 @@ public class EqStore {
         p.limiterOn = false;
         p.tags = "#Genre";
         return p;
+    }
+
+    private static EqPreset earbudsPreset() {
+        // The supplied reference specifies EQ only. Leave additional effect amounts neutral.
+        return make(EARBUDS_ID, "Earbuds", DEFAULT_ACCENT, true, true, false,
+                EARBUDS_BANDS, 0f, BASS_TIGHT, 0f, 0f, 65f, 0f, false);
     }
 
     private static EqPreset popPreset() {
