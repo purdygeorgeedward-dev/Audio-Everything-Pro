@@ -398,7 +398,11 @@ public class KokerUnitTests {
                 drag.move(new Object(), other, 2, 2, 4f, 18f)[4] == 4f);
         SharedPreferences prefs = memoryPreferences();
         EqStore store = new EqStore(prefs);
-        check("linking defaults off", !store.getSettings().linkedBands);
+        check("linking defaults on", store.getSettings().linkedBands);
+        check("old settings without a link choice default on", EqStore.Settings.fromJson(new JSONObject()).linkedBands);
+        store.updateSettings(settings -> settings.linkedBands = false);
+        store.saveNow();
+        check("explicit disabled setting survives reload", !new EqStore(prefs).getSettings().linkedBands);
         store.setActivePreset("genre_rock");
         EqStore.EqPreset rock = store.getActivePreset();
         float[] saved = rock.bands10.clone();

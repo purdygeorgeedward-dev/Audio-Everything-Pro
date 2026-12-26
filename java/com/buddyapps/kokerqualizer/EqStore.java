@@ -439,7 +439,7 @@ public class EqStore {
         public int bandMode = BANDS_10; // 0=5B, 1=10B, 2=15B Pro
         public boolean curveViewMode = false;
         public boolean brushMode = false;
-        public boolean linkedBands = false;
+        public boolean linkedBands = true; // Owner: linked/snap bands enabled by default.
         public boolean presetLocked = false;
         public boolean autoGain = true;
         public boolean autoLoudness = false;
@@ -643,7 +643,7 @@ public class EqStore {
             }
             s.curveViewMode = o.optBoolean("curveViewMode", false);
             s.brushMode = o.optBoolean("brushMode", false);
-            s.linkedBands = o.optBoolean("linkedBands", false);
+            s.linkedBands = o.optBoolean("linkedBands", true);
             s.presetLocked = o.optBoolean("presetLocked", false);
             s.autoGain = o.optBoolean("autoGain", true);
             s.autoLoudness = o.optBoolean("autoLoudness", false);
