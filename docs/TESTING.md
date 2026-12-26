@@ -8,6 +8,10 @@ effect binding, session handling, lifecycle and every `View`.
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-6 device acceptance checks
+
+16 isolated PlayerStepPolicy tests passed during source verification and are wired into CI. On the Galaxy A26, test the first and only seekable podcast episode while playing and paused in both views: rewind from 1:18 to 1:03; fast-forward 30 seconds; clamp at the beginning and end. Live, missing and non-seekable entries must not offer time-step actions. Confirm local and external transport behavior unchanged.
+
 ## RC-5 device acceptance checks
 
 [CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) passed at `4fef19818e2cbcb2bb380d15445c66454996f449`: release-signed APK and AAB, APK certificate matches RC-4, AAB bundletool validation passed, 395 core assertions, 12 timeline checks, noise-profile tests and eight review-access checks. Verify all six selector routes and the return chevron, nine starter logos, new Web shortcuts, and all six Advanced controls including circular rotation, reset and gesture release. Keep virtualizer functionality as a separate DSP issue.

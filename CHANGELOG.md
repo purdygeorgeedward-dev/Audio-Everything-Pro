@@ -7,6 +7,11 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-6 / code 116] - 2026-12-25
+
+- Restore podcast rewind and fast-forward in both Player views: seek backward 15 seconds and forward 30 seconds within the episode, independently of episode queue position.
+- Preserve artwork, lighting, local and remote media controls, radio, and existing subscriptions.
+
 ## [1.0.0 RC-5 / code 115] - 2026-12-25
 
 - Preserve the six Player navigation buttons across the selector and Now Playing; return to Now Playing using the chevron.

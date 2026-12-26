@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-25 11:49 PM MST · RC-6 preparation
+
+- Owner authorized build 116 on `dot/aepro-next-fixes`, including source fix `75f2384c75ddcda20df596ce6497b0530616ccfb`. Updated version matrix, changelog and candidate record. CI dispatch pending. No public release or Play rollout authorized.
+
 ## 2026-12-25 4:15 PM MST · RC-5
 
 - Owner-authorized cumulative build, code 115, from approved source 3393074. Version/README/changelog/release notes prepared in commits 556ea26, bbe57a6, c3c366a, d1fe6b6 and 4fef198. [CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) passed at `4fef19818e2cbcb2bb380d15445c66454996f449`: release-signed APK and AAB, APK certificate matches RC-4, AAB bundletool validation passed, 395 core assertions, 12 timeline checks, noise-profile tests and eight review-access checks. No public release or Play rollout authorized in this build step; RC-4 is the live closed-test build.
