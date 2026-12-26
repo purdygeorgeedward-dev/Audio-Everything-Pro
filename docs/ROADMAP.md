@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner-authorized build | 1.0.0 RC-7 (`versionCode` 117): single mode row, preset migration, linked-band default, prompt cleanup. CI pending. |
+| Latest owner-authorized build | 1.0.0 RC-7 (`versionCode` 117): single mode row, preset migration, linked-band default, prompt cleanup. CI passed; release posted; device check pending. |
 | Latest verified owner test build | 1.0.0 RC-6 (`versionCode` 116), [CI #91](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51911593624) passed at `3bec372d3cd680559689f0351e836811480662b1`; signed APK and AAB. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->

@@ -2,7 +2,7 @@
 
 ## 2026-12-26 1:09 AM MST · RC-7 preparation
 
-- Owner authorized a new build, owner APK delivery and source-only GitHub pre-release after exact CI success. Build 117 includes approved cumulative source `6e96ce4def5979ef0d0f25c0d25c4bc88a65467c`: single Player source row, spacing, Earbuds one-time migration, Link default and prompt cleanup; prepared version matrix, changelog and release record. No Play submission authorized. CI dispatch pending.
+- Owner authorized a new build, owner APK delivery and source-only GitHub pre-release after exact CI success. Build 117 includes approved cumulative source `6e96ce4def5979ef0d0f25c0d25c4bc88a65467c`: single Player source row, spacing, Earbuds one-time migration, Link default and prompt cleanup; prepared version matrix, changelog and release record. No Play submission authorized. CI #92 run 51919986167 passed (exact aad14e06c8f6c40ce0ee3fbc1689e200a1813437); APK 17901650456, AAB 17901227037. Source-only v1.0.0-rc7 published at exact commit. APK/AAB URLs sent to owner. Device validation pending.
 
 ## 2026-12-25 11:49 PM MST · RC-6 preparation
 

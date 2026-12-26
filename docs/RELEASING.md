@@ -4,7 +4,7 @@
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases) is for release notes, tags, and GitHub-generated **source archives only**. Google Play is the only public installer distribution channel. Do not attach APKs or AABs, post installer or CI artifact download links in public release notes, or enable CI’s draft-asset upload. CI artifacts are for the owner’s testing and Play preparation, and expire after 14 days.
 
-**Latest verified build:** [1.0.0 RC-6](releases/v1.0.0-rc6.md), version code **116**, [CI #91](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51911593624) passed December 25, 2026 MST. Next owner-authorized candidate: RC-7 code 117 on `dot/aepro-next-fixes`; CI pending. Keep public releases source-only.
+**Latest verified build:** [1.0.0 RC-7](releases/v1.0.0-rc7.md), version code **117**, [CI #92](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51919986167) passed December 26, 2026 MST. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc7) published. Keep public releases source-only.
 
 <a id="every-build"></a>
 ## Every build: the owner's procedure (2026-12-13)
