@@ -2,7 +2,9 @@
 
 1. **Questions are not instructions.** Answer questions without changing code, behavior, settings, assets, or build and release state unless the owner separately directs the change.
 
-Snapshot: 18 December 2026
+**Current direction (2026-12-26):** Use `dot/aepro-next-fixes`; RC-7 code 117 is the owner-authorized candidate. See [developer handoff](DEVELOPER_HANDOFF.md) and [regression checklist](AEPRO_REGRESSION_CHECKLIST.md). Preserve the single original player mode row, and scroll the full page until that same row sits at the top of the chosen selector. Podcast transport steps backward 15s / forward 30s within the current episode. Current owner decisions supersede the historical details below.
+
+Historical snapshot: 18 December 2026
 
 **21 December 2026:** main fast-forwarded to beta.61 (code 108), the Play readiness build: privacy policy link in the app, Web deck brand logos removed (names only), store assets in store/. What is left before upload is the owner's Play Console work, listed in [PLAY_READINESS_2026-12-21.md](PLAY_READINESS_2026-12-21.md). App code now lives on main again; release branches mark each build.
 

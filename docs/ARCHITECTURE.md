@@ -35,7 +35,7 @@ switched off in `Features.java`.)
 
 ## Beta.40 player layout and artwork
 
-TwoScreenPager measures both pages to the available viewport. Now Playing pins the transport and source controls, while oversized artwork scrolls in the upper region; metadata overlays the spectrum. PodcastCoverStore keeps a separate high-resolution cover key with the existing shared disk limit and retains low-resolution cached fallback. MainActivity requests transparent system navigation while existing insets protect touch controls.
+TwoScreenPager measures Now Playing to the viewport and the selector to the remainder after its one shared mode row and trailing control-frame inset. Now Playing pins the transport and source controls; tapping any mode scrolls the entire page so that same row reaches the top. The lower selector fits beneath it, while oversized artwork scrolls in the upper region and metadata overlays the spectrum. PodcastCoverStore keeps a separate high-resolution cover key with the existing shared disk limit and retains low-resolution cached fallback. MainActivity requests transparent system navigation while existing insets protect touch controls.
 
 ## Layers
 
@@ -124,7 +124,7 @@ The dependency rule is one-way: **entry points → controllers → state → eng
 | `ProPlayerPage.java` | The PLAYER tab: playlist, big Now Playing view, sub-tabs Playlist, Folders, Radio, Settings, Podcasts (EQ sub-tab deleted 2026-12-13; a saved EQ sub-tab, value 3, opens Playlist); full-screen playlist editor; Folders view browses the folder tree one level at a time (`folderPath`, `buildFolderRows`, Up one folder) with a full-screen mode and a sideways drag that slides long names (`folderShift`); tap-to-expand cover (music); follows another app's media session every 0.5 s when the built-in player is idle (needs notification access, via `KokerMediaListenerService`) and drives its seek slider; the strip under Playlist and Folders has prev, pause, play, next, stop, Full screen like the big player, and a folder's song table sorts by Filename or Artist from its header (`sortFolder`, `applyFolderSort`, beta.29); Web sub-tab (`SUB_WEB`) forces another app's session in any state via `KokerMediaListenerService.getExternalController` (beta.30) |
 | `ProPlayerViews.java` | Steel sliders, art, round and labelled buttons, sub-tab bar (`SubTabBar` maps each position to a sub-tab id, so a tab can be left out), table header and rows; buttons sit `BUTTON_GAP_DP` apart, glow only when lit (`HALO_BOOST` via `MetalPanelDrawable.haloBoost`), and a lit button draws above its neighbours (`raiseIfLit`, beta.29); every button keeps a faint halo at rest, `REST_GLOW` 0.45, also used by `ProWidgets.metalButton`/`tintButton` and preset cards (beta.30) |
 | `PlaylistColumnLayout.java` · `PlaylistSearch.java` · `PlaylistSearchDialog.java` | Column widths with two draggable dividers and no minimum width (unit tested); on-device song search |
-| `TwoScreenPager.java` | (2026-12-15) The player page: two children, each one screen tall, scrolled to 0 or one screen. Screen 0 is Now Playing with the controls and mode buttons (`bigMode`), screen 1 the mode's selector (`listMode`). Takes a vertical drag only when no view under the finger can still scroll that way; snaps by fling or halfway; `Listener.onScreenChanged` keeps `PlayerStore.bigView` in step |
+| `TwoScreenPager.java`, `PlayerPageGeometry.java` | (2026-12-26) One freely scrolling page: Now Playing (`bigMode`) fills the viewport with its single mode-button row; the lower selector (`listMode`) fills the rest of the viewport at the row's top anchor. The same measured anchor controls layout, drag/fling, and programmatic navigation. Nested lists retain scroll priority. `Listener.onScreenChanged` keeps `PlayerStore.bigView` in step. |
 | `TempoDetector.java` · `FileTempo.java` · `LiveTempo.java` | (2026-12-15) Own BPM code (the free libraries checked are GPL-3). `TempoDetector`: onset envelope (spectral flux in `Flux` for files), autocorrelation, 4-beat comb, half-beat check for 3:2, octave pick near 120 BPM, confidence. `FileTempo`: decodes 90 s of an own file with `MediaExtractor`/`MediaCodec` on a worker thread and caches the result in `file_tempo` (0 = no steady beat). `LiveTempo`: fed by `EqEngine.processWave` RMS, 16 s window, reports only above confidence 1.6 |
 | `CoverResample.java` | (2026-12-15) Separable Lanczos (a = 3) for the full-width cover; run on `ProPlayerPage`'s `io` executor |
 | `AepApplication.java` | (2026-12-15) Application class; installs `CrashLog` in `attachBaseContext` |
@@ -344,7 +344,7 @@ load the library).
 
 Now Playing (2026-12-14): music, radio and podcasts share `ProPlayerPage`'s big Now Playing view.
 Since 2026-12-15 Web uses it too, and the player is a `TwoScreenPager`: Now Playing on top, the
-selector one screen down. The big panel's `specBox` holds the 104 dp spectrum with title, artist and
+selector beneath the original source row, which scrolls to the top when a mode is selected. The big panel's `specBox` holds the 104 dp spectrum with title, artist and
 format (plus BPM from `withTempo`) centred over it.
 `PodcastsPage.setOnOpenNowPlaying` opens it; `applyPodcastControls` switches prev/next to
 -15s/+30s glyphs and shows the speed button while `PlayerEngine.onPodcast()`.

@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-26 1:09 AM MST · RC-7 preparation
+
+- Owner authorized a new build, owner APK delivery and source-only GitHub pre-release after exact CI success. Build 117 includes approved cumulative source `6e96ce4def5979ef0d0f25c0d25c4bc88a65467c`: single Player source row, spacing, Earbuds one-time migration, Link default and prompt cleanup; prepared version matrix, changelog and release record. No Play submission authorized. CI dispatch pending.
+
 ## 2026-12-25 11:49 PM MST · RC-6 preparation
 
 - Owner authorized build 116 on `dot/aepro-next-fixes`, including source fix `75f2384c75ddcda20df596ce6497b0530616ccfb`. Updated version matrix, changelog and candidate record. CI #91 passed (run 51911593624, commit `3bec372d3cd680559689f0351e836811480662b1`), signed APK artifact 17898055650 and AAB artifact 17896924260. No public release or Play rollout authorized.

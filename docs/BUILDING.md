@@ -10,6 +10,8 @@ Audio Everything Pro builds with **no Gradle and no AndroidX**: `aapt2`, `javac`
 > 1.0.0-beta.22). The commands are still shown step by step so a failure can be reproduced and
 > understood. CI starts only from **Run workflow**; see the [release guide](RELEASING.md#every-build).
 
+Current regression suites include `PlayerPageGeometryTests` and `PodcastDirectoryTests` alongside the existing core/transport/timeline/review tests; CI runs them before artifact delivery.
+
 Related: [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Releasing](#release-build) · [Audit](AUDIT-2026-12-04.md)
 
 ## Prerequisites

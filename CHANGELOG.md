@@ -7,6 +7,14 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-7 / code 117] - 2026-12-26
+
+- Keep one six-mode Player button row; scroll the continuous page so that same row reaches the top of the selected list, leaving the bottom controls reachable. Retain artwork, add the approved 1 dp gap between buttons, and remove the redundant empty-player prompt.
+- Restore the owner's exact Earbuds factory EQ preset and migrate it once on existing installations, preserving Gothic, Phone Speaker, Headphones and saved user choices.
+- Enable the existing linked-band control (Snap Bands) by default for fresh installs and when no preference has been saved; preserve an explicit disabled choice.
+- Remove the redundant podcast featured/search prompt while retaining search, attribution and meaningful errors.
+- Add persistent mode-row geometry/source, preset migration, linked-band default and podcast directory regression checks.
+
 ## [1.0.0 RC-6 / code 116] - 2026-12-25
 
 - Restore podcast rewind and fast-forward in both Player views: seek backward 15 seconds and forward 30 seconds within the episode, independently of episode queue position.

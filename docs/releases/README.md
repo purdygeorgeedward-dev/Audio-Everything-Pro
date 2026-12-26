@@ -2,12 +2,13 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [RC-5 (code 115), CI #90](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest verified build job:** [RC-6 (code 116), CI #91](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51911593624). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0 RC-7](v1.0.0-rc7.md) | 117 | `dot/aepro-next-fixes` | Single Player mode row, Earbuds, linked-band default, prompt cleanup. | CI pending |
 | [1.0.0 RC-6](v1.0.0-rc6.md) | 116 | `dot/aepro-next-fixes` | Podcast rewind and fast-forward within episode. | [CI #91 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51911593624) |
 | [1.0.0 RC-5](v1.0.0-rc5.md) | 115 | `dot/aepro-next-fixes` | Player navigation, radio logos, Web shortcuts and Advanced controls. | [CI #90 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51862689232) |
 | [1.0.0 RC-4](v1.0.0-rc4.md) | 114 | `dot/aepro-next-fixes` | Approved launcher artwork and Music-first Web ordering. | [CI #89 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51734164556) |

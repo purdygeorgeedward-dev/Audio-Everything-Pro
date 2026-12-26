@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-7 device acceptance checks
+
+Before release, run the [regression checklist](AEPRO_REGRESSION_CHECKLIST.md). The local Player geometry/source suite passed 477 assertions. Verify the six mode buttons are one physical row at every intermediate page scroll position; tapping each aligns the row at top with its selector, including Podcast and return routes. Confirm the selector bottom toolbar is reachable, the chevron returns to Now Playing, and fullscreen/Done and orientation changes keep alignment. Check 1 dp spacing, exact Earbuds 10-band curve, existing factory/custom curves unchanged, Link enabled on first install but explicit off retained after upgrade, and removed redundant podcast hints with actionable error states preserved. CI tests augment, not replace, phone checks.
+
 ## RC-6 device acceptance checks
 
 16 isolated PlayerStepPolicy tests passed during source verification and are wired into CI. On the Galaxy A26, test the first and only seekable podcast episode while playing and paused in both views: rewind from 1:18 to 1:03; fast-forward 30 seconds; clamp at the beginning and end. Live, missing and non-seekable entries must not offer time-step actions. Confirm local and external transport behavior unchanged.
