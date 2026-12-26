@@ -961,6 +961,7 @@ final class ProPlayerViews {
         // Maybe they need a little margin.").
         private static final float GLOW_PAD_DP = 5f;
         private static final float BUTTON_FACE_HEIGHT_DP = 51f;
+        private static final float BUTTON_GAP_DP = 1f; // Owner: a sliver between adjacent mode buttons.
         private final float pad;
         private final MetalPanelDrawable selBox;
 
@@ -1049,12 +1050,13 @@ final class ProPlayerViews {
         private void drawBoxed(Canvas c) {
             int n = labels.length;
             // float w = getWidth() / (float) n;
-            // 2026-12-12: boxes still touch; the margin is only round the outside of the row.
+            // Keep equal full-width touch cells; inset only the adjacent faces by half the gap.
             float w = (getWidth() - 2 * pad) / (float) n;
+            float gap = Math.min(BUTTON_GAP_DP * d, Math.max(0f, w / 4f));
             float top = pad, bottom = getHeight() - pad, h = bottom - top;
             float base = txt.getTextSize();
             float fit = 1f;
-            for (String s : labels) fit = Math.min(fit, (w - 8 * d) / Math.max(1f, txt.measureText(s)));
+            for (String s : labels) fit = Math.min(fit, (w - gap - 8 * d) / Math.max(1f, txt.measureText(s)));
             float textHeight = txt.getFontMetrics().descent - txt.getFontMetrics().ascent;
             float heightFit = Math.max(1f, h - 26f * d) / Math.max(1f, textHeight);
             txt.setTextSize(base * Math.min(heightFit, Math.max(0.72f, Math.min(1f, fit))));
@@ -1071,8 +1073,10 @@ final class ProPlayerViews {
                 if (i < 0 || i >= n || (k < n && i == selected)) continue;
                 boolean on = i == selected;
                 // float left = w * i, right = w * (i + 1);
-                float left = pad + w * i, right = pad + w * (i + 1);
-                float cx = (left + right) / 2f;
+                float cellLeft = pad + w * i, cellRight = pad + w * (i + 1);
+                float left = cellLeft + (i > 0 ? gap / 2f : 0f);
+                float right = cellRight - (i < n - 1 ? gap / 2f : 0f);
+                float cx = (cellLeft + cellRight) / 2f;
                 // MetalPanelDrawable b = boxes[i];
                 // b.glow(on ? 1f : 0.18f);
                 // b.setBounds(Math.round(left), 0, Math.round(right), getHeight());
