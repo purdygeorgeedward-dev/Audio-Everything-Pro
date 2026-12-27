@@ -954,7 +954,7 @@ final class ProWidgets {
         android.view.ViewParent p = v.getParent();
         for (int n = 0; n < 3 && p instanceof android.view.ViewGroup; n++) {
             android.view.ViewGroup g = (android.view.ViewGroup) p;
-            if (g instanceof android.widget.AbsListView || g instanceof android.widget.ScrollView
+            if (g instanceof TwoScreenPager || g instanceof android.widget.AbsListView || g instanceof android.widget.ScrollView
                     || g instanceof android.widget.HorizontalScrollView
                     || g.getClass().getName().contains("RecyclerView")) break;
             g.setClipChildren(false);
