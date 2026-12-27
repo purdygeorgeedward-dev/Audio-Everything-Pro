@@ -522,9 +522,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // int side = ProTheme.dpi(ctx, open ? 8 : 18);
         // listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
         // 2026-12-13: thinner editor sides and bottom ("Margins could be smaller. Sides and bottom.").
-        int side = ProTheme.dpi(ctx, open ? 2 : 12);
-        listMode.setPadding(side, ProTheme.dpi(ctx, listFullscreen ? 2 : 6), side,
-                ps.subTab == PlayerStore.SUB_FOLDERS ? 0 : ProTheme.dpi(ctx, open ? 2 : 6));
+        // FRAME is drawn 2dp inside the view; keep its inset and stroke clear even in a full list.
+        int side = ProTheme.dpi(ctx, open ? 4 : 12);
+        listMode.setPadding(side, ProTheme.dpi(ctx, listFullscreen ? 4 : 6), side,
+                ProTheme.dpi(ctx, open ? 4 : 6));
         syncCompactPlayerVisibility();
         // subTabs.setVisibility(visibility);  // 2026-12-14: the mode buttons stay on every screen
         syncExpandedListBar();
@@ -2030,10 +2031,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         buttons.removeAllViews();
         toolButtons.clear();
         boolean compactListFooter = ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_RADIO;
-        int pd = ProTheme.dpi(ctx, expandedListOpen ? 2 : 6);
-        listMode.setPadding(listMode.getPaddingLeft(), listMode.getPaddingTop(), listMode.getPaddingRight(), compactListFooter ? 0 : pd);
+        int pd = ProTheme.dpi(ctx, expandedListOpen || compactListFooter ? 4 : 6);
+        // Keep only the clearance needed for the drawn outer metal frame, not a blank footer row.
+        listMode.setPadding(listMode.getPaddingLeft(), listMode.getPaddingTop(), listMode.getPaddingRight(), pd);
         LinearLayout.LayoutParams footer = (LinearLayout.LayoutParams) buttons.getLayoutParams();
-        footer.topMargin = compactListFooter ? 0 : ProTheme.dpi(ctx, 6);
+        footer.topMargin = ProTheme.dpi(ctx, compactListFooter ? 2 : 6);
         buttons.setLayoutParams(footer);
         switch (ps.subTab) {
             case PlayerStore.SUB_PLAYLIST:
