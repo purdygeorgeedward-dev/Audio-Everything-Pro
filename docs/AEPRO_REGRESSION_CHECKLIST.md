@@ -4,6 +4,8 @@ Owner-confirmed requirements and tests consolidated December 26, 2026. Maintain 
 
 ## Player and selector
 
+- Master volume knob: ordinary Android media stream or voice/communication stream based on public mode; never synthetic gain compensation; accepted readback and side-key tracking, including call start/end, fixed-volume route, denial, and hardware range. Check call and music separately, TV/Bluetooth volume routing, real supported step size, and that small local source volume/mute cannot move the master; external source slider does not pretend to offer separate gain. Native call minimum may not be silent. Test source mute restoration across restart.
+
 - RC9: no oversized separate Full Screen controls; compact controls only for genuine expanded list/editor functions. Expanded lists hide the existing shared row (do not add a second), Done returns it. Check 4/8 Web grid and swipe navigation. Playlist/Folders/Radio footer icons precede labels, 44dp controls flush to usable bottom edge. Folder path single-line; sortable headings half height, dividers remain usable. Podcast collection navigation one row, no duplicate heading or +/- controls; pinch remains, search glow clearance and actual title/feed navigation retained. No duplicate Settings heading. Verify the complete layouts on Galaxy A26 portrait and landscape, with all controls readable.
 - Folder MP3 tap and deliberate selection then Play use the same exact track, active external session cannot reclaim the explicitly selected Folder track while paused/blocked. Android audio focus is respected; retry after a call. Verify Next/Previous remain in the open folder and Web unaffected.
 

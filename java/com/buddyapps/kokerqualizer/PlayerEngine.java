@@ -367,7 +367,8 @@ final class PlayerEngine {
     }
 
     void setVolume(float v) {
-        store.volume = Math.max(0f, Math.min(1f, v));
+        store.volume = VolumeControlPolicy.clampGain(v);
+        if (!VolumeControlPolicy.muted(store.volume)) store.volumeBeforeMute = store.volume;
         if (mp != null) {
             try { mp.setVolume(store.volume, store.volume); } catch (Throwable ignored) {}
         }

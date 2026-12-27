@@ -1146,13 +1146,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             volIcon = new ProPages.IconView(ctx, "volume_up", 22);
             // 2026-12-08: a round speaker button replaces the plain icon (mockups). Old:
             // volumeRow.addView(volIcon, new LinearLayout.LayoutParams(ProTheme.dpi(ctx, 30), ProTheme.dpi(ctx, 30)));
-            volBtn = new ProPlayerViews.IconButton(ctx, "volume_up", 40, 22, s(R.string.player_mute_media)).accentRest();
+            volBtn = new ProPlayerViews.IconButton(ctx, "volume_up", 40, 22, s(R.string.player_mute_source)).accentRest();
             volBtn.setOnClickListener(v -> toggleMute());
             volumeRow.addView(volBtn);
-            volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_media_volume));
+            volume = new ProPlayerViews.SteelSlider(ctx, s(R.string.player_source_volume));
             volume.setListener(new ProPlayerViews.SteelSlider.Listener() {
-                @Override public void onSliding(float v) { setMediaVolume(v); }
-                @Override public void onSlid(float v) { setMediaVolume(v); }
+                @Override public void onSliding(float v) { setSourceVolume(v, false); }
+                @Override public void onSlid(float v) { setSourceVolume(v, true); }
             });
             LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             vlp.leftMargin = ProTheme.dpi(ctx, 4);
@@ -1264,43 +1264,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return R.string.player_repeat_off;
     }
 
-    // The speaker button and slider control the same Android media stream in every player mode.
-    private int lastAudibleMediaVolume = -1;
-
-    private boolean legacyLocalMute() {
-        // Older builds persisted their private player mute as a zero gain.
-        return !showingExternalPlayback && ps.volume <= 0.001f;
+    // The small player controls its own source gain, not Android's volume keys.
+    private boolean localSourceVolumeAvailable() {
+        return !showingExternalPlayback && ps.subTab != PlayerStore.SUB_WEB;
     }
 
     private void toggleMute() {
-        AudioManager audio = ctx.getSystemService(AudioManager.class);
-        if (audio == null || audio.isVolumeFixed()) return;
-        int min = audio.getStreamMinVolume(MEDIA_STREAM);
-        int max = audio.getStreamMaxVolume(MEDIA_STREAM);
-        if (max <= min) return;
-        int current = audio.getStreamVolume(MEDIA_STREAM);
-        try {
-            if (audio.isStreamMute(MEDIA_STREAM) || current <= min || legacyLocalMute()) {
-                if (audio.isStreamMute(MEDIA_STREAM)) {
-                    audio.adjustStreamVolume(MEDIA_STREAM, AudioManager.ADJUST_UNMUTE, 0);
-                }
-                if (audio.getStreamVolume(MEDIA_STREAM) <= min) {
-                    // At absolute zero, use the last audible level or the first audible step.
-                    int restore = Math.max(min + 1, Math.min(max, lastAudibleMediaVolume));
-                    audio.setStreamVolume(MEDIA_STREAM, restore, 0);
-                }
-                if (legacyLocalMute()) {
-                    // Recover only on the user's explicit unmute, not on launch or a source switch.
-                    engine.setVolume(0.7f);
-                    engine.saveVolume();
-                }
-            } else {
-                lastAudibleMediaVolume = current;
-                audio.adjustStreamVolume(MEDIA_STREAM, AudioManager.ADJUST_MUTE, 0);
-            }
-        } catch (SecurityException e) {
-            KokerLog.w("Player", "Android did not allow the media mute change", e);
-        }
+        if (!localSourceVolumeAvailable()) return;
+        engine.setVolume(VolumeControlPolicy.muted(ps.volume)
+                ? VolumeControlPolicy.restoreGain(ps.volumeBeforeMute) : 0f);
+        engine.saveVolume();
         syncMediaVolumeSlider();
     }
 
@@ -3489,7 +3462,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 n.pause.setLit(state != null && state.getState() == PlaybackState.STATE_PAUSED);
                 n.shuffle.setEnabled(false);
                 n.repeat.setEnabled(false);
-                // Media mute is available independently of the external media session.
+                // Source gain is only available for the built-in player, not external sessions.
                 for (ProPlayerViews.IconButton button : new ProPlayerViews.IconButton[]{
                         n.modeBtn, n.prev, n.next, n.play, n.pause, n.stop, n.shuffle, n.repeat, n.volBtn}) {
                     button.setAccent(accent);
@@ -3571,48 +3544,29 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return a + "  •  " + b;
     }
 
-    private static final int MEDIA_STREAM = AudioManager.STREAM_MUSIC;
-
-    private void setMediaVolume(float fraction) {
-        AudioManager audio = ctx.getSystemService(AudioManager.class);
-        if (audio != null && !audio.isVolumeFixed()) {
-            int min = audio.getStreamMinVolume(MEDIA_STREAM);
-            int max = audio.getStreamMaxVolume(MEDIA_STREAM);
-            if (max > min) {
-                int target = min + Math.round(fraction * (max - min));
-                try {
-                    if (audio.getStreamVolume(MEDIA_STREAM) != target
-                            || (target > min && audio.isStreamMute(MEDIA_STREAM))) {
-                        audio.setStreamVolume(MEDIA_STREAM, target, 0);
-                    }
-                } catch (SecurityException e) {
-                    KokerLog.w("Player", "Android did not allow the media volume change", e);
-                }
-            }
-        }
+    private void setSourceVolume(float fraction, boolean save) {
+        if (!localSourceVolumeAvailable()) return;
+        engine.setVolume(VolumeControlPolicy.clampGain(fraction));
+        if (save) engine.saveVolume();
         syncMediaVolumeSlider();
     }
 
     private void syncMediaVolumeSlider() {
-        AudioManager audio = ctx.getSystemService(AudioManager.class);
-        int min = audio == null ? 0 : audio.getStreamMinVolume(MEDIA_STREAM);
-        int max = audio == null ? 0 : audio.getStreamMaxVolume(MEDIA_STREAM);
-        int current = audio == null ? min : audio.getStreamVolume(MEDIA_STREAM);
-        boolean adjustable = audio != null && !audio.isVolumeFixed() && max > min;
-        boolean streamMuted = audio == null || max <= min || audio.isStreamMute(MEDIA_STREAM) || current <= min;
-        if (!streamMuted) lastAudibleMediaVolume = current;
-        float value = streamMuted ? 0f : (current - min) / (float) (max - min);
-        boolean muted = streamMuted || legacyLocalMute();
+        boolean adjustable = localSourceVolumeAvailable();
+        boolean muted = VolumeControlPolicy.muted(ps.volume);
         for (NowViews n : new NowViews[]{small, big}) {
             if (n == null) continue;
-            n.volume.setLive(!adjustable);
-            n.volume.setValue(value);
+            // Android's external MediaController output volume may change the system stream.
+            // No independent source gain is available; show no slider value rather than fake one.
+            n.volume.setSourceUnavailable(adjustable ? null : s(R.string.player_external_volume_unavailable));
+            if (adjustable) n.volume.setValue(ps.volume);
             n.volBtn.setEnabled(adjustable);
             n.volBtn.setAccent(accent);
             n.volBtn.setLit(false);
-            n.volBtn.setAlpha(muted ? 0.5f : 1f);
-            n.volBtn.setContentDescription(s(muted ? R.string.player_unmute_media : R.string.player_mute_media));
-            n.volIcon.setColor(muted ? ProTheme.TEXT_MUTED : ProTheme.lighten(accent, 0.1f));
+            n.volBtn.setAlpha(!adjustable || muted ? 0.5f : 1f);
+            n.volBtn.setContentDescription(s(!adjustable ? R.string.player_external_volume_unavailable
+                    : muted ? R.string.player_unmute_source : R.string.player_mute_source));
+            n.volIcon.setColor(!adjustable || muted ? ProTheme.TEXT_MUTED : ProTheme.lighten(accent, 0.1f));
         }
     }
 

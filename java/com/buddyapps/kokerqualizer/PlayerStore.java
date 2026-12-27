@@ -35,6 +35,7 @@ final class PlayerStore {
     boolean shuffle;
     int repeat;
     float volume = 1f;
+    float volumeBeforeMute = 0.7f;
     int sortKey;
     boolean sortDesc;
     int lastIndex = -1;
@@ -64,6 +65,8 @@ final class PlayerStore {
         shuffle = prefs.getBoolean("shuffle", false);
         repeat = clamp(prefs.getInt("repeat", PlayerQueue.REPEAT_OFF), PlayerQueue.REPEAT_OFF, PlayerQueue.REPEAT_ONE);
         volume = Math.max(0f, Math.min(1f, prefs.getFloat("volume", 1f)));
+        volumeBeforeMute = VolumeControlPolicy.restoreGain(prefs.getFloat("volumeBeforeMute",
+                VolumeControlPolicy.muted(volume) ? 0.7f : volume));
         sortKey = clamp(prefs.getInt("sortKey", PlayerQueue.SORT_NONE), PlayerQueue.SORT_NONE, PlayerQueue.SORT_ARTIST);
         sortDesc = prefs.getBoolean("sortDesc", false);
         lastIndex = prefs.getInt("lastIndex", -1);
@@ -92,6 +95,7 @@ final class PlayerStore {
                 .putBoolean("shuffle", shuffle)
                 .putInt("repeat", repeat)
                 .putFloat("volume", volume)
+                .putFloat("volumeBeforeMute", volumeBeforeMute)
                 .putInt("sortKey", sortKey)
                 .putBoolean("sortDesc", sortDesc)
                 .putInt("lastIndex", lastIndex)

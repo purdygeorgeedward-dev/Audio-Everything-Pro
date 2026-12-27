@@ -56,6 +56,7 @@ final class ProPlayerViews {
         private boolean enabledLook = true;
         private Listener listener;
         private final String what;
+        private String sourceUnavailable;
 
         SteelSlider(Context ctx, String what) {
             super(ctx);
@@ -103,6 +104,16 @@ final class ProPlayerViews {
             enabledLook = !live;
             setEnabled(!live);
             invalidate();
+        }
+
+        /** Only the Player source slider uses this; live timeline behavior is unchanged. */
+        void setSourceUnavailable(String reason) {
+            sourceUnavailable = reason;
+            if (reason != null && dragging) {
+                dragging = false;
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            }
+            setLive(reason != null);
         }
 
         boolean isDragging() { return dragging; }
@@ -248,7 +259,10 @@ final class ProPlayerViews {
         @Override
         public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
             super.onInitializeAccessibilityNodeInfo(info);
-            info.setText(what + " " + Math.round(value * 100) + "%");
+            if (sourceUnavailable != null) {
+                info.setText(null);
+                info.setContentDescription(sourceUnavailable);
+            } else info.setText(what + " " + Math.round(value * 100) + "%");
         }
     }
 
