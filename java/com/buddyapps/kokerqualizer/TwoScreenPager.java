@@ -112,6 +112,17 @@ final class TwoScreenPager extends ViewGroup {
         setMeasuredDimension(w, h);
     }
 
+    /** The shared page is a scrolling viewport, not an unclipped halo container. */
+    @Override protected void dispatchDraw(android.graphics.Canvas canvas) {
+        int save = canvas.save();
+        try {
+            canvas.clipRect(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());
+            super.dispatchDraw(canvas);
+        } finally {
+            canvas.restoreToCount(save);
+        }
+    }
+
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
         int w = r - l, y = 0;
         for (int i = 0; i < getChildCount(); i++) {
