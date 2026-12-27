@@ -146,6 +146,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private final Adapter adapter = new Adapter();
     private int selected = -1;
+    /** Long-press highlights a folder song without starting it; Play may start that exact item. */
+    private String pendingFolderSelectionKey;
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private boolean visible;
     private boolean externalPlayback;
@@ -382,6 +384,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         button.setOnClickListener(v -> {
             externalPlayback = !showingExternalPlayback;
             preferLocalPlayback = !externalPlayback;
+            if (externalPlayback) pendingFolderSelectionKey = null;
             if (externalPlayback && !KokerMediaListenerService.hasMediaAccess(ctx)) {
                 c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
             }
@@ -513,12 +516,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         expandedListOpen = open;
         if (!open) hideKeyboard();
-        int visibility = open ? View.GONE : View.VISIBLE;
+        boolean listFullscreen = open && (ps.subTab == PlayerStore.SUB_PLAYLIST
+                || ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_RADIO);
+        subTabs.setVisibility(listFullscreen ? View.GONE : View.VISIBLE);
         // int side = ProTheme.dpi(ctx, open ? 8 : 18);
         // listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
         // 2026-12-13: thinner editor sides and bottom ("Margins could be smaller. Sides and bottom.").
         int side = ProTheme.dpi(ctx, open ? 2 : 12);
-        listMode.setPadding(side, ProTheme.dpi(ctx, 6), side, ProTheme.dpi(ctx, open ? 2 : 6));
+        listMode.setPadding(side, ProTheme.dpi(ctx, listFullscreen ? 2 : 6), side,
+                ps.subTab == PlayerStore.SUB_FOLDERS ? 0 : ProTheme.dpi(ctx, open ? 2 : 6));
         syncCompactPlayerVisibility();
         // subTabs.setVisibility(visibility);  // 2026-12-14: the mode buttons stay on every screen
         syncExpandedListBar();
@@ -537,14 +543,16 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         boolean playlist = ps.subTab == PlayerStore.SUB_PLAYLIST;
         boolean radio = ps.subTab == PlayerStore.SUB_RADIO;
         boolean podcastScreen = ps.subTab == PlayerStore.SUB_PODCASTS;
-        expandedListBar.setVisibility(podcastScreen ? View.GONE : View.VISIBLE);
+        boolean folderList = ps.subTab == PlayerStore.SUB_FOLDERS;
+        boolean showRadioSearch = radio && !ps.radioFavoritesOnly;
+        expandedListBar.setVisibility((playlist && expandedListOpen) || showRadioSearch ? View.VISIBLE : View.GONE);
         smallPlaybackSource.setVisibility(expandedListOpen ? View.GONE : View.VISIBLE);
         // expandedListToggle.setVisibility(playlist || radio ? View.VISIBLE : View.GONE);
         // 2026-12-12: in the playlist editor, Done is the matching button in the top row instead.
         // expandedListToggle.setVisibility((playlist && !expandedListOpen) || radio ? View.VISIBLE : View.GONE);
         // 2026-12-13: Folders gets the same full-screen list as the playlist, with the thin margins.
-        boolean folderList = ps.subTab == PlayerStore.SUB_FOLDERS;
-        expandedListToggle.setVisibility((playlist && !expandedListOpen) || radio || folderList ? View.VISIBLE : View.GONE);
+        // Full-width Full Screen buttons are redundant; keep only compact list toolbar actions.
+        expandedListToggle.setVisibility(View.GONE);
         // 2026-12-13: on Radio with the search showing, Full screen sits beside the search at its own
         // width; everywhere else it takes the whole row.
         boolean besideSearch = radio && !ps.radioFavoritesOnly;
@@ -1361,12 +1369,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // radioStarterLabel = ProPages.label(ctx, s(R.string.player_radio_starter), 13f, ProTheme.TEXT, 0.04f);
         // radioStarterLabel.setAccessibilityHeading(true);
         // tableCol.addView(radioStarterLabel, ProPages.fullWidth(ctx, 3));
-        folderHeading = ProPages.label(ctx, "", 15f, ProTheme.TEXT, 0f);
+        folderHeading = ProPages.label(ctx, "", 12f, ProTheme.TEXT, 0f);
+        folderHeading.setIncludeFontPadding(false);
         folderHeading.setAccessibilityHeading(true);
-        folderHeading.setSingleLine(false);
-        folderHeading.setMaxLines(2);
+        folderHeading.setSingleLine(true);
         folderHeading.setEllipsize(android.text.TextUtils.TruncateAt.START);
-        tableCol.addView(folderHeading, ProPages.fullWidth(ctx, 3));
+        tableCol.addView(folderHeading, ProPages.fullWidth(ctx, 0));
 
         header = new ProPlayerViews.TableHeader(ctx);
         header.setListener(this::onHeader);
@@ -1562,6 +1570,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         list.setOnItemClickListener(this::onRowClick);
         list.setOnItemLongClickListener((AdapterView<?> parent, View view, int pos, long id) -> {
             selected = pos;
+            if (ps.subTab == PlayerStore.SUB_FOLDERS && openedFolder != null) {
+                List<PlayerQueue.Track> tracks = openedFolderItems();
+                pendingFolderSelectionKey = pos >= 0 && pos < tracks.size() ? tracks.get(pos).key() : null;
+            }
             adapter.notifyDataSetChanged();
             syncPlaylistEditorActions();
             UiStyle.hapticTick(view, ctx);
@@ -1691,6 +1703,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     /** 2026-12-13: tap Artist to sort the folder's songs A to Z, tap again for Z to A. */
     private void sortFolder(int key) {
+        pendingFolderSelectionKey = null;
         folderSortDesc = folderSortKey == key && !folderSortDesc;
         folderSortKey = key;
         selected = -1;
@@ -1723,6 +1736,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 syncPlaylistEditorActions();
                 break;
             case PlayerStore.SUB_FOLDERS:
+                pendingFolderSelectionKey = null;
                 if (openedFolder == null) {
                     openFolder(pos);
                     return;
@@ -1935,6 +1949,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void selectSub(int i) {
+        pendingFolderSelectionKey = null;
         hideCoverView();  // 2026-12-12
         hideKeyboard();
         ps.subTab = i;
@@ -1949,7 +1964,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         list.setVerticalScrollBarEnabled(sub == PlayerStore.SUB_PLAYLIST);
         scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
-        // subTabs.setVisibility(dedicatedPodcasts || expandedListOpen ? View.GONE : View.VISIBLE);
+        // Normal selectors keep the single shared mode row; true full-screen lists hide it.
+        subTabs.setVisibility(table && expandedListOpen ? View.GONE : View.VISIBLE);
         selectModeBar(sub);
         syncExpandedListBar();
         syncCompactPlayerVisibility();
@@ -2040,6 +2056,12 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void rebuildButtons() {
         buttons.removeAllViews();
         toolButtons.clear();
+        boolean compactListFooter = ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_RADIO;
+        int pd = ProTheme.dpi(ctx, expandedListOpen ? 2 : 6);
+        listMode.setPadding(listMode.getPaddingLeft(), listMode.getPaddingTop(), listMode.getPaddingRight(), compactListFooter ? 0 : pd);
+        LinearLayout.LayoutParams footer = (LinearLayout.LayoutParams) buttons.getLayoutParams();
+        footer.topMargin = compactListFooter ? 0 : ProTheme.dpi(ctx, 6);
+        buttons.setLayoutParams(footer);
         switch (ps.subTab) {
             case PlayerStore.SUB_PLAYLIST:
                 // 2026-12-11: Search is a magnifier icon only, in a narrower button, so it no longer cuts off.
@@ -2055,6 +2077,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 tool("save", R.string.player_save, v -> onSave());
                 tool("folder_open", R.string.player_load, this::onLoad);
                 tool("playlist_add", R.string.player_queue, v -> onQueue());
+                // The expanded playlist exposes its actual editing controls; Done already lives there.
+                if (!expandedListOpen) tool("double_arrow_up", R.string.player_expand_list, v -> setExpandedListOpen(true));
                 break;
             case PlayerStore.SUB_FOLDERS:
                 // 2026-12-13: Up one folder replaces Back to folders and shows below the top level. Old:
@@ -2070,6 +2094,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     tool("arrow_upward", R.string.player_folders_up, v -> closeOpenFolder());
                     if (openedFolder != null) tool("playlist_add", R.string.player_add_folder, v -> addOpenedFolder());
                 }
+                tool(expandedListOpen ? "double_arrow_down" : "double_arrow_up",
+                        expandedListOpen ? R.string.player_playlist_done : R.string.player_expand_list,
+                        v -> setExpandedListOpen(!expandedListOpen));
                 break;
             case PlayerStore.SUB_RADIO:
                 // Old: tool("add_circle", R.string.player_add, v -> editStation(null));
@@ -2087,6 +2114,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     if (ps.radioFavoritesOnly) { ps.radioFavoritesOnly = false; ps.saveSettings(); applySub(); }
                     loadRadio();
                 });
+                tool(expandedListOpen ? "double_arrow_down" : "double_arrow_up",
+                        expandedListOpen ? R.string.player_playlist_done : R.string.player_expand_list,
+                        v -> setExpandedListOpen(!expandedListOpen));
                 break;
             default:
                 buttons.setVisibility(View.GONE);
@@ -2099,6 +2129,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together.").
         ProPlayerViews.ToolButton b = new ProPlayerViews.ToolButton(ctx, icon, s(label)).flush();
         b.setAccent(accent);
+        b.setInlineLabel(true);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         // int m = ProTheme.dpi(ctx, 3);
@@ -2138,6 +2169,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (header == null) return;
         // header.setScale(ps.subTab == PlayerStore.SUB_PLAYLIST ? playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT : 1f);
         boolean scaled = ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS;
+        header.setCompactFolder(ps.subTab == PlayerStore.SUB_FOLDERS);
         header.setScale(scaled ? playlistTextSp / PlayerStore.PLAYLIST_TEXT_DEFAULT : 1f);
         header.invalidate();
     }
@@ -2317,7 +2349,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             updateEmpty();
             return;
         }
-        if (rescan) library = null;
+        if (rescan) {
+            library = null;
+            pendingFolderSelectionKey = null;
+            selected = -1;
+        }
         scanLibrary(() -> {
             if (rescan && library != null) {
                 KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_scan_done,
@@ -2375,6 +2411,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
      */
     private void openFolder(int position) {
         if (position < 0 || position >= folderRows.size()) return;
+        pendingFolderSelectionKey = null;
         FolderRow row = folderRows.get(position);
         if (!row.here && hasSubfolders(row.key)) folderPath = row.key;
         else openedFolder = row.key;
@@ -2387,6 +2424,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     boolean closeOpenFolder() {
         if (ps.subTab != PlayerStore.SUB_FOLDERS) return false;
         if (ps.bigView) return false;  // 2026-12-15: only while the folder list is on screen
+        pendingFolderSelectionKey = null;
         String from;
         if (openedFolder != null) {
             // A song table always opens from the list it goes back to.
@@ -2496,6 +2534,30 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private String fileLabel(PlayerQueue.Track track) {
         return track.fileName.isEmpty() ? track.title : track.fileName;
+    }
+
+    private boolean keepFolderPlaybackLocal() {
+        return FolderPlaybackPolicy.keepLocal(ps.subTab == PlayerStore.SUB_FOLDERS,
+                engine.onFolder(), preferLocalPlayback, externalPlayback);
+    }
+
+    /** Play a deliberately highlighted folder row before routing to a possibly stale external session. */
+    private boolean playPendingFolderSelection() {
+        if (ps.subTab != PlayerStore.SUB_FOLDERS || openedFolder == null || pendingFolderSelectionKey == null)
+            return false;
+        String pendingKey = pendingFolderSelectionKey;
+        pendingFolderSelectionKey = null;
+        List<PlayerQueue.Track> tracks = openedFolderItems();
+        if (selected < 0 || selected >= tracks.size()) return false;
+        PlayerQueue.Track track = tracks.get(selected);
+        if (!FolderPlaybackPolicy.matchesSelection(pendingKey, track.key())) return false;
+        externalPlayback = false;
+        preferLocalPlayback = true;
+        PlayerQueue.Track current = engine.current();
+        if (FolderPlaybackPolicy.resumeSelected(engine.onFolder(), current == null ? null : current.key(), track.key()))
+            engine.play();
+        else openFolderTrack(track);
+        return true;
     }
 
     private void openFolderTrack(PlayerQueue.Track track) {
@@ -2822,7 +2884,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         ProPlayerViews.applyContentBevel(col, 14);
         int p = ProTheme.dpi(ctx, 14);
         col.setPadding(p, ProTheme.dpi(ctx, 8), p, p);
-        col.addView(new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings), null, 12f, true), ProPages.fullWidth(ctx, 0));
+        // Settings is already identified by its selected mode button.
         setAccent = ProWidgets.metalButton(ctx, null, s(R.string.pro_menu_accent), accent, 14f, 12);
         // 2026-12-13: wheel drawn in code (metal bezel, rainbow ring, accent center). Old:
         // setAccent.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_accent_wheel, 0, 0, 0);
@@ -3137,7 +3199,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void syncNow() {
         if (small == null) return;
-        if (engine.consumeExternalHandoff()) preferLocalPlayback = false;
+        if (engine.consumeExternalHandoff()) {
+            preferLocalPlayback = false;
+            pendingFolderSelectionKey = null;
+        }
         int st = engine.state();
         // MediaController external = externalPlayback || (!preferLocalPlayback
         //         && st != PlayerEngine.PLAYING && st != PlayerEngine.PREPARING)
@@ -3151,7 +3216,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // any state it reports (playing, paused, stopped or none).
         boolean web = ps.subTab == PlayerStore.SUB_WEB;
         MediaController external = web ? KokerMediaListenerService.getExternalController(ctx)
-                : localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
+                : localActive || keepFolderPlaybackLocal() ? null : KokerMediaListenerService.getActiveController(ctx, true);
         if (web) {
             webDeck.setPlaybackSource(external == null ? null : appLabel(external.getPackageName()),
                     KokerMediaListenerService.hasMediaAccess(ctx));
@@ -3308,7 +3373,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void transport(long action, Runnable local) {
         boolean webTrackStep = ps.subTab == PlayerStore.SUB_WEB
                 && (action == PlaybackState.ACTION_SKIP_TO_PREVIOUS || action == PlaybackState.ACTION_SKIP_TO_NEXT);
-        if (!showingExternalPlayback && !webTrackStep) {
+        if (action == PlaybackState.ACTION_PLAY && playPendingFolderSelection()) return;
+        if (keepFolderPlaybackLocal() || (!showingExternalPlayback && !webTrackStep)) {
             local.run();
             return;
         }

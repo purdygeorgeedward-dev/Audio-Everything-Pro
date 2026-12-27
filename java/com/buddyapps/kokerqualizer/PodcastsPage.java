@@ -102,7 +102,7 @@ final class PodcastsPage {
     private final LruCache<String, Boolean> episodeArtMissing = new LruCache<>(256);
     private final Set<String> episodeArtRequested = new HashSet<>();
     private final TextView featuredButton, topButton, moreFeatured;
-    private final LinearLayout discoveryTabs;
+    private final LinearLayout discoveryTabs, headingRow, featuredActions;
     // 2026-12-11: cover grid size (columns), set by pinch or the - / + buttons on the heading row.
     private int gridColumns;
     private final LinearLayout gridSize;
@@ -135,7 +135,7 @@ final class PodcastsPage {
         heading = ProPages.label(ctx, "", 17f, ProTheme.TEXT, 0f);
         heading.setEllipsize(android.text.TextUtils.TruncateAt.END);
         heading.setAccessibilityHeading(true);
-        LinearLayout headingRow = new LinearLayout(ctx);
+        headingRow = new LinearLayout(ctx);
         headingRow.setGravity(Gravity.CENTER_VERTICAL);
         navBack = ProWidgets.metalButton(ctx, null, "‹", accent, 20f, 6);
         navBack.setContentDescription(ctx.getString(R.string.podcasts_browse_back));
@@ -183,16 +183,23 @@ final class PodcastsPage {
             submitSearch();
             return true;
         });
-        searchRow.addView(searchField, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f));
+        LinearLayout.LayoutParams searchFieldParams = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f);
+        // Match the existing halo radius rather than clipping the Search button against the input.
+        searchFieldParams.rightMargin = ProTheme.dpi(ctx, MetalPanelDrawable.HALO_DP);
+        searchRow.addView(searchField, searchFieldParams);
         searchButton = button(searchRow, "search", R.string.podcasts_search, v -> submitSearch());
         // Search stays above the existing button rows.
         root.addView(searchRow, 0, ProPages.fullWidth(ctx, 0));
         discoveryTabs = new LinearLayout(ctx);
         featuredButton = button(discoveryTabs, "star", R.string.podcasts_featured_tab, v -> selectCollection(false));
         topButton = button(discoveryTabs, "arrow_upward", R.string.podcasts_popular, v -> selectCollection(true));
-        // root.addView(discoveryTabs, ProPages.fullWidth(ctx, 3));
-        root.addView(discoveryTabs, ProPages.fullWidth(ctx, 0));
-        LinearLayout featuredActions = new LinearLayout(ctx);
+        // Discovery categories share the original toolbar; no duplicated navigation row.
+        toolbar.addView(discoveryTabs, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f));
+        for (TextView b : new TextView[]{discoverButton, showsButton, options, featuredButton, topButton}) {
+            b.setPadding(ProTheme.dpi(ctx, 3), ProTheme.dpi(ctx, 6), ProTheme.dpi(ctx, 3), ProTheme.dpi(ctx, 6));
+            b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 2));
+        }
+        featuredActions = new LinearLayout(ctx);
         moreFeatured = button(featuredActions, "expand_more", R.string.podcasts_more_featured, v -> {
             allFeatured = true;
             renderDiscovery();
@@ -966,8 +973,8 @@ final class PodcastsPage {
         list.setEmptyView(show ? null : empty);
         chartGrid.setVisibility(show ? View.VISIBLE : View.GONE);
         if (show) chartGrid.setNumColumns(columns());  // 2026-12-11: episodes keep their own size
-        gridSize.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) syncGridSize();
+        // Grid sizing remains available by pinch; the redundant +/- controls consume no space.
+        gridSize.setVisibility(View.GONE);
         list.setVisibility(show ? View.GONE : View.VISIBLE);
         if (show) empty.setVisibility(View.GONE);
         else empty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
@@ -1072,6 +1079,8 @@ final class PodcastsPage {
 
     private void syncNavBack() {
         syncHeadingArtwork();
+        boolean collection = selectedFeed == null && discovery && searchTerm.isEmpty();
+        headingRow.setVisibility(collection ? View.GONE : View.VISIBLE);
         navBack.setVisibility(selectedFeed != null || !discovery
                 || !searchTerm.isEmpty() || showTopChart ? View.VISIBLE : View.GONE);
     }
@@ -1084,6 +1093,7 @@ final class PodcastsPage {
         searchRow.setVisibility(View.GONE);
         discoveryTabs.setVisibility(View.GONE);
         moreFeatured.setVisibility(View.GONE);
+        featuredActions.setVisibility(View.GONE);
         addresses.clear();
         addresses.addAll(shows.keySet());
         rows.clear();
@@ -1155,7 +1165,9 @@ final class PodcastsPage {
         syncNavBack();
         boolean browsing = searchTerm.isEmpty();
         discoveryTabs.setVisibility(View.VISIBLE);
-        moreFeatured.setVisibility(browsing && !showTopChart && !allFeatured ? View.VISIBLE : View.GONE);
+        boolean hasMore = browsing && !showTopChart && !allFeatured;
+        moreFeatured.setVisibility(hasMore ? View.VISIBLE : View.GONE);
+        featuredActions.setVisibility(hasMore ? View.VISIBLE : View.GONE);
         syncDiscoveryTabs();
         heading.setText(browsing ? (showTopChart ? R.string.podcasts_popular : R.string.podcasts_featured)
                 : R.string.podcasts_results);
@@ -1221,6 +1233,7 @@ final class PodcastsPage {
         searchRow.setVisibility(View.GONE);
         discoveryTabs.setVisibility(View.GONE);
         moreFeatured.setVisibility(View.GONE);
+        featuredActions.setVisibility(View.GONE);
         heading.setText(shows.containsKey(address) ? shows.get(address)
                 : (title == null ? ctx.getString(R.string.podcasts_title) : title));
         empty.setText(R.string.player_loading);

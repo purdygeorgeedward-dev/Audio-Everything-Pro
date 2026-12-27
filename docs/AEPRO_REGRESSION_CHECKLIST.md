@@ -4,6 +4,9 @@ Owner-confirmed requirements and tests consolidated December 26, 2026. Maintain 
 
 ## Player and selector
 
+- RC9: no oversized separate Full Screen controls; compact controls only for genuine expanded list/editor functions. Expanded lists hide the existing shared row (do not add a second), Done returns it. Check 4/8 Web grid and swipe navigation. Playlist/Folders/Radio footer icons precede labels, 44dp controls flush to usable bottom edge. Folder path single-line; sortable headings half height, dividers remain usable. Podcast collection navigation one row, no duplicate heading or +/- controls; pinch remains, search glow clearance and actual title/feed navigation retained. No duplicate Settings heading. Verify the complete layouts on Galaxy A26 portrait and landscape, with all controls readable.
+- Folder MP3 tap and deliberate selection then Play use the same exact track, active external session cannot reclaim the explicitly selected Folder track while paused/blocked. Android audio focus is respected; retry after a call. Verify Next/Previous remain in the open folder and Web unaffected.
+
 - Exactly one six-button source-mode row on the continuous vertical player page. The same row moves with the whole page to its intended position when a source is selected. Scrolling between top and selector must never reveal a second row. Test each mode: Playlist, Folders, Radio, Web, Settings, Podcasts.
 - Return from every selector to Now Playing; test swiping in both directions, intermediate scroll offsets, expanded/folded header, landscape/portrait and full-screen list. Confirm no controls are hidden or duplicated.
 - One narrow 1 dp face gap between adjacent source-mode buttons; original artwork, icon and caption alignment, height, and equal touch targets retained. Keep the selected-state glow subtle and beneath the button, not painted over its face. Do not alter approved graphics.

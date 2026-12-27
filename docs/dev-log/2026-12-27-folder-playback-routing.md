@@ -1,0 +1,13 @@
+# Folder song selection and Play (2026-12-27)
+
+Owner reported selecting an MP3 from Folders and pressing Play without a changed title or timeline, on build 118.
+
+Confirmed source problems: the folder tap sets explicit local preference but Now Playing ignored it and could reclaim a paused/error-state local folder track for an external media session. The Play button followed the stale external route. A long-press selected a row without opening it, and Play ignored that explicit selection. Ordinary single-finger taps still go through the ListView click listener; the resize/shift interceptors require horizontal movement above touch slop. No listener/gesture behavior changed.
+
+Fix: while Folders is selected and its local queue is explicitly preferred, keep metadata and transport on the folder queue, even when audio focus is temporarily denied. A real external playback handoff, an explicit external source selection, or leaving Folders restores the existing routing. Web stays unchanged. Play consumes a deliberately highlighted folder row only if its track identity still matches the selected row; it resumes the same folder song or starts the folder queue in the current list order. Ordinary tap still plays immediately. Auto-next does not leave a pending selected-track replay.
+
+Android audio focus may be unavailable during calls or when another app is foreground; this patch respects the system result and records folder focus denial in Audio Health Check (no file path). A failed focus request is not proof of a bad MP3. Source: https://developer.android.com/media/optimize/audio-focus and https://developer.android.com/reference/android/media/AudioFocusRequest.
+
+Device regression: stop any active call and play a known local MP3 by one tap; confirm exact title, duration, playing time and audio. Long-press another track then Play; verify exact track, and Next/Previous remain in the folder order. Pause, Play, Stop, Play; auto-advance then Play must not replay a stale selection. Repeat with a paused external session retained, then start a new external session and confirm handoff; Web behavior unchanged. Test while call is active and after ending it; if focus is denied, correct track stays selected and Play can retry. Try sorting, re-scanning and moving between folders, with no stale selection replay.
+
+Verification: 38 source/model checks passed, including unchanged folder queue and gesture path. New 24-case Java policy suite registered with the existing CI unit-test block. Java compiler is not available in the attached environment; Android compile/device checks are pending. No build launched from this isolated branch.

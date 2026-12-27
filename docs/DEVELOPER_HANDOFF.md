@@ -5,7 +5,7 @@
 The full handoff and the developer journal live on the docs branch
 [`docs/developer-handoff-2026-12-11`](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/blob/docs/developer-handoff-2026-12-11/docs/DEVELOPER_HANDOFF.md). Read that first.
 
-Pending owner-approved source change (2026-12-27): [compact Web selector and 4/8-column orientation layout](dev-log/2026-12-27-web-selector-landscape.md). Source change only; no new build yet.
+Owner-authorized next test candidate (2026-12-27): **RC-9, versionCode 119**, includes [compact selectors](dev-log/2026-12-27-compact-selector-layouts.md), [local Folder playback routing](dev-log/2026-12-27-folder-playback-routing.md), and [4/8-column Web selector](dev-log/2026-12-27-web-selector-landscape.md). Build requested; Android/device verification pending. Fullscreen spectrum remains separate pending Butterchurn decision.
 
 Latest built source change (2026-12-27): [Radio logo transfer fix and preloading](dev-log/2026-12-27-radio-logo-loading.md), together with [Radio resizable dividers and left-shifted favorite star](dev-log/2026-12-26-radio-resizable-dividers.md). RC8 code 118 passed CI; device verification is pending.
 

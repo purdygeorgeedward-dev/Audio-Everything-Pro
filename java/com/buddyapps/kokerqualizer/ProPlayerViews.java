@@ -768,6 +768,7 @@ final class ProPlayerViews {
         private final String label;
         private final TextPaint txt;
         private boolean compact;
+        private boolean inlineLabel;
         private boolean lit;
         private int accent = EqStore.DEFAULT_UI_ACCENT;
 
@@ -841,16 +842,26 @@ final class ProPlayerViews {
             requestLayout();
         }
 
+        void setInlineLabel(boolean inline) {
+            if (inlineLabel == inline) return;
+            inlineLabel = inline;
+            requestLayout();
+            invalidate();
+        }
+
         // 2026-12-11: buttons in one row share a label size.
         private java.util.List<ToolButton> row;
 
         void setRow(java.util.List<ToolButton> buttons) { row = buttons; }
 
+        private float inlineIconSize() { return (getWidth() < 90 * d ? 16 : 20) * d; }
+        private float inlineTextWidth() { return Math.max(0f, getWidth() - inlineIconSize() - 9 * d); }
+
         private float labelScale() {
             if (iconOnly) return 1f;
-            float maxW = getWidth() - 6 * d;
+            float maxW = inlineLabel ? inlineTextWidth() : getWidth() - 6 * d;
             float w = txt.measureText(label);
-            return w > maxW && w > 0 ? Math.max(0.8f, maxW / w) : 1f;
+            return w > maxW && w > 0 ? Math.max(inlineLabel ? 0.64f : 0.8f, maxW / w) : 1f;
         }
 
         // 2026-12-11: icon-only variant (the playlist's Search button shows just the magnifier).
@@ -872,7 +883,7 @@ final class ProPlayerViews {
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round((compact ? 44 : 56) * d), hSpec));
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round((compact || inlineLabel ? 44 : 56) * d), hSpec));
         }
 
         @Override
@@ -891,6 +902,23 @@ final class ProPlayerViews {
             // 2026-12-12: a disabled button (playlist editor, nothing selected) shows a dim icon.
             if (!isEnabled()) ic = ProTheme.TEXT_DIM;
             float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = (compact ? 19 : 25) * d;
+            if (inlineLabel && !iconOnly) {
+                float size = txt.getTextSize();
+                float scale = labelScale();
+                if (row != null) for (ToolButton b : row) if (b != this && b.getWidth() > 0) scale = Math.min(scale, b.labelScale());
+                txt.setTextSize(size * scale);
+                String shown = fit(label, txt, inlineTextWidth());
+                float labelWidth = txt.measureText(shown), iconSize = inlineIconSize(), gap = 3 * d;
+                float groupLeft = (getWidth() - (iconSize + gap + labelWidth)) / 2f;
+                float iconX = groupLeft + iconSize / 2f, centerY = getHeight() / 2f;
+                if (lit || isPressed()) drawIconHalo(c, iconX, centerY, iconSize, ic);
+                ProIcons.draw(c, icon, iconX, centerY, iconSize, ic);
+                txt.setColor(lit ? ProTheme.lighten(accent, 0.45f) : ProTheme.TEXT);
+                Paint.FontMetrics fm = txt.getFontMetrics();
+                c.drawText(shown, groupLeft + iconSize + gap + labelWidth / 2f, centerY - (fm.ascent + fm.descent) / 2f, txt);
+                txt.setTextSize(size);
+                return;
+            }
             if (iconOnly) {
                 cy = getHeight() / 2f;
                 is = (compact ? 24 : 30) * d;
@@ -1316,12 +1344,23 @@ final class ProPlayerViews {
 
         /** 2026-12-13: header words and height follow the playlist text size (1 = usual size). */
         private float scale = 1f;
+        private boolean compactFolder;
+
+        void setCompactFolder(boolean compact) {
+            if (compactFolder == compact) return;
+            compactFolder = compact;
+            refreshHeaderText();
+        }
 
         void setScale(float k) {
             if (!(k > 0f) || k == scale) return;
             scale = k;
+            refreshHeaderText();
+        }
+
+        private void refreshHeaderText() {
             txt.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
-                    15f * k, getResources().getDisplayMetrics()));
+                    (compactFolder ? 12f : 15f) * scale, getResources().getDisplayMetrics()));
             requestLayout();
             invalidate();
         }
@@ -1336,7 +1375,7 @@ final class ProPlayerViews {
             // setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round((cols != null && cols.playlist != null ? 40 : 31) * d));
             // 2026-12-13: the playlist header shrinks with the playlist text size.
             setMeasuredDimension(MeasureSpec.getSize(wSpec),
-                    Math.round((cols != null && cols.playlist != null ? 40 * scale : 31) * d));
+                    Math.round((compactFolder ? 20 * scale : cols != null && cols.playlist != null ? 40 * scale : 31) * d));
         }
 
         @Override
@@ -1374,9 +1413,10 @@ final class ProPlayerViews {
                 for (int g : cols.grid) {
                     rule.setColor(ProTheme.alpha(accent, g == dragColumn ? 255 : 180));
                     float lx = l[0][g] - 3 * d;
+                    float gripHalf = Math.min(9 * d, getHeight() / 2f - d);
                     for (int offset : new int[]{-2, 2})
-                        c.drawLine(lx + offset * d, getHeight() / 2f - 9 * d,
-                                lx + offset * d, getHeight() / 2f + 9 * d, rule);
+                        c.drawLine(lx + offset * d, getHeight() / 2f - gripHalf,
+                                lx + offset * d, getHeight() / 2f + gripHalf, rule);
                 }
                 rule.setStrokeWidth(d);
             }

@@ -32,6 +32,9 @@ public final class PlayerPageGeometryTests {
                 check("selector chrome at endpoint", PlayerPageGeometry.screenAt(end, end, 0) == 1);
                 int larger = PlayerPageGeometry.selectorOffset(h + Math.round(90 * density), tail);
                 check("fullscreen remeasurement keeps shared row aligned", PlayerPageGeometry.layoutOffset(end, larger, true) == larger);
+                int folderFull = PlayerPageGeometry.selectorOffset(h, 0);
+                check("folders full screen occupies whole viewport without shared row", folderFull == h);
+                check("folders full screen remains pinned", PlayerPageGeometry.layoutOffset(end, folderFull, true) == h);
                 check("split-window shrink retains only valid free scroll", PlayerPageGeometry.layoutOffset(end, end / 2, false) == end / 2);
             }
         }
@@ -61,6 +64,22 @@ public final class PlayerPageGeometryTests {
                 && pager.contains("scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, selectorOffset)"));
         check("pinned row survives layout", pager.contains("PlayerPageGeometry.layoutOffset(getScrollY(), selectorOffset, pinSelector)"));
         check("old empty-player instruction not shown", !page.contains("R.string.player_tap_add"));
+        check("full-screen lists hide the shared mode row", page.contains("subTabs.setVisibility(listFullscreen ? View.GONE : View.VISIBLE)"));
+        check("oversized full-screen control is gone", page.contains("expandedListToggle.setVisibility(View.GONE)"));
+        check("folders full screen and Done share bottom toolbar", page.contains("tool(expandedListOpen ? \"double_arrow_down\" : \"double_arrow_up\""));
+        check("all three list footers get inline labels", page.contains("b.setInlineLabel(true)"));
+        check("folders alone get compact headings", page.contains("header.setCompactFolder(ps.subTab == PlayerStore.SUB_FOLDERS)"));
+        check("folders footer has no extra top or bottom gap", page.contains("compactListFooter ? 0 : pd") && page.contains("footer.topMargin = compactListFooter ? 0"));
+        String views = read("java/com/buddyapps/kokerqualizer/ProPlayerViews.java");
+        String podcasts = read("java/com/buddyapps/kokerqualizer/PodcastsPage.java");
+        check("inline footer has a compact 44dp row", views.contains("(compact || inlineLabel ? 44 : 56)"));
+        check("folder header about half height", views.contains("compactFolder ? 20 * scale"));
+        check("podcast category buttons share existing toolbar", podcasts.contains("toolbar.addView(discoveryTabs,") && !podcasts.contains("root.addView(discoveryTabs,"));
+        check("podcast collections have no duplicate heading row", podcasts.contains("headingRow.setVisibility(collection ? View.GONE : View.VISIBLE)"));
+        check("podcast pinch stays operational", podcasts.contains("setGridColumns(columns() - 1)") && podcasts.contains("setGridColumns(columns() + 1)"));
+        check("podcast plus and minus not displayed", !podcasts.contains("gridSize.setVisibility(show ?"));
+        check("podcast search halo gets clearance", podcasts.contains("searchFieldParams.rightMargin = ProTheme.dpi(ctx, MetalPanelDrawable.HALO_DP)"));
+        check("settings destination has no duplicated heading", !page.contains("new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings)"));
         System.out.println("Player page geometry/source regression tests passed (" + assertions + " assertions).");
     }
 
