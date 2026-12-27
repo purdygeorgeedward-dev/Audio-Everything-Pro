@@ -2,7 +2,7 @@
 
 ## 2026-12-27 3:29 PM MST · RC-10 build 120 candidate
 
-- Owner reported disappearing landscape buttons, broken portrait controls and border alignment. Integrated targeted regression corrections with 5,502 local Java geometry/width/source assertions passing. Android packaging and both-orientation visual smoke are the next gates. No artwork changes, no public publication. [Candidate record](releases/v1.0.0-rc10.md).
+- Owner reported disappearing landscape buttons, broken portrait controls and border alignment. Integrated targeted regression corrections with 5,502 local Java geometry/width/source assertions passing. CI #96 (52181640075) release-signed APK/AAB and all harness checks passed at exact de57ca5; APK 18005096474 and AAB 18004323261 delivered as phone-test candidates. Both visual QA attempts failed before app install; retry #97 confirmed missing host libpulse.so.0. Real portrait and landscape device verification remains pending. No artwork changes, no public publication. [Candidate record](releases/v1.0.0-rc10.md).
 
 ## 2026-12-27 12:42 PM MST · RC-9 build 119
 
