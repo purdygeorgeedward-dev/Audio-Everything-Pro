@@ -132,6 +132,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private View settingsBox;
     private PodcastsPage podcasts;
     private ButterchurnDialog butterchurn;
+    private LinearLayout expandedSpectrumPanel;
+    private SpectrumBarsView expandedSpectrum;
+    private TextView expandedSpectrumTitle, expandedSpectrumArtist, expandedSpectrumBpm;
+    private volatile boolean spectrumExpanded;
+    private boolean spectrumActive = true;
+    private String spectrumPermissionHint;
+    private CharSequence spectrumTitle = "", spectrumArtist = "";
+    private String spectrumBpm = "";
     private SteelSwitchView setResume;
     private SteelSwitchView setUnplug;
     private SteelSwitchView setOnlineCover;
@@ -195,6 +203,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 syncMediaVolumeSlider();
             }
             updateTempoLine();  // 2026-12-15: live BPM shows up as soon as a steady beat is heard
+            syncExpandedSpectrum();
             main.postDelayed(this, 500);
         }
     };
@@ -297,11 +306,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             }
         });
         bigCol.setPadding(frameSide, frameTop, frameSide, frameBottom);
-        // 2026-12-14 (mockup): no visualizer button under the panel, so the cover keeps its height; a tap on
-        // the spectrum opens the visualizer instead. Old: bigCol.addView(viz, ProPages.fullWidth(ctx, 6));
+        // Tap the existing player analyzer to expand it; retain the audio permission behavior.
+        big.spectrum.setContentDescription(s(R.string.player_expand_spectrum));
         big.spectrum.setOnClickListener(v -> {
             if (!c.hasAudioPermission()) c.host.requestAudioPermission();
-            else openButterchurn();
+            else showExpandedSpectrum();
         });
         // Pin the analyzer just above the controls. Only the artwork absorbs height changes.
         bigMode = new LinearLayout(ctx);
@@ -344,6 +353,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
         // modes.addView(bigMode, match());  // 2026-12-14, reverted 10:45 AM
         buildCoverView();
+        buildExpandedSpectrum();
         coverView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int width = r - l;
             int height = b - t;
@@ -1898,6 +1908,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     void showPodcastDestination(boolean active) {
         if (dedicatedPodcasts == active) return;
+        closeExpandedSpectrum();
         dedicatedPodcasts = active;
         if (active) {
             if (ps.subTab != PlayerStore.SUB_PODCASTS) previousMusicTab = ps.subTab;
@@ -2970,6 +2981,70 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         });
     }
 
+    private void buildExpandedSpectrum() {
+        expandedSpectrumPanel = new LinearLayout(ctx);
+        expandedSpectrumPanel.setOrientation(LinearLayout.VERTICAL);
+        expandedSpectrumPanel.setGravity(Gravity.CENTER);
+        expandedSpectrumPanel.setBackgroundColor(0xFF080808);
+        expandedSpectrumPanel.setPadding(ProTheme.dpi(ctx, 6), ProTheme.dpi(ctx, 4),
+                ProTheme.dpi(ctx, 6), ProTheme.dpi(ctx, 4));
+        expandedSpectrumTitle = radioLabel(21f, 0xFFFFFFFF, Gravity.CENTER);
+        expandedSpectrumArtist = radioLabel(15f, ProTheme.TEXT, Gravity.CENTER);
+        expandedSpectrumBpm = radioLabel(13f, ProTheme.TEXT_DIM, Gravity.CENTER);
+        for (TextView label : new TextView[]{expandedSpectrumTitle, expandedSpectrumArtist, expandedSpectrumBpm}) {
+            expandedSpectrumPanel.addView(label, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        expandedSpectrum = new SpectrumBarsView(ctx, true);
+        expandedSpectrum.setBackground(new ProPlayerViews.RecessedScreen(ctx, 12, true));
+        expandedSpectrum.setShowFrequencyAxis(true);
+        expandedSpectrumPanel.addView(expandedSpectrum, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        expandedSpectrumPanel.setOnClickListener(v -> closeExpandedSpectrum());
+        expandedSpectrum.setOnClickListener(v -> closeExpandedSpectrum());
+        expandedSpectrum.setContentDescription(s(R.string.player_close_spectrum));
+        expandedSpectrumPanel.setVisibility(View.GONE);
+        root.addView(expandedSpectrumPanel, match());
+    }
+
+    private void showExpandedSpectrum() {
+        if (spectrumExpanded || !visible || !nowPlayingShown) return;
+        hideCoverView();
+        hideKeyboard();
+        spectrumExpanded = true;
+        pager.setVisibility(View.INVISIBLE);
+        expandedSpectrumPanel.setVisibility(View.VISIBLE);
+        expandedSpectrum.setAccent(accent);
+        expandedSpectrum.setActive(spectrumActive);
+        expandedSpectrum.setHint(spectrumPermissionHint);
+        syncNow();
+        syncExpandedSpectrum();
+        c.onExpandedSpectrumChanged();
+    }
+
+    boolean isSpectrumExpanded() { return spectrumExpanded; }
+
+    boolean closeExpandedSpectrum() {
+        if (!spectrumExpanded) return false;
+        spectrumExpanded = false;
+        expandedSpectrumPanel.setVisibility(View.GONE);
+        expandedSpectrum.clear();
+        pager.setVisibility(View.VISIBLE);
+        c.onExpandedSpectrumChanged();
+        return true;
+    }
+
+    private void syncExpandedSpectrum() {
+        if (!spectrumExpanded) return;
+        expandedSpectrumTitle.setText(spectrumTitle);
+        expandedSpectrumTitle.setVisibility(spectrumTitle.length() == 0 ? View.GONE : View.VISIBLE);
+        expandedSpectrumArtist.setText(spectrumArtist);
+        expandedSpectrumArtist.setVisibility(spectrumArtist.length() == 0 ? View.GONE : View.VISIBLE);
+        expandedSpectrumBpm.setText(spectrumBpm);
+        expandedSpectrumBpm.setVisibility(spectrumBpm.isEmpty() ? View.GONE : View.VISIBLE);
+        expandedSpectrum.setFrequencyCapture(c.engine.spectrumCaptureGeometry());
+    }
+
     boolean closeExpandedCover() {
         if (coverShown == COVER_NONE) return false;
         hideCoverView();
@@ -3004,6 +3079,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
      * to start with the player UI, not the selection of tracks or episodes.").
      */
     void showNowPlaying() {
+        closeExpandedSpectrum();
         if (expandedListOpen) setExpandedListOpen(false);
         if (!ps.bigView) { ps.bigView = true; ps.saveSettings(); }
         hideCoverView();
@@ -3013,6 +3089,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void applyMode() {
+        closeExpandedSpectrum();
         hideCoverView();  // 2026-12-12
         // listMode.setVisibility(ps.bigView ? View.GONE : View.VISIBLE);
         // bigMode.setVisibility(ps.bigView ? View.VISIBLE : View.GONE);
@@ -3054,6 +3131,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             b.setAccent(accent);
             b.setCompact(compactTools);
         }
+        spectrumActive = active;
+        spectrumPermissionHint = permHint;
+        expandedSpectrum.setAccent(accent);
+        expandedSpectrum.setActive(active);
+        expandedSpectrum.setHint(permHint);
         for (NowViews n : new NowViews[]{small, big}) {
             // Theme updates apply even when Now Playing follows an external session.
             n.seek.setAccent(accent);
@@ -3192,6 +3274,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         shownExternalSession = null;
         PlayerQueue.Track t = engine.current();
+        spectrumTitle = t == null || t.title == null ? "" : t.title;
+        spectrumArtist = t == null || t.artist == null ? "" : t.artist;
+        if (t != null && t.radio) {
+            RadioNowPlaying now = engine.radioMetadata();
+            spectrumTitle = now != null && now.title != null && !now.title.isEmpty() ? now.title : spectrumTitle;
+            spectrumArtist = now == null || now.artist == null ? "" : now.artist;
+        }
+        spectrumBpm = "";
         // syncCompactPlaylist(t == null ? null : t.title, st == PlayerEngine.PLAYING);
         syncCompactPlaylist(t == null ? null : t.title,
                 st == PlayerEngine.PLAYING || st == PlayerEngine.PREPARING, st == PlayerEngine.PAUSED);
@@ -3256,6 +3346,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
         syncMediaVolumeSlider();
         updateTime();
+        syncExpandedSpectrum();
     }
 
     /** Skip in the session actually shown by Now Playing, independent of the selected deck. */
@@ -3361,6 +3452,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (state != null) shownExternalSession = controller.getSessionToken();
             CharSequence title = metadata == null ? null : metadata.getDescription().getTitle();
             CharSequence artist = metadata == null ? null : metadata.getDescription().getSubtitle();
+            spectrumTitle = title == null ? "" : title;
+            spectrumArtist = metadata == null ? "" : metadata.getString(MediaMetadata.METADATA_KEY_ARTIST);
+            if (spectrumArtist == null) spectrumArtist = artist == null ? "" : artist;
+            spectrumBpm = "";
             Bitmap art = metadata == null ? null : metadata.getDescription().getIconBitmap();
             // 2026-12-12: the other app's position and length, when it reports them.
             long dur = metadata == null ? 0 : metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
@@ -3430,6 +3525,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 }
             }
             syncMediaVolumeSlider();
+            syncExpandedSpectrum();
         } catch (RuntimeException e) {
             KokerLog.w("Player", "External media session unavailable", e);
         } finally {
@@ -3478,8 +3574,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         } else {
             bpm = LiveTempo.get().bpm();
         }
+        spectrumBpm = bpm <= 0f ? "" : TempoDetector.label(bpm);
         if (bpm <= 0f) return base;
-        String label = TempoDetector.label(bpm);
+        String label = spectrumBpm;
         if (tempoExternal) return label;
         return join(base, label);
     }
@@ -3495,6 +3592,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         for (NowViews n : new NowViews[]{small, big}) {
             if (!f.contentEquals(n.format.getText())) n.format.setText(f);
         }
+        syncExpandedSpectrum();
     }
 
     private static String join(String a, String b) {
@@ -3629,6 +3727,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             syncNow();
             main.post(ticker);
         } else {
+            closeExpandedSpectrum();
             closeExpandedCover();
             engine.setRadioMetadataVisible(false);
             hideKeyboard();
@@ -3644,6 +3743,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // }
         // 2026-12-15: the Now Playing analyzer is the only one; it runs while the page slides too.
         big.spectrum.setBars(bars);
+        if (spectrumExpanded) expandedSpectrum.setBars(bars);
         if (big.vuL != null) { big.vuL.setLevel(l); big.vuR.setLevel(r); }
     }
 
@@ -3703,6 +3803,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     void destroy() {
+        closeExpandedSpectrum();
         if (butterchurn != null) butterchurn.dismiss();
         if (playlistSearchDialog != null) playlistSearchDialog.dismiss();
         podcasts.destroy();

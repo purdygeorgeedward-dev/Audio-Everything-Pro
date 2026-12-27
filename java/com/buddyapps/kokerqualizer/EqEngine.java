@@ -65,6 +65,10 @@ public class EqEngine {
     private boolean visualizerListening = false;
     /** Audit P2-5: capture is only allowed while the spectrum is on screen and the screen is on. */
     private volatile boolean vizPaused = false;
+    // Read-only axis metadata: high 32 bits = capture sample rate (mHz), low 32 = FFT size.
+    private volatile long spectrumCaptureGeometry;
+
+    long spectrumCaptureGeometry() { return spectrumCaptureGeometry; }
 
     private String statusText = "Initializing...";
     private boolean engineActive = false;
@@ -896,6 +900,8 @@ public class EqEngine {
 
                 @Override
                 public void onFftDataCapture(Visualizer v, byte[] fft, int samplingRate) {
+                    if (fft != null && fft.length >= 8 && samplingRate > 0)
+                        spectrumCaptureGeometry = ((long) samplingRate << 32) | (fft.length & 0xFFFFFFFFL);
                     processFft(fft);
                 }
             }, rate, true, true);
@@ -1013,6 +1019,7 @@ public class EqEngine {
 
     public synchronized void stopVisualizer() {
         visualizerListening = false;
+        spectrumCaptureGeometry = 0;
         visualizerSessionId = -1;
         if (visualizer != null) {
             try { visualizer.setEnabled(false); } catch (Throwable ignored) {}

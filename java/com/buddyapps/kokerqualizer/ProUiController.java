@@ -283,20 +283,25 @@ class ProUiController {
         // boolean folded = store.getSettings().proTopCollapsed;
         boolean folded = expandedCoverHeader
                 || (isLandscape() ? store.getSettings().proTopCollapsedLand : store.getSettings().proTopCollapsed);
-        header.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
-        tabs.setVisibility(editor || folded ? View.GONE : View.VISIBLE);
+        boolean spectrum = playerPage.isSpectrumExpanded();
+        header.setVisibility(editor || folded || spectrum ? View.GONE : View.VISIBLE);
+        tabs.setVisibility(editor || folded || spectrum ? View.GONE : View.VISIBLE);
         if (collapseBar != null) {
             boolean selector = playerSelectorVisible();
             collapseBar.setCollapsed(!selector && folded);
             collapseBar.setContentDescription(act.getString(selector ? R.string.player_big_view
                     : folded ? R.string.pro_top_expand : R.string.pro_top_collapse));
-            collapseBar.setVisibility(editor ? View.GONE : View.VISIBLE);
+            collapseBar.setVisibility(editor || spectrum ? View.GONE : View.VISIBLE);
         }
     }
 
     void setExpandedCoverHeader(boolean expanded) {
         if (expandedCoverHeader == expanded) return;
         expandedCoverHeader = expanded;
+        syncPlayerChrome();
+    }
+
+    void onExpandedSpectrumChanged() {
         syncPlayerChrome();
     }
 
@@ -321,6 +326,7 @@ class ProUiController {
     // }
     boolean closePlayerNavigation() {
         if (!isShown()) return false;
+        if (playerPage.closeExpandedSpectrum()) return true;
         int tab = currentTab();
         if (tab == EqStore.PRO_TAB_PODCASTS) {
             if (playerPage.closePodcastPage()) return true;

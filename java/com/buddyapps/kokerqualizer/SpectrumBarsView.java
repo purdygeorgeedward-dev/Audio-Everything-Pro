@@ -30,6 +30,18 @@ class SpectrumBarsView extends View {
     private String hint;
     private boolean active = true;
     private final boolean levelHues;
+    private boolean showFrequencyAxis;
+    private long frequencyCapture;
+    private static final int[] FREQUENCY_TICKS = {50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000};
+    private static final String[] FREQUENCY_LABELS = {"50 Hz", "100 Hz", "200 Hz", "500 Hz",
+            "1 kHz", "2 kHz", "5 kHz", "10 kHz", "20 kHz"};
+
+    void setShowFrequencyAxis(boolean show) { showFrequencyAxis = show; invalidate(); }
+    void setFrequencyCapture(long geometry) {
+        if (frequencyCapture == geometry) return;
+        frequencyCapture = geometry;
+        invalidate();
+    }
 
     private final float d;
     private final Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -106,7 +118,7 @@ class SpectrumBarsView extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        float padX = 14 * d, padTop = 12 * d, padBot = 10 * d;
+        float padX = 14 * d, padTop = 12 * d, padBot = (showFrequencyAxis ? 30 : 10) * d;
         float w = getWidth() - padX * 2;
         float h = getHeight() - padTop - padBot;
         if (w <= 0 || h <= 0) return;
@@ -159,6 +171,7 @@ class SpectrumBarsView extends View {
             }
         }
         bar.setAlpha(255);
+        if (showFrequencyAxis) drawFrequencyAxis(c, padX, w, bottom);
 
         // glass glare (a soft diagonal band, as in the mockups)
         glarePath.reset();
@@ -176,6 +189,29 @@ class SpectrumBarsView extends View {
             c.drawText(hint, getWidth() / 2f, getHeight() / 2f - 2 * d, hintPaint);
         }
         if (moving) postInvalidateOnAnimation();
+    }
+
+    /** Approximate frequency ticks aligned with the engine's 24 logarithmic FFT bands. */
+    private void drawFrequencyAxis(Canvas c, float left, float width, float bottom) {
+        long geometry = frequencyCapture;
+        int fftSize = (int) geometry;
+        double nyquist = (geometry >>> 32) / 2000.0;
+        int bins = fftSize / 2;
+        if (bins < 4 || nyquist <= 0) return;
+        double binHz = nyquist / bins;
+        float previousEnd = left - 100 * d;
+        for (int i = 0; i < FREQUENCY_TICKS.length; i++) {
+            int hz = FREQUENCY_TICKS[i];
+            if (hz < binHz || hz >= nyquist) continue;
+            // FFT bands are log-spaced at their boundaries; the display interpolates their centers.
+            double band = 24 * Math.log(hz / binHz) / Math.log(bins) - 0.5;
+            float x = left + (float) ((band / 23.0 * (COLS - 1) + 0.5) / COLS) * width;
+            String label = FREQUENCY_LABELS[i];
+            float half = hintPaint.measureText(label) / 2f;
+            if (x - half < left || x + half > left + width || x - half < previousEnd + 7 * d) continue;
+            c.drawText(label, x, bottom + 17 * d, hintPaint);
+            previousEnd = x + half;
+        }
     }
 
     // ---------------------------------------------------------------------------------------

@@ -278,6 +278,8 @@
 
     <!-- Pro UI (mockup screens) -->
     <string name="pro_spectrum_permission_hint">Tap to allow the live spectrum</string>
+    <string name="player_expand_spectrum">Expand spectrum analyzer</string>
+    <string name="player_close_spectrum">Close expanded spectrum analyzer</string>
     <string name="pro_status_eq_off">EQ is off. Turn it on from the ⋮ menu.</string>
     <string name="pro_status_bypass">A/B: hearing the flat signal</string>
     <string name="pro_menu_eq_off">Turn EQ off</string>
