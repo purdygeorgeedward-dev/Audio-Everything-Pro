@@ -91,7 +91,7 @@ public final class PlayerPageGeometryTests {
         check("folders full screen and Done share bottom toolbar", page.contains("tool(expandedListOpen ? \"double_arrow_down\" : \"double_arrow_up\""));
         check("all three list footers get inline labels", page.contains("b.setInlineLabel(true)"));
         check("folders alone get compact headings", page.contains("header.setCompactFolder(ps.subTab == PlayerStore.SUB_FOLDERS)"));
-        check("folders footer has no extra top or bottom gap", page.contains("compactListFooter ? 0 : pd") && page.contains("footer.topMargin = compactListFooter ? 0"));
+        check("compact list footer clears frame and table without a blank row", page.contains("expandedListOpen || compactListFooter ? 4 : 6") && page.contains("footer.topMargin = ProTheme.dpi(ctx, compactListFooter ? 2 : 6)"));
         String views = read("java/com/buddyapps/kokerqualizer/ProPlayerViews.java");
         String podcasts = read("java/com/buddyapps/kokerqualizer/PodcastsPage.java");
         check("inline footer has a compact 44dp row", views.contains("(compact || inlineLabel ? 44 : 56)"));
