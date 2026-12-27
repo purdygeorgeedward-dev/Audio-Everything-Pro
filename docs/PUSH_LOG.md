@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-26 9:30 PM MST · Radio listing adjustments
+
+- Owner requested movable Radio station listing dividers and a favorite star column nearer the left edge. Scoped change on the cumulative RC7 branch; existing layout and artwork retained. [Implementation and test record](dev-log/2026-12-26-radio-resizable-dividers.md). No version bump, release, or new Android build requested in this step.
+
 ## 2026-12-26 1:09 AM MST · RC-7 preparation
 
 - Owner authorized a new build, owner APK delivery and source-only GitHub pre-release after exact CI success. Build 117 includes approved cumulative source `6e96ce4def5979ef0d0f25c0d25c4bc88a65467c`: single Player source row, spacing, Earbuds one-time migration, Link default and prompt cleanup; prepared version matrix, changelog and release record. No Play submission authorized. CI #92 run 51919986167 passed (exact aad14e06c8f6c40ce0ee3fbc1689e200a1813437); APK 17901650456, AAB 17901227037. Source-only v1.0.0-rc7 published at exact commit. APK/AAB URLs sent to owner. Device validation pending.

@@ -131,6 +131,14 @@ java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
 The [CI workflow](../.github/workflows/ci.yml) runs the same harness. Keep the source list in
 sync with CI. The test-only `org.json` classes replace the Android SDK stubs on the JVM.
 
+Radio divider geometry and gesture-axis checks (independent pure-Java harness):
+
+```bash
+javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/RadioColumnLayout.java \
+  java/com/buddyapps/kokerqualizer/PlaylistColumnLayout.java tests/RadioColumnLayoutTests.java
+java -cp build/test com.buddyapps.kokerqualizer.RadioColumnLayoutTests
+```
+
 ## What is covered
 
 | Area | Checks |

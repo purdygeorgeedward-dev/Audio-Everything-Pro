@@ -80,6 +80,7 @@ final class PlayerStore {
         podcastSpeed = PlayerEngine.snapPodcastSpeed(prefs.getFloat("podcastSpeed", 1f));
         // 2026-12-11: playlist and folder column divider positions, saved between runs.
         columnOffsets = prefs.getString("playlistColumns", "");
+        radioColumnOffsets = prefs.getString("radioColumns", "");
     }
 
     private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -102,11 +103,13 @@ final class PlayerStore {
                 .putString("radioQuery", radioQuery == null ? "" : radioQuery)
                 .putFloat("podcastSpeed", podcastSpeed)
                 .putString("playlistColumns", columnOffsets == null ? "" : columnOffsets)
+                .putString("radioColumns", radioColumnOffsets == null ? "" : radioColumnOffsets)
                 .apply();
     }
 
     /** 2026-12-11: saved column divider positions for the playlist and folder tables (see PlaylistColumnLayout). */
     String columnOffsets = "";
+    String radioColumnOffsets = "";
 
     // ---------------------------------------------------------------------------------------------
     // Current playlist

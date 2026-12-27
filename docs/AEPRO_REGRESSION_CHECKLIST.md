@@ -22,6 +22,7 @@ Owner-confirmed requirements and tests consolidated December 26, 2026. Maintain 
 - Music first in the Web catalog; Suno and Udio adjacent. Keep previously approved service shortcuts and original artwork. No subscriptions or ads bypass.
 - Do not introduce redundant instructional labels. The rejected introductory podcast hint and Featured/Top-20 status chatter should not occupy panel space; retain genuine actionable loading/error feedback, search and required credits.
 - Default podcast and radio logos should appear as available, correspond to the correct named source and retain aspect ratios. Test online and cached offline separately. Only explicitly approved existing artwork may be used. Do not misstate remote-only artwork as bundled.
+- Radio listings: drag each existing vertical divider horizontally from a row (no new header); both visible dividers move independently, the favorite star starts closer to the left edge, station logos retain their size at normal widths, and widths persist across launch/rotation. Verify tap-to-favorite, tap-to-play, vertical scrolling, favorites and search lists, and that Playlist/Folders widths are unaffected.
 - Check curated Radio stations first, dynamic top 100 after, source sorting and selection behavior. Do not silently replace the identity of any station.
 
 ## Release procedure

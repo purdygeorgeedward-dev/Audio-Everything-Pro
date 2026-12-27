@@ -1192,9 +1192,20 @@ final class ProPlayerViews {
         /** 2026-12-08: columns whose left edge gets a grid line (mockup tables). */
         int[] grid = new int[0];
         PlaylistColumnLayout playlist;
+        RadioColumnLayout radio;
         Columns resizable() { return resizable(new PlaylistColumnLayout()); }
         Columns resizable(PlaylistColumnLayout widths) { playlist = widths; return this; }
-        float padding(float d) { return (playlist != null ? 4 : 10) * d; }
+        Columns radioResizable() { radio = new RadioColumnLayout(); return this; }
+        float padding(float d) { return (radio != null ? RadioColumnLayout.LEFT_PAD : playlist != null ? 4 : 10) * d; }
+        float radioWidth(float width, float d) {
+            return Math.max(0f, width / d - RadioColumnLayout.LEFT_PAD - RadioColumnLayout.RIGHT_PAD);
+        }
+        int radioDividerAt(float x, float width, float d) {
+            return radio.dividerAt((x - padding(d)) / d, radioWidth(width, d));
+        }
+        void moveRadioDivider(int divider, float position, float width, float d) {
+            radio.moveDivider(divider, (position - padding(d)) / d, radioWidth(width, d));
+        }
 
         void moveDivider(int divider, float position, float width, float d) {
             if (playlist == null) return;
@@ -1211,8 +1222,9 @@ final class ProPlayerViews {
 
         /** Left edges and widths in px for a row {@code width} wide with {@code pad} each side. */
         float[][] layout(float width, float pad, float d) {
-            if (playlist != null) {
-                float[] w = playlist.widths(Math.max(0, (width - 2f * pad) / d));
+            if (playlist != null || radio != null) {
+                float[] w = radio != null ? radio.widths(radioWidth(width, d))
+                        : playlist.widths(Math.max(0, (width - 2f * pad) / d));
                 float[] x = new float[w.length];
                 float at = pad;
                 for (int i = 0; i < w.length; i++) { x[i] = at; w[i] *= d; at += w[i]; }
@@ -1591,10 +1603,12 @@ final class ProPlayerViews {
                 float x = l[0][i], w = l[1][i];
                 float cx = x + w / 2f;
                 if (i == markCol && mark != 0) {
-                    if (mark == 2) ProIcons.draw(c, "star", cx, h / 2f, 22 * d, ProTheme.TEXT_DIM);
-                    else if (mark == 3) {
-                        drawIconHalo(c, cx, h / 2f, 22 * d, accent);
-                        ProIcons.draw(c, "star_fill", cx, h / 2f, 22 * d, playing ? ProTheme.lighten(accent, 0.5f) : accent);
+                    // Keep the radio star inside its resized cell; its default size is unchanged.
+                    float starSize = cols.radio != null ? Math.min(22 * d, Math.max(0f, w - 6 * d)) : 22 * d;
+                    if (mark == 2 && starSize > 0f) ProIcons.draw(c, "star", cx, h / 2f, starSize, ProTheme.TEXT_DIM);
+                    else if (mark == 3 && starSize > 0f) {
+                        drawIconHalo(c, cx, h / 2f, starSize, accent);
+                        ProIcons.draw(c, "star_fill", cx, h / 2f, starSize, playing ? ProTheme.lighten(accent, 0.5f) : accent);
                     }
                     // else if (mark == 4) ProIcons.draw(c, "folder", cx, h / 2f, 22 * d, accent);
                     // 2026-12-13: the folder icon shrinks with the list text size.
@@ -1643,6 +1657,7 @@ final class ProPlayerViews {
 
         private void drawLogo(Canvas c, float x, float w, float h, float cx) {
             float s = Math.min(w, h) - 8 * d;
+            if (s <= 0f) return;
             r.set(cx - s / 2f, h / 2f - s / 2f, cx + s / 2f, h / 2f + s / 2f);
             // ProIcons.draw(c, "radio", cx, h / 2f, s * 0.8f, playing ? 0xFFFFFFFF : ProTheme.TEXT_DIM);
             // 2026-12-14: the station's logo; no radio icon when there is none (Dec 13 owner order).

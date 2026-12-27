@@ -1396,6 +1396,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             private final int slop = android.view.ViewConfiguration.get(ctx).getScaledTouchSlop();
             private float originX, originY;
             private boolean possibleResize, resizing;
+            private int radioDivider = -1;
+            private boolean radioGestureInterrupted;
+            private float radioRowLeft, radioRowWidth, radioFingerOffset;
             // 2026-12-13: a sideways drag in the Folders view slides the names so a long one can be read.
             private boolean possibleShift, shifting;
             private float shiftStart;
@@ -1424,6 +1427,26 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
             @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
                 int action = event.getActionMasked();
+                // A second finger must not cause an active radio divider to jump to a different pointer.
+                if (action == android.view.MotionEvent.ACTION_DOWN) radioGestureInterrupted = false;
+                if (radioGestureInterrupted) {
+                    if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
+                        radioGestureInterrupted = false;
+                        requestDisallowInterceptTouchEvent(false);
+                    }
+                    return true;
+                }
+                if (radioDivider >= 0 && action == android.view.MotionEvent.ACTION_POINTER_DOWN) {
+                    possibleResize = false;
+                    radioDivider = -1;
+                    if (resizing) {
+                        resizing = false;
+                        ps.radioColumnOffsets = radioColumns.radio.save();
+                        ps.saveSettings();
+                        radioGestureInterrupted = true;
+                        return true;
+                    }
+                }
                 // if (ps.subTab == PlayerStore.SUB_PLAYLIST) {
                 // 2026-12-13: pinch sets the text size in the Folders view too.
                 if (ps.subTab == PlayerStore.SUB_PLAYLIST || ps.subTab == PlayerStore.SUB_FOLDERS) {
@@ -1455,6 +1478,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     // possibleResize = ps.subTab == PlayerStore.SUB_FOLDERS && header.canResizeAt(originX);
                     possibleResize = (ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_PLAYLIST)
                             && header.canResizeAt(originX);
+                    radioDivider = -1;
+                    if (ps.subTab == PlayerStore.SUB_RADIO) {
+                        int position = pointToPosition((int) originX, (int) originY);
+                        View row = position == INVALID_POSITION ? null : getChildAt(position - getFirstVisiblePosition());
+                        if (row != null && row.getWidth() > 0) {
+                            radioRowLeft = row.getLeft();
+                            radioRowWidth = row.getWidth();
+                            float x = originX - radioRowLeft;
+                            lastRowTouchX = x;
+                            radioDivider = radioColumns.radioDividerAt(x, radioRowWidth, d);
+                            possibleResize = radioDivider >= 0;
+                            if (possibleResize) {
+                                float[][] layout = radioColumns.layout(radioRowWidth, radioColumns.padding(d), d);
+                                radioFingerOffset = x - layout[0][radioDivider];
+                            }
+                        }
+                    }
                     possibleShift = ps.subTab == PlayerStore.SUB_FOLDERS && !possibleResize;
                     shifting = false;
                 } else if (action == android.view.MotionEvent.ACTION_MOVE && possibleShift && !shifting) {
@@ -1471,7 +1511,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 } else if (action == android.view.MotionEvent.ACTION_MOVE && possibleResize && !resizing) {
                     int axis = PlaylistColumnLayout.dragAxis(event.getX() - originX, event.getY() - originY, slop);
                     if (axis > 0) {
-                        resizing = header.beginResize(originX);
+                        resizing = radioDivider >= 0 || header.beginResize(originX);
                         possibleResize = false;
                         if (resizing) {
                             android.view.MotionEvent cancel = android.view.MotionEvent.obtain(event);
@@ -1491,10 +1531,19 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     return true;
                 }
                 if (!resizing) return super.dispatchTouchEvent(event);
-                if (action == android.view.MotionEvent.ACTION_MOVE || action == android.view.MotionEvent.ACTION_UP)
-                    header.resizeTo(event.getX());
+                if (action == android.view.MotionEvent.ACTION_MOVE || action == android.view.MotionEvent.ACTION_UP) {
+                    if (radioDivider >= 0) {
+                        radioColumns.moveRadioDivider(radioDivider,
+                                event.getX() - radioRowLeft - radioFingerOffset, radioRowWidth, d);
+                        for (int i = 0; i < getChildCount(); i++) getChildAt(i).invalidate();
+                    } else header.resizeTo(event.getX());
+                }
                 if (action == android.view.MotionEvent.ACTION_UP || action == android.view.MotionEvent.ACTION_CANCEL) {
-                    header.finishResize();
+                    if (radioDivider >= 0) {
+                        ps.radioColumnOffsets = radioColumns.radio.save();
+                        ps.saveSettings();
+                        radioDivider = -1;
+                    } else header.finishResize();
                     requestDisallowInterceptTouchEvent(false);
                     resizing = false;
                 }
@@ -1570,8 +1619,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     //         new float[]{30, 0, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
     // 2026-12-14: the column is back for station logos (owner: "Use the radio station logos from that
     // free source."). A station with no logo shows an empty square, not a radio icon.
-    private static final ProPlayerViews.Columns COLS_RADIO = new ProPlayerViews.Columns(
-            new float[]{30, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3);
+    private final ProPlayerViews.Columns radioColumns = new ProPlayerViews.Columns(
+            new float[]{28, 44, 0, 0}, new float[]{0, 0, 0.56f, 0.44f}).grid(1, 3).radioResizable();
 
     // 2026-12-14: station logos load off the main thread; the table redraws once a batch arrives.
     private final java.util.Set<String> logoPending = new java.util.HashSet<>();
@@ -1616,6 +1665,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (saved.length > 0) playlistColumns.playlist.restore(saved[0]);
         if (saved.length > 1) folderTrackColumns.playlist.restore(saved[1]);
         if (saved.length > 2) folderColumns.playlist.restore(saved[2]);
+        radioColumns.radio.restore(ps.radioColumnOffsets);
     }
 
     private void onHeader(int col) {
@@ -1685,7 +1735,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 if (pos >= st.size()) return;
                 // The star column toggles a favorite; anywhere else plays the station.
                 ProPlayerViews.TableRow row = (ProPlayerViews.TableRow) view;
-                float[][] l = COLS_RADIO.layout(row.getWidth(), 10 * d, d);
+                float[][] l = radioColumns.layout(row.getWidth(), radioColumns.padding(d), d);
                 float x = lastTouchX(view);
                 if (x >= 0 && x < l[0][1]) toggleFavorite(st.get(pos));
                 else engine.playStation(st, pos);
@@ -1805,7 +1855,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 case PlayerStore.SUB_RADIO: {
                     List<PlayerQueue.Track> st = radioRows();
                     PlayerQueue.Track t = st.get(i);
-                    row.cols = COLS_RADIO;
+                    row.cols = radioColumns;
                     row.align = new int[]{0, 0, 0, 0};
                     row.titleCol = 2;
                     row.markCol = 0;

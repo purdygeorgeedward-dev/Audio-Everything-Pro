@@ -180,6 +180,9 @@ jobs:
           java -cp build/test com.buddyapps.kokerqualizer.PlayerStepPolicyTests
           javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/PlayerPageGeometry.java tests/PlayerPageGeometryTests.java
           java -cp build/test com.buddyapps.kokerqualizer.PlayerPageGeometryTests
+          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/RadioColumnLayout.java \
+            java/com/buddyapps/kokerqualizer/PlaylistColumnLayout.java tests/RadioColumnLayoutTests.java
+          java -cp build/test com.buddyapps.kokerqualizer.RadioColumnLayoutTests
           java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.NoiseProfileTests
 
       - name: Test review-access code verifier
