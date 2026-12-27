@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-9 / code 119] - 2026-12-27
+
+- Prioritize real device volume readback and independent built-in source gain; preserve call/media separation.
+- Preserve explicitly selected Folder playback and compact full-screen lists, horizontal footer controls, half-height Folder headings.
+- Compact Web and podcast selector navigation; remove redundant headings and sizing controls while preserving pinch.
+- Keep existing audio visualizer unchanged; expand separately after core testing.
+
 ## [1.0.0 RC-8 / code 118] - 2026-12-27
 
 - Drag both existing Radio list dividers; retain widths across rotation and restart, and move the favorite star 7 dp closer to the left edge.
