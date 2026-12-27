@@ -251,7 +251,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         webBox = webDeck.view();
         content.addView(webBox, match());
 
-        buttons = new LinearLayout(ctx);
+        buttons = new MeasuredActionRow(ctx);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         // Old: listMode.addView(buttons, ProPages.fullWidth(ctx, 8));
         listMode.addView(buttons, ProPages.fullWidth(ctx, 6));
@@ -2042,7 +2042,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 if (!expandedListOpen) {
                     ProPlayerViews.ToolButton search = tool("search", R.string.player_search_music, v -> openPlaylistSearch());
                     search.setIconOnly(true);
-                    ((LinearLayout.LayoutParams) search.getLayoutParams()).weight = 0.7f;
+                    // The measured toolbar reserves a usable icon-only target for Search.
                 }
                 // 2026-12-08: plain plus as in the mockups. Old: tool("add_circle", R.string.player_add, this::onAdd);
                 tool("add", R.string.player_add, this::onAdd);
