@@ -868,14 +868,38 @@ final class ProPlayerViews {
 
         void setRow(java.util.List<ToolButton> buttons) { row = buttons; }
 
-        private float inlineIconSize() { return (getWidth() < 90 * d ? 16 : 20) * d; }
+        private boolean rowInline = true;
+        private float inlineIconSize() { return (getWidth() < 90 * d ? 12 : 20) * d; }
         private float inlineTextWidth() { return Math.max(0f, getWidth() - inlineIconSize() - 9 * d); }
+
+        int minimumActionWidth(boolean inline) {
+            if (iconOnly) return Math.round(40 * d);
+            // Keep a readable 10.5sp minimum; real font metrics include user font scaling.
+            return Math.max(Math.round(40 * d), (int) Math.ceil(txt.measureText(label) * .75f
+                    + (inline ? 21 : 8) * d));
+        }
+
+        void useRowInline(boolean inline) {
+            rowInline = inline;
+        }
+
+        private void drawToolIcon(Canvas c, float x, float y, float size, int color) {
+            if ("add".equals(icon)) {
+                c.save();
+                c.rotate(90, x, y);
+                ProIcons.draw(c, "remove", x, y, size, color);
+                c.restore();
+                ProIcons.draw(c, "remove", x, y, size, color);
+            } else {
+                ProIcons.draw(c, icon, x, y, size, color);
+            }
+        }
 
         private float labelScale() {
             if (iconOnly) return 1f;
-            float maxW = inlineLabel ? inlineTextWidth() : getWidth() - 6 * d;
+            float maxW = inlineLabel && rowInline ? inlineTextWidth() : getWidth() - 8 * d;
             float w = txt.measureText(label);
-            return w > maxW && w > 0 ? Math.max(inlineLabel ? 0.64f : 0.8f, maxW / w) : 1f;
+            return w > maxW && w > 0 ? maxW / w : 1f;
         }
 
         // 2026-12-11: icon-only variant (the playlist's Search button shows just the magnifier).
@@ -916,7 +940,7 @@ final class ProPlayerViews {
             // 2026-12-12: a disabled button (playlist editor, nothing selected) shows a dim icon.
             if (!isEnabled()) ic = ProTheme.TEXT_DIM;
             float cx = getWidth() / 2f, cy = getHeight() * 0.35f, is = (compact ? 19 : 25) * d;
-            if (inlineLabel && !iconOnly) {
+            if (inlineLabel && rowInline && !iconOnly) {
                 float size = txt.getTextSize();
                 float scale = labelScale();
                 if (row != null) for (ToolButton b : row) if (b != this && b.getWidth() > 0) scale = Math.min(scale, b.labelScale());
@@ -926,7 +950,7 @@ final class ProPlayerViews {
                 float groupLeft = (getWidth() - (iconSize + gap + labelWidth)) / 2f;
                 float iconX = groupLeft + iconSize / 2f, centerY = getHeight() / 2f;
                 if (lit || isPressed()) drawIconHalo(c, iconX, centerY, iconSize, ic);
-                ProIcons.draw(c, icon, iconX, centerY, iconSize, ic);
+                drawToolIcon(c, iconX, centerY, iconSize, ic);
                 txt.setColor(lit ? ProTheme.lighten(accent, 0.45f) : ProTheme.TEXT);
                 Paint.FontMetrics fm = txt.getFontMetrics();
                 c.drawText(shown, groupLeft + iconSize + gap + labelWidth / 2f, centerY - (fm.ascent + fm.descent) / 2f, txt);
@@ -943,19 +967,12 @@ final class ProPlayerViews {
             }
             // 2026-12-13: icon halo only while lit or pressed. Old: drawIconHalo(c, cx, cy, is, ic);
             if (lit || isPressed()) drawIconHalo(c, cx, cy, is, ic);
-            if ("add".equals(icon)) {
-                // a plain plus: the minus bar drawn twice
-                c.save();
-                c.rotate(90, cx, cy);
-                ProIcons.draw(c, "remove", cx, cy, is, ic);
-                c.restore();
-                ProIcons.draw(c, "remove", cx, cy, is, ic);
-            } else {
-                ProIcons.draw(c, icon, cx, cy, is, ic);
-            }
+            // The dense portrait fallback stays 44dp tall, with a smaller icon above the full label.
+            if (inlineLabel && !rowInline) is = 16 * d;
+            drawToolIcon(c, cx, cy, is, ic);
             txt.setColor(lit ? ProTheme.lighten(accent, 0.45f) : ProTheme.TEXT);
             float size = txt.getTextSize();
-            float maxW = getWidth() - 6 * d;
+            float maxW = getWidth() - 8 * d;
             // Shrink only as far as 80% on a very narrow button, so the label stays readable.
             // if (txt.measureText(label) > maxW) txt.setTextSize(Math.max(size * 0.8f, size * maxW / txt.measureText(label)));
             // 2026-12-11: every button in one row uses the same label size, the smallest any of them needs.
