@@ -481,6 +481,18 @@ final class ProWebDeck {
             if (Math.abs(initials.getTextSize() - initialsSize) > 1f) {
                 initials.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, initialsSize);
             }
+            // Preserve two lines for multiword names, but fit a single word such as SoundCloud
+            // to one line instead of stranding its final letter.
+            name.setTextSize(13f);
+            String label = name.getText().toString();
+            if (!label.matches(".*\\s.*")) {
+                float needed = name.getPaint().measureText(label);
+                int textWidth = Math.max(1, inner - name.getPaddingLeft() - name.getPaddingRight());
+                if (needed > textWidth) {
+                    name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                            name.getTextSize() * textWidth / needed);
+                }
+            }
             int height = square + name.getLineHeight() * 2 + dp(22);
             super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
         }
