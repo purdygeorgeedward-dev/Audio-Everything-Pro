@@ -146,6 +146,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private final Adapter adapter = new Adapter();
     private int selected = -1;
+    /** Long-press highlights a folder song without starting it; Play may start that exact item. */
+    private String pendingFolderSelectionKey;
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private boolean visible;
     private boolean externalPlayback;
@@ -382,6 +384,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         button.setOnClickListener(v -> {
             externalPlayback = !showingExternalPlayback;
             preferLocalPlayback = !externalPlayback;
+            if (externalPlayback) pendingFolderSelectionKey = null;
             if (externalPlayback && !KokerMediaListenerService.hasMediaAccess(ctx)) {
                 c.act.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
             }
@@ -1562,6 +1565,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         list.setOnItemClickListener(this::onRowClick);
         list.setOnItemLongClickListener((AdapterView<?> parent, View view, int pos, long id) -> {
             selected = pos;
+            if (ps.subTab == PlayerStore.SUB_FOLDERS && openedFolder != null) {
+                List<PlayerQueue.Track> tracks = openedFolderItems();
+                pendingFolderSelectionKey = pos >= 0 && pos < tracks.size() ? tracks.get(pos).key() : null;
+            }
             adapter.notifyDataSetChanged();
             syncPlaylistEditorActions();
             UiStyle.hapticTick(view, ctx);
@@ -1691,6 +1698,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     /** 2026-12-13: tap Artist to sort the folder's songs A to Z, tap again for Z to A. */
     private void sortFolder(int key) {
+        pendingFolderSelectionKey = null;
         folderSortDesc = folderSortKey == key && !folderSortDesc;
         folderSortKey = key;
         selected = -1;
@@ -1723,6 +1731,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 syncPlaylistEditorActions();
                 break;
             case PlayerStore.SUB_FOLDERS:
+                pendingFolderSelectionKey = null;
                 if (openedFolder == null) {
                     openFolder(pos);
                     return;
@@ -1935,6 +1944,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void selectSub(int i) {
+        pendingFolderSelectionKey = null;
         hideCoverView();  // 2026-12-12
         hideKeyboard();
         ps.subTab = i;
@@ -2317,7 +2327,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             updateEmpty();
             return;
         }
-        if (rescan) library = null;
+        if (rescan) {
+            library = null;
+            pendingFolderSelectionKey = null;
+            selected = -1;
+        }
         scanLibrary(() -> {
             if (rescan && library != null) {
                 KokerStatus.show(ctx, ctx.getResources().getQuantityString(R.plurals.player_scan_done,
@@ -2375,6 +2389,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
      */
     private void openFolder(int position) {
         if (position < 0 || position >= folderRows.size()) return;
+        pendingFolderSelectionKey = null;
         FolderRow row = folderRows.get(position);
         if (!row.here && hasSubfolders(row.key)) folderPath = row.key;
         else openedFolder = row.key;
@@ -2387,6 +2402,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     boolean closeOpenFolder() {
         if (ps.subTab != PlayerStore.SUB_FOLDERS) return false;
         if (ps.bigView) return false;  // 2026-12-15: only while the folder list is on screen
+        pendingFolderSelectionKey = null;
         String from;
         if (openedFolder != null) {
             // A song table always opens from the list it goes back to.
@@ -2496,6 +2512,30 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private String fileLabel(PlayerQueue.Track track) {
         return track.fileName.isEmpty() ? track.title : track.fileName;
+    }
+
+    private boolean keepFolderPlaybackLocal() {
+        return FolderPlaybackPolicy.keepLocal(ps.subTab == PlayerStore.SUB_FOLDERS,
+                engine.onFolder(), preferLocalPlayback, externalPlayback);
+    }
+
+    /** Play a deliberately highlighted folder row before routing to a possibly stale external session. */
+    private boolean playPendingFolderSelection() {
+        if (ps.subTab != PlayerStore.SUB_FOLDERS || openedFolder == null || pendingFolderSelectionKey == null)
+            return false;
+        String pendingKey = pendingFolderSelectionKey;
+        pendingFolderSelectionKey = null;
+        List<PlayerQueue.Track> tracks = openedFolderItems();
+        if (selected < 0 || selected >= tracks.size()) return false;
+        PlayerQueue.Track track = tracks.get(selected);
+        if (!FolderPlaybackPolicy.matchesSelection(pendingKey, track.key())) return false;
+        externalPlayback = false;
+        preferLocalPlayback = true;
+        PlayerQueue.Track current = engine.current();
+        if (FolderPlaybackPolicy.resumeSelected(engine.onFolder(), current == null ? null : current.key(), track.key()))
+            engine.play();
+        else openFolderTrack(track);
+        return true;
     }
 
     private void openFolderTrack(PlayerQueue.Track track) {
@@ -3137,7 +3177,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void syncNow() {
         if (small == null) return;
-        if (engine.consumeExternalHandoff()) preferLocalPlayback = false;
+        if (engine.consumeExternalHandoff()) {
+            preferLocalPlayback = false;
+            pendingFolderSelectionKey = null;
+        }
         int st = engine.state();
         // MediaController external = externalPlayback || (!preferLocalPlayback
         //         && st != PlayerEngine.PLAYING && st != PlayerEngine.PREPARING)
@@ -3151,7 +3194,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // any state it reports (playing, paused, stopped or none).
         boolean web = ps.subTab == PlayerStore.SUB_WEB;
         MediaController external = web ? KokerMediaListenerService.getExternalController(ctx)
-                : localActive ? null : KokerMediaListenerService.getActiveController(ctx, true);
+                : localActive || keepFolderPlaybackLocal() ? null : KokerMediaListenerService.getActiveController(ctx, true);
         if (web) {
             webDeck.setPlaybackSource(external == null ? null : appLabel(external.getPackageName()),
                     KokerMediaListenerService.hasMediaAccess(ctx));
@@ -3308,7 +3351,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private void transport(long action, Runnable local) {
         boolean webTrackStep = ps.subTab == PlayerStore.SUB_WEB
                 && (action == PlaybackState.ACTION_SKIP_TO_PREVIOUS || action == PlaybackState.ACTION_SKIP_TO_NEXT);
-        if (!showingExternalPlayback && !webTrackStep) {
+        if (action == PlaybackState.ACTION_PLAY && playPendingFolderSelection()) return;
+        if (keepFolderPlaybackLocal() || (!showingExternalPlayback && !webTrackStep)) {
             local.run();
             return;
         }

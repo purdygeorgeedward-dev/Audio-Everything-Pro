@@ -945,6 +945,9 @@ final class PlayerEngine {
                     .build();
         }
         int r = am.requestAudioFocus(focusRequest);
+        if (r != AudioManager.AUDIOFOCUS_REQUEST_GRANTED && onFolder()) {
+            KokerLog.w("PlayerEngine", "Android denied folder playback audio focus (result " + r + "); Play can retry");
+        }
         return r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
     }
 
