@@ -294,6 +294,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # CI #97 confirmed the host emulator links libpulse even with audio disabled.
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpulse0
           sdkmanager --install "emulator" "system-images;android-36;google_apis;x86_64" "build-tools;36.0.0"
           echo no | avdmanager create avd -n aepro-visual -k "system-images;android-36;google_apis;x86_64" -f
           test -e /dev/kvm
@@ -302,10 +305,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/emulator/emulator" -avd aepro-visual -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect > smoke-results/emulator.log 2>&1 &
-          echo "$!" > smoke-results/emulator.pid
-          timeout 300 adb wait-for-device
-          timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 3; done'
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -version
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          "$ANDROID_HOME/emulator/emulator" -avd aepro-visual -port 5554 -no-window -no-snapshot -no-boot-anim -noaudio -gpu swiftshader -no-metrics -memory 3072 > smoke-results/emulator.log 2>&1 &
+          EMU_PID=$!
+          echo "$EMU_PID" > smoke-results/emulator.pid
+          trap 'tail -n 150 smoke-results/emulator.log || true; adb devices || true' ERR
+          for i in $(seq 1 120); do
+            if ! kill -0 "$EMU_PID" 2>/dev/null; then echo "Emulator exited before boot"; exit 1; fi
+            if [[ "$(timeout 10 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r" || true)" == 1 ]]; then break; fi
+            sleep 4
+          done
+          [[ "$(timeout 10 adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]
           adb shell wm size 1080x2340
           adb shell wm density 510
           adb shell settings put system accelerometer_rotation 0
@@ -321,8 +333,10 @@ jobs:
         if: always()
         run: |
           mkdir -p smoke-results
-          adb logcat -d -t 1500 > smoke-results/logcat.txt || true
-          adb shell dumpsys activity activities > smoke-results/activities.txt || true
+          tail -n 150 smoke-results/emulator.log || true
+          timeout 10 adb devices > smoke-results/devices.txt || true
+          timeout 15 adb logcat -d -t 1500 > smoke-results/logcat.txt || true
+          timeout 15 adb shell dumpsys activity activities > smoke-results/activities.txt || true
       - name: Upload observed screenshots and status
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
