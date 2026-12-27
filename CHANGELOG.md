@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-10 / code 120] - 2026-12-27
+
+- Keep all six Player mode buttons visible and accessible in portrait and landscape; preserve one shared navigation row.
+- Measure action controls and podcast tabs against actual available width; use compact wrapping only when needed, restoring the Add plus and complete button labels.
+- Keep text clear of metal frame borders and preserve the search glow; prevent single-word Web names from wrapping.
+- Add optional exact-APK Android screenshot smoke coverage for both orientations.
+
 ## [1.0.0 RC-9 / code 119] - 2026-12-27
 
 - Prioritize real device volume readback and independent built-in source gain; preserve call/media separation.

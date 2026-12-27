@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-27 3:29 PM MST · RC-10 build 120 candidate
+
+- Owner reported disappearing landscape buttons, broken portrait controls and border alignment. Integrated targeted regression corrections with 5,502 local Java geometry/width/source assertions passing. Android packaging and both-orientation visual smoke are the next gates. No artwork changes, no public publication. [Candidate record](releases/v1.0.0-rc10.md).
+
 ## 2026-12-27 12:42 PM MST · RC-9 build 119
 
 - Owner requested test build with priority master-volume/source separation, Folder playback fix, compact Playlist/Folders/Radio controls, Web 4/8 and podcast/settings cleanup. No artwork or Butterchurn changes. CI #94 packaged successfully but version matrix failed; synchronized README and ran CI #95 (52161202236) on exact `7240eab039f6d1d5db66ff613ed428e0fb2e56f2`, passed. Signed APK 17995968496 and AAB 17996571807 delivered privately. Device tests pending; no new publication authorized. See [release record](releases/v1.0.0-rc9.md).

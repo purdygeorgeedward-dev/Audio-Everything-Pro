@@ -96,7 +96,13 @@ public final class PlayerPageGeometryTests {
         String podcasts = read("java/com/buddyapps/kokerqualizer/PodcastsPage.java");
         check("inline footer has a compact 44dp row", views.contains("(compact || inlineLabel ? 44 : 56)"));
         check("folder header about half height", views.contains("compactFolder ? 20 * scale"));
-        check("podcast category buttons share existing toolbar", podcasts.contains("toolbar.addView(discoveryTabs,") && !podcasts.contains("root.addView(discoveryTabs,"));
+        check("podcast category buttons share one measured toolbar", podcasts.contains("LinearLayout toolbar = new MeasuredActionRow(ctx)")
+                && podcasts.contains("discoverButton = button(toolbar,")
+                && podcasts.contains("showsButton = button(toolbar,")
+                && podcasts.contains("options = button(toolbar,")
+                && podcasts.contains("featuredButton = button(toolbar,")
+                && podcasts.contains("topButton = button(toolbar,")
+                && !podcasts.contains("root.addView(discoveryTabs,"));
         check("podcast collections have no duplicate heading row", podcasts.contains("headingRow.setVisibility(collection ? View.GONE : View.VISIBLE)"));
         check("podcast pinch stays operational", podcasts.contains("setGridColumns(columns() - 1)") && podcasts.contains("setGridColumns(columns() + 1)"));
         check("podcast plus and minus not displayed", !podcasts.contains("gridSize.setVisibility(show ?"));

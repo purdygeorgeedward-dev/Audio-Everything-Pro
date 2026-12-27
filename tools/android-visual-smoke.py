@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Drive the real installed AEPro through its public UI. Never alter app state or billing."""
+import json
+import pathlib
+import re
+import subprocess
+import struct
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+OUT = pathlib.Path(sys.argv[1])
+OUT.mkdir(parents=True, exist_ok=True)
+APP = "com.purdydesign.audioequalizerpro"
+DENSITY = 510 / 160
+MODES = ["Playlist", "Folders", "Radio", "Web", "Settings", "Podcasts"]
+report = {"result": "BLOCKED", "screens": []}
+
+def adb(*args, timeout=30):
+    return subprocess.check_output(["adb", *args], timeout=timeout)
+
+def snapshot(name):
+    time.sleep(1)
+    png = adb("exec-out", "screencap", "-p")
+    (OUT / (name + ".png")).write_bytes(png)
+    if png[:8] != bytes.fromhex("89504e470d0a1a0a"):
+        raise RuntimeError("Invalid screenshot")
+    width, height = struct.unpack(">II", png[16:24])
+    if ("portrait" in name and width >= height) or ("landscape" in name and height >= width):
+        raise RuntimeError(f"Orientation not achieved: {name} {width}x{height}")
+    for _ in range(3):
+        try:
+            adb("shell", "uiautomator", "dump", "/sdcard/aepro-visual-smoke.xml", timeout=15)
+            xml = adb("exec-out", "cat", "/sdcard/aepro-visual-smoke.xml")
+            tree = ET.fromstring(xml)
+            (OUT / (name + ".xml")).write_bytes(xml)
+            report["screens"].append(name)
+            return list(tree.iter("node"))
+        except (subprocess.SubprocessError, ET.ParseError):
+            time.sleep(1)
+    raise RuntimeError("UI hierarchy inaccessible; screenshot saved: " + name)
+
+def label(node):
+    return " ".join(node.get(k, "") for k in ("text", "content-desc")).strip().lower()
+
+def one(nodes, pred):
+    return next((n for n in nodes if pred(label(n))), None)
+
+def bounds(node):
+    v = list(map(int, re.findall(r"\d+", node.get("bounds", ""))))
+    if len(v) != 4 or v[2] <= v[0] or v[3] <= v[1]:
+        raise RuntimeError("Invalid visible bounds: " + str(v))
+    return v
+
+def tap(node, i=0, cells=1, pad=0):
+    x1, y1, x2, y2 = bounds(node)
+    x = round(x1 + pad + (x2 - x1 - 2 * pad) * (i + .5) / cells)
+    adb("shell", "input", "tap", str(x), str((y1+y2)//2))
+    time.sleep(1)
+
+def mode_row(nodes, name):
+    row = one(nodes, lambda s: s.startswith("player sections,"))
+    if row is None:
+        raise RuntimeError("Player mode row not visible in " + name)
+    b = bounds(row)
+    height_dp = (b[3] - b[1]) / DENSITY
+    if height_dp < 55:
+        raise RuntimeError(f"Mode row clipped to {height_dp:.1f}dp in {name}")
+    return row
+
+def main():
+    component = adb("shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", APP).decode().strip().splitlines()[-1].strip()
+    if not component.startswith(APP + "/"):
+        raise RuntimeError("Installed APK has no expected launcher activity")
+    adb("shell", "am", "start", "-W", "-n", component)
+    time.sleep(3)
+    nodes = snapshot("00-startup")
+    # These are app's explicit optional-permission declines, not a subscription bypass.
+    for idx in range(4):
+        skip = one(nodes, lambda s: s == "not now")
+        if not skip:
+            break
+        tap(skip)
+        nodes = snapshot(f"01-onboarding-{idx}")
+    # An unavailable billing path is observed as-is. Never dismiss or modify a paywall.
+    tab = one(nodes, lambda s: s.startswith("tabs,"))
+    if tab is None:
+        expand = one(nodes, lambda s: s == "show the top bar")
+        if expand:
+            tap(expand)
+            nodes = snapshot("02-show-top-bar")
+            tab = one(nodes, lambda s: s.startswith("tabs,"))
+    if tab is None:
+        raise RuntimeError("Main navigation unavailable (possibly paywall or unhandled onboarding); no bypass attempted")
+    tap(tab, 3, 4)
+    nodes = snapshot("03-portrait-player")
+    if one(nodes, lambda s: s.startswith("player sections,")) is None:
+        # Navigate the existing continuous Player page, not app internals.
+        adb("shell", "input", "swipe", "540", "1900", "540", "650", "500")
+        nodes = snapshot("03-portrait-player-scrolled")
+    row = mode_row(nodes, "portrait-player")
+    # Player sub-tabs are drawn in one custom View. Use the accessible row's *observed*
+    # bounds and source-defined six equal cells, with 5dp halo padding on each side.
+    for orientation in ("portrait", "landscape"):
+        if orientation == "landscape":
+            adb("shell", "settings", "put", "system", "user_rotation", "1")
+            time.sleep(3)
+            nodes = snapshot("04-landscape-rotated-selector")
+            row = mode_row(nodes, orientation)
+        for i, mode in enumerate(MODES):
+            tap(row, i, len(MODES), round(5 * DENSITY))
+            name = f"{orientation}-{i+1:02d}-{mode.lower()}"
+            nodes = snapshot(name)
+            row = mode_row(nodes, name)
+            if mode.lower() + " selected" not in label(row):
+                raise RuntimeError(f"Tap did not select {mode}: {label(row)}")
+        # Podcasts is a dedicated player destination. Selecting Playlist returns to music.
+        tap(row, 0, len(MODES), round(5 * DENSITY))
+        nodes = snapshot(orientation + "-playlist-return")
+        row = mode_row(nodes, orientation + "-playlist-return")
+    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    time.sleep(3)
+    nodes = snapshot("05-portrait-after-rotation")
+    mode_row(nodes, "portrait-after-rotation")
+    report["result"] = "OBSERVED"
+    report["note"] = "Actual APK opened every mode in both orientations. Images need human visual review; no Samsung device or playback assertions."
+
+try:
+    main()
+except Exception as e:
+    report["reason"] = str(e)
+    print(json.dumps(report, indent=2))
+    raise
+finally:
+    (OUT / "report.json").write_text(json.dumps(report, indent=2) + "\n")

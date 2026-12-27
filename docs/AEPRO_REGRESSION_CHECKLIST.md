@@ -4,6 +4,8 @@ Owner-confirmed requirements and tests consolidated December 26, 2026. Maintain 
 
 ## Player and selector
 
+- RC10: portrait is the baseline; both orientations are required. Check all six mode buttons after rotation, complete Playlist/Radio/Folder action labels and Add plus, all five Podcast tabs and search glow, one-line SoundCloud label, and consistent frame clearance without overlapping borders. Verify real touch and scroll paths on the Galaxy; screenshot smoke is a supplement, not a substitute.
+
 - Landscape mode row must never collapse into six blank metal strips. Measure natural Player controls before fitting short viewports; when controls exceed viewport, keep actual height and scroll the same row to the selector top. Test real Galaxy landscape with open/folded header and portrait rotation; all six titles and icons visible, no duplicate row, selector/footer reachable.
 
 - Master volume knob: ordinary Android media stream or voice/communication stream based on public mode; never synthetic gain compensation; accepted readback and side-key tracking, including call start/end, fixed-volume route, denial, and hardware range. Check call and music separately, TV/Bluetooth volume routing, real supported step size, and that small local source volume/mute cannot move the master; external source slider does not pretend to offer separate gain. Native call minimum may not be silent. Test source mute restoration across restart.

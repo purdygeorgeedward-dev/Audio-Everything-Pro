@@ -102,7 +102,7 @@ final class PodcastsPage {
     private final LruCache<String, Boolean> episodeArtMissing = new LruCache<>(256);
     private final Set<String> episodeArtRequested = new HashSet<>();
     private final TextView featuredButton, topButton, moreFeatured;
-    private final LinearLayout discoveryTabs, headingRow, featuredActions;
+    private final LinearLayout headingRow, featuredActions;
     // 2026-12-11: cover grid size (columns), set by pinch or the - / + buttons on the heading row.
     private int gridColumns;
     private final LinearLayout gridSize;
@@ -160,7 +160,7 @@ final class PodcastsPage {
         gridSize.setVisibility(View.GONE);
         headingRow.addView(gridSize, new LinearLayout.LayoutParams(-2, -2));
 
-        LinearLayout toolbar = new LinearLayout(ctx);
+        LinearLayout toolbar = new MeasuredActionRow(ctx);
         discoverButton = button(toolbar, "podcasts", R.string.podcasts_discover, v -> tapDiscover());
         showsButton = button(toolbar, "library_music", R.string.podcasts_shows, v -> showSubscriptions());
         followButton = button(toolbar, "add_circle", R.string.podcasts_subscribe, v -> followCurrent());
@@ -190,11 +190,9 @@ final class PodcastsPage {
         searchButton = button(searchRow, "search", R.string.podcasts_search, v -> submitSearch());
         // Search stays above the existing button rows.
         root.addView(searchRow, 0, ProPages.fullWidth(ctx, 0));
-        discoveryTabs = new LinearLayout(ctx);
-        featuredButton = button(discoveryTabs, "star", R.string.podcasts_featured_tab, v -> selectCollection(false));
-        topButton = button(discoveryTabs, "arrow_upward", R.string.podcasts_popular, v -> selectCollection(true));
-        // Discovery categories share the original toolbar; no duplicated navigation row.
-        toolbar.addView(discoveryTabs, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f));
+        // All five actions share the same measured row; a nested equal-weight row starved long labels.
+        featuredButton = button(toolbar, "star", R.string.podcasts_featured_tab, v -> selectCollection(false));
+        topButton = button(toolbar, "arrow_upward", R.string.podcasts_popular, v -> selectCollection(true));
         for (TextView b : new TextView[]{discoverButton, showsButton, options, featuredButton, topButton}) {
             b.setPadding(ProTheme.dpi(ctx, 3), ProTheme.dpi(ctx, 6), ProTheme.dpi(ctx, 3), ProTheme.dpi(ctx, 6));
             b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 2));
@@ -1039,6 +1037,7 @@ final class PodcastsPage {
         button.setAutoSizeTextTypeUniformWithConfiguration(9, 12, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         button.setOnClickListener(action);
         row.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (row instanceof MeasuredActionRow) ((MeasuredActionRow) row).rememberIcon(button);
         return button;
     }
 
@@ -1091,7 +1090,7 @@ final class PodcastsPage {
         selectedTitle = null;
         discovery = false;
         searchRow.setVisibility(View.GONE);
-        discoveryTabs.setVisibility(View.GONE);
+        setDiscoveryTabsVisible(false);
         moreFeatured.setVisibility(View.GONE);
         featuredActions.setVisibility(View.GONE);
         addresses.clear();
@@ -1130,6 +1129,11 @@ final class PodcastsPage {
         return featured.subList(0, allFeatured ? featured.size() : Math.min(6, featured.size()));
     }
 
+    private void setDiscoveryTabsVisible(boolean visible) {
+        featuredButton.setVisibility(visible ? View.VISIBLE : View.GONE);
+        topButton.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
     private void syncDiscoveryTabs() {
         boolean browsing = discovery && selectedFeed == null && searchTerm.isEmpty();
         featuredButton.setSelected(browsing && !showTopChart);
@@ -1164,7 +1168,7 @@ final class PodcastsPage {
     private void renderDiscovery() {
         syncNavBack();
         boolean browsing = searchTerm.isEmpty();
-        discoveryTabs.setVisibility(View.VISIBLE);
+        setDiscoveryTabsVisible(true);
         boolean hasMore = browsing && !showTopChart && !allFeatured;
         moreFeatured.setVisibility(hasMore ? View.VISIBLE : View.GONE);
         featuredActions.setVisibility(hasMore ? View.VISIBLE : View.GONE);
@@ -1231,7 +1235,7 @@ final class PodcastsPage {
         followButton.setVisibility(View.GONE);
         options.setVisibility(View.VISIBLE);
         searchRow.setVisibility(View.GONE);
-        discoveryTabs.setVisibility(View.GONE);
+        setDiscoveryTabsVisible(false);
         moreFeatured.setVisibility(View.GONE);
         featuredActions.setVisibility(View.GONE);
         heading.setText(shows.containsKey(address) ? shows.get(address)
