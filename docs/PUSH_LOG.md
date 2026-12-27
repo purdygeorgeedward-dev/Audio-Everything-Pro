@@ -1387,3 +1387,7 @@ Owner: "Whatever it takes to get this app on the Play Store making money, do it.
 ## 2026-12-27 6:38 AM MST · owner-authorized RC-8 (code 118)
 
 George confirmed build 117 and Indie Pop Rocks blank in the internet radio player; approved preload/retry and build 118, and directed doubling the image transfer limit. Confirmed the exact official 400 × 400 PNG is 544,991 bytes, exceeding the 524,288-byte limit. The corrected 1 MiB cap accepts the original unaltered; decoded and disk cache limits stay fixed. Starter preload independent of directory; bounded selected-art retries off playback I/O. Include previous approved Radio divider/star changes. No other layout/graphics, audio, subscriptions or Play changes. Parent source 37b6c07047fead47185d20815fe82f9ec95ef724. Local plain Java logo boundary, starter dial and 804 geometry assertions passed. CI pending.
+
+## 2026-12-27 6:49 AM MST · RC8 built and published
+
+[CI #93](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52117190843) passed on exact commit `44e2f522fdaf49ca9250dd5c46cd03f935b33c00`: release signing loaded, version code 118, signed APK and signed/validated AAB delivered privately. 405 core, 477 player geometry/source, 327 Radio geometry assertions; logo-size/retry and starter-dial tests passed. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc8) tag resolves to the exact build source, no uploaded binaries; device checks pending. Docs-only follow-up [skip ci].
