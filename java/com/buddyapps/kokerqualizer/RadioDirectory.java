@@ -48,7 +48,6 @@ final class RadioDirectory {
     private static final String DNS_NAME = "all.api.radio-browser.info";
     private static final int TIMEOUT_MS = 12000;
     // 2026-12-14: radio station logos back, from each station's listing in Radio Browser (owner: "Use the radio station logos from that free source.")
-    private static final int MAX_LOGO_BYTES = 512 * 1024;
     private static final int POPULAR_LIMIT = 100;
     // At most 4 MiB of 256px thumbnails, leaving the existing memory cache room for playback.
     private static final int POPULAR_WARM_THUMBS = 16;
@@ -57,6 +56,10 @@ final class RadioDirectory {
     private static final long MAX_LOGO_CACHE_BYTES = 16L * 1024 * 1024;
     private static final int MAX_LOGO_SIDE = 512;
     private static final ExecutorService PREFETCH = Executors.newSingleThreadExecutor();
+    // Curated logos are not dependent on a successful directory refresh.
+    private static final ExecutorService STARTER_PREFETCH = Executors.newSingleThreadExecutor();
+    private static boolean starterPrefetchRunning;
+    private static long starterPrefetchAt;
     private static long prefetchedAt;
     private static final LruCache<String, Bitmap> LOGOS = new LruCache<String, Bitmap>(8 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
@@ -227,6 +230,37 @@ final class RadioDirectory {
             }
         }
         return warmed;
+    }
+
+    /** Preload the nine known publisher logos immediately on entering default Radio.
+     * Full-size compressed disk entries serve both the list and Now Playing. Retry missing
+     * starters once, and allow another bounded pass after a minute on a subsequent visit.
+     * This worker does not compete with the directory refresh or media playback. */
+    static synchronized void prefetchStarters(Context ctx, Runnable onLogoReady) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (starterPrefetchRunning || (starterPrefetchAt != 0
+                && now - starterPrefetchAt < 60_000L)) return;
+        starterPrefetchRunning = true;
+        starterPrefetchAt = now;
+        Context app = ctx.getApplicationContext();
+        STARTER_PREFETCH.execute(() -> {
+            try {
+                List<String> missing = new ArrayList<>();
+                for (PlayerQueue.Track track : RadioStarterDial.stations()) {
+                    String url = RadioStarterDial.publishedLogo(track);
+                    if (url.isEmpty() || cachedLogo(url) != null) continue;
+                    BAD_LOGOS.remove(url);
+                    if (loadLogo(app, url, 256) != null) onLogoReady.run();
+                    else missing.add(url);
+                }
+                for (String url : missing) {
+                    BAD_LOGOS.remove(url);
+                    if (loadLogo(app, url, 256) != null) onLogoReady.run();
+                }
+            } finally {
+                synchronized (RadioDirectory.class) { starterPrefetchRunning = false; }
+            }
+        });
     }
 
     /** Preload only the default Radio list, never search results or Favorites. This separate
@@ -560,7 +594,7 @@ final class RadioDirectory {
             c.setRequestProperty("User-Agent", userAgent(ctx));
             if (c.getResponseCode() / 100 != 2) throw new java.io.IOException();
             byte[] data;
-            try (InputStream in = c.getInputStream()) { data = readAll(in, MAX_LOGO_BYTES); }
+            try (InputStream in = c.getInputStream()) { data = RadioLogoPolicy.readImage(in); }
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeByteArray(data, 0, data.length, o);

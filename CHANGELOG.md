@@ -7,6 +7,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-8 / code 118] - 2026-12-27
+
+- Drag both existing Radio list dividers; retain widths across rotation and restart, and move the favorite star 7 dp closer to the left edge.
+- Fix missing SomaFM Indie Pop Rocks logo: the official 544,991-byte raster exceeded the old 512 KiB transfer limit. Double the limit to 1 MiB; keep decoded image and compressed disk-cache limits unchanged.
+- Preload the curated official logos independently of directory refresh when Radio opens; retry failed selected artwork without blocking stream startup. No artwork replacements or layout changes outside Radio.
+
 ## [1.0.0 RC-7 / code 117] - 2026-12-26
 
 - Keep one six-mode Player button row; scroll the continuous page so that same row reaches the top of the selected list, leaving the bottom controls reachable. Retain artwork, add the approved 1 dp gap between buttons, and remove the redundant empty-player prompt.

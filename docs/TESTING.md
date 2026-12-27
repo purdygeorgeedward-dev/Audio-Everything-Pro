@@ -279,3 +279,10 @@ In episode grid and list, tap an unsaved episode to stream. Long press for Strea
 ### Radio analyzer
 
 Play a supported station that supplies ICY track information. Check station name, known channel/frequency, larger artist line and track title below it. Switch stations and check no stale details carry over. On a station without matching metadata, confirm the station name remains visible and playback is unaffected.
+
+## RC-8 Radio artwork and divider regressions
+
+- RadioLogoPolicyTests: old 512 KiB boundary, actual Indie Pop Rocks size (544,991 bytes), inclusive 1 MiB cap and two rejected oversize inputs; exact byte preservation and bounded retry schedule. Actual publisher PNG also passed the transfer routine in local QA.
+- RadioStarterDialTests: nine exact known station URLs, no incorrect channel substitutions, saved logo override and curated-first ordering.
+- RadioColumnLayoutTests: 327 geometry assertions; PlayerPageGeometryTests: 477 prior checks. Both pass locally.
+- Device: clean logo cache and existing installation, open the Radio list with a slow/unavailable station directory, select Indie Pop Rocks, confirm artwork both in list and Now Playing; retry after transient network failure, select different station during pending retry, check offline cache and existing divider interactions. Do not clear user data to perform routine upgrade testing.

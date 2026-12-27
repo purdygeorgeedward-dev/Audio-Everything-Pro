@@ -183,6 +183,11 @@ jobs:
           javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/RadioColumnLayout.java \
             java/com/buddyapps/kokerqualizer/PlaylistColumnLayout.java tests/RadioColumnLayoutTests.java
           java -cp build/test com.buddyapps.kokerqualizer.RadioColumnLayoutTests
+          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/RadioLogoPolicy.java tests/RadioLogoPolicyTests.java
+          java -cp build/test com.buddyapps.kokerqualizer.RadioLogoPolicyTests
+          javac --release 8 -classpath "build/test:$PLATFORM" -d build/test \
+            java/com/buddyapps/kokerqualizer/RadioStarterDial.java tests/RadioStarterDialTests.java
+          java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.RadioStarterDialTests
           java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.NoiseProfileTests
 
       - name: Test review-access code verifier

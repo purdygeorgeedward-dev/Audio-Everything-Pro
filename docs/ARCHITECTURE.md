@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## RC-8 radio artwork and columns (2026-12-27)
+
+RadioLogoPolicy bounds network image transfer to 1 MiB, independently of the existing 512 px decoded size, 128 KiB disk entry and 16 MiB disk cache limits. RadioDirectory starts a separate curated-starter preload on opening Radio, before directory refresh; failed starter images receive another bounded pass. Selected station artwork uses PlayerEngine's artwork worker, not stream startup's I/O worker, with two delayed retries and the existing generation guard. Preserve exact publisher URLs. RadioColumnLayout governs the two draggable list dividers independently of Playlist/Folders.
+
 ## Beta.41 radio, layout and noise experiment
 
 `ProPlayerPage` stabilizes timeline and analyzer row heights and computes artwork geometry from fixed layout parameters. `RadioDirectory` keeps the top 100 working popular station entries as a compressed snapshot, refreshed daily on browse; a separate worker prefetches bounded raster logo files (up to 512 px and 16 MiB total). Thumbnail and cover memory keys are distinct. KROQ has a publisher image override.

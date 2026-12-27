@@ -2590,6 +2590,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void loadPopular() {
+        RadioDirectory.prefetchStarters(ctx, () -> main.post(this::refreshDefaultRadioLogos));
         long now = System.currentTimeMillis();
         if (popularLoading || (popularAttemptAt > 0 && now - popularAttemptAt < 10 * 60_000L)) return;
         popularLoading = true;

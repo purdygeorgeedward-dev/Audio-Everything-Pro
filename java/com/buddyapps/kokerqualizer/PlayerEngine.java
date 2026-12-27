@@ -1028,13 +1028,13 @@ final class PlayerEngine {
             coverIo.execute(() -> loadPodcastArt(t, generation));
             return;
         }
+        if (t.radio) {
+            // Radio artwork has its own worker; a slow logo must not delay opening the stream.
+            loadRadioArt(t, generation, 0);
+            return;
+        }
         io.execute(() -> {
-            // final Bitmap b = t.radio ? null
-            // 2026-12-14: Now Playing shows the station's listed logo.
-            // final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, t.favicon, 512)
-            // 2026-12-14: a station with no logo address is looked up once in Radio Browser.
-            final Bitmap b = t.radio ? RadioDirectory.loadLogo(app, RadioDirectory.findLogoAddress(app, t, true), 512)
-                    : PlayerLibrary.embeddedArt(app, t, 640);
+            final Bitmap b = PlayerLibrary.embeddedArt(app, t, 640);
             final String line = PlayerLibrary.readFormat(app, t).line();
             main.post(() -> {
                 if (artworkGeneration != generation) return;
@@ -1047,6 +1047,28 @@ final class PlayerEngine {
                     if (lookup != null) loadOnlineCover(lookup, generation);
                 }
                 changed();
+            });
+        });
+    }
+
+    /** Selected stations get two bounded retries; stale artwork never crosses station changes. */
+    private void loadRadioArt(PlayerQueue.Track track, int generation, int attempt) {
+        if (artworkGeneration != generation) return;
+        coverIo.execute(() -> {
+            if (artworkGeneration != generation) return;
+            String url = RadioDirectory.findLogoAddress(app, track, true);
+            Bitmap full = RadioDirectory.loadLogo(app, url, 512);
+            Bitmap preview = full != null ? full : RadioDirectory.cachedLogo(url);
+            String line = PlayerLibrary.readFormat(app, track).line();
+            main.post(() -> {
+                if (artworkGeneration != generation) return;
+                if (preview != null) art = preview;
+                formatLine = line;
+                changed();
+                long delay = RadioLogoPolicy.retryDelayMs(attempt);
+                if (full == null && delay >= 0) {
+                    main.postDelayed(() -> loadRadioArt(track, generation, attempt + 1), delay);
+                }
             });
         });
     }
