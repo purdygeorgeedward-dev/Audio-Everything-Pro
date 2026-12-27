@@ -57,7 +57,8 @@ final class ProWebDeck {
         ProPages.tintFrame(view, accent);
         // 2026-12-27: owner removed the redundant full-width return control.
         // TwoScreenPager's existing swipe down returns to Now Playing.
-        view.setPadding(view.getPaddingLeft(), dp(2), view.getPaddingRight(), view.getPaddingBottom());
+        // The 2dp inset FRAME also has a stroke; leave its inner edge visible above Search.
+        view.setPadding(view.getPaddingLeft(), dp(4), view.getPaddingRight(), view.getPaddingBottom());
 
         EditText search = new EditText(activity);
         search.setSingleLine(true);
