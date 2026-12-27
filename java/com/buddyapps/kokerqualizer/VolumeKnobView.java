@@ -23,6 +23,7 @@ class VolumeKnobView extends View {
     private Listener listener;
     private boolean dragging;
     private float lastAngle;
+    private float dragValue;
     private boolean enabledLook = true;
 
     private final float d;
@@ -55,6 +56,11 @@ class VolumeKnobView extends View {
     /** Set from outside (system volume changed). Ignored while the user is turning it. */
     void setValue(float v) {
         if (dragging) return;
+        setReadbackValue(v);
+    }
+
+    /** Display the actual system index even while the user's continuous request accumulates. */
+    void setReadbackValue(float v) {
         v = Math.max(0f, Math.min(1f, v));
         if (Math.abs(v - value) < 0.0005f) return;
         value = v;
@@ -106,6 +112,7 @@ class VolumeKnobView extends View {
                 float dist = (float) Math.sqrt(dx * dx + dy * dy);
                 if (dist > outerR() + 12 * d) return false;
                 dragging = true;
+                dragValue = value;
                 lastAngle = angleOf(e.getX(), e.getY());
                 getParent().requestDisallowInterceptTouchEvent(true);
                 return true;
@@ -115,11 +122,10 @@ class VolumeKnobView extends View {
                 float a = angleOf(e.getX(), e.getY());
                 float delta = KnobRotation.delta(lastAngle, a);
                 lastAngle = a;
-                float nv = KnobRotation.adjust(value, 0f, 1f, delta);
-                if (nv != value) {
-                    value = nv;
-                    invalidate();
-                    if (listener != null) listener.onKnobChanging(value);
+                float nv = KnobRotation.adjust(dragValue, 0f, 1f, delta);
+                if (nv != dragValue) {
+                    dragValue = nv;
+                    if (listener != null) listener.onKnobChanging(dragValue);
                 }
                 return true;
             }
@@ -128,7 +134,7 @@ class VolumeKnobView extends View {
                 if (dragging) {
                     dragging = false;
                     getParent().requestDisallowInterceptTouchEvent(false);
-                    if (listener != null) listener.onKnobChanged(value);
+                    if (listener != null) listener.onKnobChanged(dragValue);
                     if (e.getActionMasked() == MotionEvent.ACTION_UP) performClick();
                 }
                 return true;
@@ -155,6 +161,7 @@ class VolumeKnobView extends View {
 
     @Override
     public boolean performAccessibilityAction(int action, Bundle args) {
+        if (!isEnabled()) return super.performAccessibilityAction(action, args);
         if (action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD || action == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) {
             float step = action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD ? 0.0667f : -0.0667f;
             value = Math.max(0f, Math.min(1f, value + step));

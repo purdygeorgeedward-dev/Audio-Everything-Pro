@@ -411,6 +411,11 @@
     <string name="player_repeat_one">Repeat one</string>
     <string name="player_volume">Player volume</string>
     <string name="player_media_volume">Android media volume</string>
+    <string name="player_source_volume">Player source volume</string>
+    <string name="player_mute_source">Mute player source</string>
+    <string name="player_unmute_source">Unmute player source</string>
+    <string name="player_external_volume_unavailable">Independent volume unavailable for an external source</string>
+    <string name="pro_communication_volume">Communication volume</string>
     <string name="player_mute_media">Mute media</string>
     <string name="player_unmute_media">Unmute media</string>
     <string name="player_seek">Position</string>
