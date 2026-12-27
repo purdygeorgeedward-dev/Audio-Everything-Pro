@@ -38,6 +38,23 @@ public final class PlayerPageGeometryTests {
                 check("split-window shrink retains only valid free scroll", PlayerPageGeometry.layoutOffset(end, end / 2, false) == end / 2);
             }
         }
+        // Rendered mode faces collapsed in the owner's landscape screenshots after the
+        // 132-dp header left only about 156 dp; natural controls exceed that viewport.
+        for (int hDp : new int[]{80, 120, 138, 156, 180, 220, 296, 360, 600}) {
+            for (int naturalDp : new int[]{180, 220, 280, 340}) {
+                for (float density : new float[]{1f, 1.5f, 2.625f, 3.1875f, 4f}) {
+                    int h = Math.round(hDp * density), n = Math.round(naturalDp * density), tail = Math.round(67 * density);
+                    int player = PlayerPageGeometry.playerHeight(h, n);
+                    int offset = PlayerPageGeometry.selectorOffset(player, tail), selector = PlayerPageGeometry.selectorOffset(h, tail);
+                    check("all player controls have natural space", player >= n && player >= h);
+                    check("original mode row anchored at top on selector", player - tail - offset == 0);
+                    check("selector fills only available viewport", tail + selector == h);
+                    check("no additional blank content under selector", player + selector - offset == h);
+                    check("full screen hides row and takes whole viewport", PlayerPageGeometry.selectorOffset(h, 0) == h);
+                    check("ample portrait retains original one-viewport player", h < n || player == h);
+                }
+            }
+        }
         check("zero viewport", PlayerPageGeometry.selectorOffset(0, 67) == 0);
         check("small viewport no negative child size", PlayerPageGeometry.selectorOffset(40, 67) == 0);
         check("zero travel preserves requested logical page", PlayerPageGeometry.screenAt(0, 0, 1) == 1);
@@ -58,8 +75,13 @@ public final class PlayerPageGeometryTests {
         check("podcasts route retained", modeAction.contains("c.openTab(EqStore.PRO_TAB_PODCASTS)"));
         check("one row selected and accented", count(page, "subTabs.setSelected(id)") == 1
                 && count(page, "subTabs.setAccent(accent)") == 1);
-        check("both pages measured against shared row", pager.contains("selectorOffset = PlayerPageGeometry.selectorOffset(h, modeRowTailHeight());")
-                && pager.contains("MeasureSpec.makeMeasureSpec(selectorOffset, MeasureSpec.EXACTLY)"));
+        check("natural full control height measured before constrained landscape layout",
+                pager.contains("now.measure(cw, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))")
+                && pager.contains("nowHeight = PlayerPageGeometry.playerHeight(h, now.getMeasuredHeight())"));
+        check("selector travel uses actual player height; selector fills viewport below the same row",
+                pager.contains("selectorOffset = PlayerPageGeometry.selectorOffset(nowHeight, tail);")
+                && pager.contains("int selectorHeight = PlayerPageGeometry.selectorOffset(h, tail);")
+                && pager.contains("MeasureSpec.makeMeasureSpec(selectorHeight, MeasureSpec.EXACTLY)"));
         check("drag and fling stop at exact row offset", pager.contains("PlayerPageGeometry.clampOffset(y, selectorOffset)")
                 && pager.contains("scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, selectorOffset)"));
         check("pinned row survives layout", pager.contains("PlayerPageGeometry.layoutOffset(getScrollY(), selectorOffset, pinSelector)"));

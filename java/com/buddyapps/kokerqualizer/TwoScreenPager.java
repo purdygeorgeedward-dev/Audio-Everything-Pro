@@ -92,14 +92,23 @@ final class TwoScreenPager extends ViewGroup {
     @Override protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
         int cw = MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY);
-        // Measure Now Playing first: its artwork takes the variable height. Its controls, including
-        // the one shared row, remain at the bottom of the original viewport.
-        if (getChildCount() > 0) getChildAt(0).measure(cw, MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
-        selectorOffset = PlayerPageGeometry.selectorOffset(h, modeRowTailHeight());
-        // Once the row is at the top, the retained row + the selector must fill exactly one
-        // viewport. Otherwise the lower toolbar would remain cut off when anchored to the row.
+        // A short landscape viewport must not squeeze the last control (the six-mode row)
+        // into an empty strip. Ask the single Now Playing layout for its natural minimum first,
+        // then allow that surface to scroll beyond one viewport only when its controls require it.
+        int nowHeight = h;
+        if (getChildCount() > 0) {
+            View now = getChildAt(0);
+            now.measure(cw, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+            nowHeight = PlayerPageGeometry.playerHeight(h, now.getMeasuredHeight());
+            now.measure(cw, MeasureSpec.makeMeasureSpec(nowHeight, MeasureSpec.EXACTLY));
+        }
+        int tail = modeRowTailHeight();
+        selectorOffset = PlayerPageGeometry.selectorOffset(nowHeight, tail);
+        // Scroll travel and selector height differ when the natural player is taller than
+        // the viewport. At the endpoint the original row, not a duplicate, sits at y=0.
+        int selectorHeight = PlayerPageGeometry.selectorOffset(h, tail);
         if (getChildCount() > 1) getChildAt(1).measure(cw,
-                MeasureSpec.makeMeasureSpec(selectorOffset, MeasureSpec.EXACTLY));
+                MeasureSpec.makeMeasureSpec(selectorHeight, MeasureSpec.EXACTLY));
         setMeasuredDimension(w, h);
     }
 

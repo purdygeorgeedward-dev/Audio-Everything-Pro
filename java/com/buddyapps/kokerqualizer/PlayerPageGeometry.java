@@ -4,7 +4,12 @@ package com.buddyapps.kokerqualizer;
 final class PlayerPageGeometry {
     private PlayerPageGeometry() {}
 
-    /** Max page offset and selector height, retaining the existing mode row at the very top. */
+    /** Natural Now Playing controls may exceed a short viewport; preserve their height. */
+    static int playerHeight(int viewport, int naturalMinimum) {
+        return Math.max(Math.max(0, viewport), Math.max(0, naturalMinimum));
+    }
+
+    /** Use player height for scroll travel, viewport height for visible selector space. */
     static int selectorOffset(int viewport, int retainedModeTail) {
         int h = Math.max(0, viewport);
         return h - Math.max(0, Math.min(h, retainedModeTail));
