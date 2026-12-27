@@ -4,6 +4,7 @@ import json
 import pathlib
 import re
 import subprocess
+import struct
 import sys
 import time
 import xml.etree.ElementTree as ET
@@ -20,7 +21,13 @@ def adb(*args, timeout=30):
 
 def snapshot(name):
     time.sleep(1)
-    (OUT / (name + ".png")).write_bytes(adb("exec-out", "screencap", "-p"))
+    png = adb("exec-out", "screencap", "-p")
+    (OUT / (name + ".png")).write_bytes(png)
+    if png[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        raise RuntimeError("Invalid screenshot")
+    width, height = struct.unpack(">II", png[16:24])
+    if ("portrait" in name and width >= height) or ("landscape" in name and height >= width):
+        raise RuntimeError(f"Orientation not achieved: {name} {width}x{height}")
     for _ in range(3):
         try:
             adb("shell", "uiautomator", "dump", "/sdcard/aepro-visual-smoke.xml", timeout=15)
@@ -62,7 +69,10 @@ def mode_row(nodes, name):
     return row
 
 def main():
-    adb("shell", "am", "start", "-W", "-n", APP + "/com.buddyapps.kokerqualizer.MainActivity")
+    component = adb("shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", APP).decode().strip().splitlines()[-1].strip()
+    if not component.startswith(APP + "/"):
+        raise RuntimeError("Installed APK has no expected launcher activity")
+    adb("shell", "am", "start", "-W", "-n", component)
     time.sleep(3)
     nodes = snapshot("00-startup")
     # These are app's explicit optional-permission declines, not a subscription bypass.
