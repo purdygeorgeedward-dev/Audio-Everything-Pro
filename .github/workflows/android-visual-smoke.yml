@@ -1,0 +1,79 @@
+name: Android visual smoke (existing APK only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_run_id:
+        description: Successful CI run ID containing the exact APK to verify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download and verify existing artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_RUN_ID: ${{ inputs.apk_run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$APK_RUN_ID" =~ ^[0-9]+$ ]]
+          mkdir -p smoke-apk smoke-results
+          gh run view "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --json headSha,conclusion,status,workflowName > smoke-results/source-run.json
+          jq -e '.status=="completed" and .conclusion=="success" and .workflowName=="CI"' smoke-results/source-run.json
+          gh run download "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --name audio-everything-pro-apk --dir smoke-apk
+          (cd smoke-apk && sha256sum -c SHA256SUMS.txt)
+          test "$(find smoke-apk -name '*.apk' | wc -l)" -eq 1
+
+      - name: Set up Android SDK and API 36 emulator
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platform-tools
+      - name: Install emulator image
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "emulator" "system-images;android-36;google_apis;x86_64" "build-tools;36.0.0"
+          echo no | avdmanager create avd -n aepro-visual -k "system-images;android-36;google_apis;x86_64" -f
+          test -e /dev/kvm
+          sudo chmod a+rw /dev/kvm
+      - name: Boot and install exact APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/emulator/emulator" -avd aepro-visual -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect > smoke-results/emulator.log 2>&1 &
+          echo "$!" > smoke-results/emulator.pid
+          timeout 300 adb wait-for-device
+          timeout 300 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 3; done'
+          adb shell wm size 1080x2340
+          adb shell wm density 510
+          adb shell settings put system accelerometer_rotation 0
+          adb shell settings put system user_rotation 0
+          adb shell input keyevent 82
+          APK="$(find smoke-apk -name '*.apk' -print -quit)"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" > smoke-results/signing.txt
+          adb install "$APK"
+          adb shell dumpsys package com.purdydesign.audioequalizerpro > smoke-results/package.txt
+      - name: Run visible UI smoke and screenshot
+        run: python3 tools/android-visual-smoke.py smoke-results
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          mkdir -p smoke-results
+          adb logcat -d -t 1500 > smoke-results/logcat.txt || true
+          adb shell dumpsys activity activities > smoke-results/activities.txt || true
+      - name: Upload observed screenshots and status
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: aepro-android-visual-smoke
+          path: smoke-results/
+          retention-days: 14
