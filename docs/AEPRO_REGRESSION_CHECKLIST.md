@@ -32,3 +32,8 @@ Owner-confirmed requirements and tests consolidated December 26, 2026. Maintain 
 - Run existing unit tests and new regression cases for all affected source paths. Confirm visual and gesture behavior on the Galaxy A26 with screenshots or direct owner confirmation; a successful compile is not visual verification.
 - Update the dev log and release notes with exact scope, verified checks and remaining device checks. Preserve current owner-approved main-branch README images on any integration.
 - Do not change unrelated UI or artwork. Do not publish a release or upload to Play without separate authorization.
+
+
+### Web selector compact landscape layout (2026-12-27)
+- Portrait has four equal columns, landscape eight; rotate while the Web list is active and after switching modes. Existing pinch limits: 2–6 portrait, 2–8 landscape.
+- No Back to Player button/arrow in the Web selector; swipe down returns to the player. Search, categories and launch-default-browser behavior remain intact. First heading and search fit the compact top spacing.

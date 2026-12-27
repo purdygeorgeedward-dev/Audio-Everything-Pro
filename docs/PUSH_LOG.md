@@ -1391,3 +1391,8 @@ George confirmed build 117 and Indie Pop Rocks blank in the internet radio playe
 ## 2026-12-27 6:49 AM MST · RC8 built and published
 
 [CI #93](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52117190843) passed on exact commit `44e2f522fdaf49ca9250dd5c46cd03f935b33c00`: release signing loaded, version code 118, signed APK and signed/validated AAB delivered privately. 405 core, 477 player geometry/source, 327 Radio geometry assertions; logo-size/retry and starter-dial tests passed. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc8) tag resolves to the exact build source, no uploaded binaries; device checks pending. Docs-only follow-up [skip ci].
+
+
+## 2026-12-27 · Web selector layout
+
+Owner directed four columns portrait, eight landscape, removed large Back to Player entirely (swipe down already returns), and reduced top spacing. Existing section rows/pinch/search and external browser navigation retained; no art touched. Source change atop RC8 follow-up; Android compile and phone checks pending; no build started.

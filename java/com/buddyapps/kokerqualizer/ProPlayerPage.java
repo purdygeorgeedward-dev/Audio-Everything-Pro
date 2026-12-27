@@ -245,7 +245,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         content.addView(podcasts.view(), match());
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
-        webDeck = new ProWebDeck(c.act, accent, this::showNowPlaying, this::openMediaAccessSettings);
+        webDeck = new ProWebDeck(c.act, accent, this::openMediaAccessSettings);
         webBox = webDeck.view();
         content.addView(webBox, match());
 

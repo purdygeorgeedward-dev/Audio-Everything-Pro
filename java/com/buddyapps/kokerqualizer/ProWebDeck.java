@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -40,7 +41,6 @@ import java.util.List;
 final class ProWebDeck {
     private final Activity activity;
     private final LinearLayout view;
-    private final TextView back;
     private final TextView access;
     private final SiteGrid grid;
     private final LinearLayout panel;
@@ -49,19 +49,15 @@ final class ProWebDeck {
     private int accent;
     private String query = "";
 
-    ProWebDeck(Activity activity, int accent, Runnable showPlayer, Runnable openMediaAccess) {
+    ProWebDeck(Activity activity, int accent, Runnable openMediaAccess) {
         this.activity = activity;
         this.accent = accent;
         icons = new WebDeckIcons(activity);
         view = ProPages.column(activity);
         ProPages.tintFrame(view, accent);
-        back = ProWidgets.metalButton(activity, null, activity.getString(R.string.web_deck_back),
-                accent, 13f, 9);
-        back.setAllCaps(false);
-        back.setLetterSpacing(0);
-        back.setMinHeight(dp(48));
-        back.setOnClickListener(v -> showPlayer.run());
-        view.addView(back, ProPages.fullWidth(activity, 0));
+        // 2026-12-27: owner removed the redundant full-width return control.
+        // TwoScreenPager's existing swipe down returns to Now Playing.
+        view.setPadding(view.getPaddingLeft(), dp(2), view.getPaddingRight(), view.getPaddingBottom());
 
         EditText search = new EditText(activity);
         search.setSingleLine(true);
@@ -70,10 +66,10 @@ final class ProWebDeck {
         search.setHintTextColor(ProTheme.TEXT_DIM);
         search.setHint(activity.getString(R.string.web_deck_search_hint));
         search.setInputType(InputType.TYPE_CLASS_TEXT);
-        search.setMinHeight(dp(44));
-        search.setPadding(dp(12), dp(5), dp(12), dp(5));
+        search.setMinHeight(dp(40));
+        search.setPadding(dp(12), dp(3), dp(12), dp(3));
         search.setBackground(surface(0xff181717, 0xff60534a, 9));
-        view.addView(search, ProPages.fullWidth(activity, 4));
+        view.addView(search, ProPages.fullWidth(activity, 0));
 
         access = ProWidgets.metalButton(activity, null, activity.getString(R.string.web_deck_access),
                 accent, 13f, 9);
@@ -90,7 +86,7 @@ final class ProWebDeck {
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setClipChildren(true);
         panel.setClipToPadding(true);
-        panel.setPadding(dp(8), dp(6), dp(8), dp(8));
+        panel.setPadding(dp(8), dp(4), dp(8), dp(8));
         GradientDrawable blackPanel = new GradientDrawable();
         blackPanel.setColor(Color.BLACK);
         blackPanel.setCornerRadius(dp(14));
@@ -99,7 +95,7 @@ final class ProWebDeck {
         ProPlayerViews.applyContentBevel(panel, 14);
         LinearLayout.LayoutParams panelSize =
                 new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        panelSize.topMargin = dp(8);
+        panelSize.topMargin = dp(4);
         view.addView(panel, panelSize);
 
         FrameLayout gridBox = new FrameLayout(activity);
@@ -136,7 +132,6 @@ final class ProWebDeck {
         if (accent == color) return;
         accent = color;
         ProPages.tintFrame(view, color);
-        ProWidgets.tintButton(back, color, 0);
         ProWidgets.tintButton(access, color, 0);
         tiles.notifyDataSetChanged();
     }
@@ -204,26 +199,22 @@ final class ProWebDeck {
     private final class SiteGrid extends ListView {
         private final ScaleGestureDetector pinch;
         private boolean multiTouch;
-        private int columnChoice = 4;
-        private final int maxColumns = 6;
+        private boolean landscape;
+        private int columnChoice;
 
         SiteGrid() {
             super(activity);
+            landscape = isLandscape(getResources().getConfiguration());
+            columnChoice = WebDeckSections.defaultColumns(landscape);
+            tiles.setColumns(columnChoice);
             pinch = new ScaleGestureDetector(activity, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
                 private float total;
                 @Override public boolean onScaleBegin(ScaleGestureDetector d) { total = 1f; return true; }
                 @Override public boolean onScale(ScaleGestureDetector d) {
                     total *= d.getScaleFactor();
                     if (total > 1.25f || total < 0.8f) {
-                        int actual = columnChoice;
-                        int next = Math.max(2, Math.min(maxColumns, actual + (total > 1.25f ? -1 : 1)));
-                        if (actual != next) {
-                            WebDeckSites.Site anchor = tiles.firstSiteAt(getFirstVisiblePosition());
-                            int top = getChildCount() > 0 ? getChildAt(0).getTop() : 0;
-                            columnChoice = next;
-                            tiles.setColumns(next);
-                            setSelectionFromTop(tiles.rowForSite(anchor), top);
-                        }
+                        int next = WebDeckSections.pinchColumns(columnChoice, landscape, total > 1.25f);
+                        changeColumns(next);
                         total = 1f;
                     }
                     return true;
@@ -231,6 +222,31 @@ final class ProWebDeck {
             });
             pinch.setQuickScaleEnabled(false);
             pinch.setStylusScaleEnabled(false);
+        }
+
+        private boolean isLandscape(Configuration config) {
+            return config.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        }
+
+        // MainActivity handles orientation itself, so this view must update live, not just on construction.
+        @Override protected void onConfigurationChanged(Configuration config) {
+            super.onConfigurationChanged(config);
+            boolean nextLandscape = isLandscape(config);
+            if (landscape != nextLandscape) {
+                landscape = nextLandscape;
+                changeColumns(WebDeckSections.defaultColumns(landscape));
+            }
+        }
+
+        private void changeColumns(int next) {
+            if (next == columnChoice) return;
+            int first = getFirstVisiblePosition();
+            WebDeckSites.Site anchor = tiles.firstSiteAt(first);
+            int top = getChildCount() > 0 ? getChildAt(0).getTop() : 0;
+            columnChoice = next;
+            tiles.setColumns(next);
+            // At the beginning keep the first heading; otherwise keep the visible site anchored.
+            setSelectionFromTop(first == 0 ? 0 : tiles.rowForSite(anchor), top);
         }
 
         @Override public boolean dispatchTouchEvent(MotionEvent event) {
@@ -308,7 +324,7 @@ final class ProWebDeck {
                 heading.setText(categoryLabel(row.category));
                 heading.setTextColor(ProTheme.lighten(accent, 0.18f));
                 heading.setSingleLine(false);
-                heading.setPadding(dp(4), dp(13), dp(4), dp(5));
+                heading.setPadding(dp(4), dp(position == 0 ? 5 : 13), dp(4), dp(5));
                 heading.setAccessibilityHeading(true);
                 heading.setLayoutParams(new AbsListView.LayoutParams(-1, -2));
                 return heading;

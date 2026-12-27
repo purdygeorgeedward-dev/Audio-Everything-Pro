@@ -6,13 +6,25 @@ import java.util.Set;
 
 public final class WebDeckSectionTests {
     public static void main(String[] args) {
-        for (int columns = 2; columns <= 6; columns++) {
+        verifyOrientation();
+        for (int columns = 2; columns <= 8; columns++) {
             verify(WebDeckSites.ALL, columns);
             verifyMusicFirst(columns);
             verify(WebDeckSites.search("YouTube"), columns);
             verify(WebDeckSites.search("no-such-site.example"), columns);
         }
-        System.out.println("Web deck sections: 20 grouping, layout, search and display-order cases passed.");
+        System.out.println("Web deck sections: 28 grouping/layout/search/order cases and 26 orientation/pinch checks passed.");
+    }
+    private static void verifyOrientation() {
+        require(WebDeckSections.defaultColumns(false) == 4, "portrait has four columns");
+        require(WebDeckSections.defaultColumns(true) == 8, "landscape has eight columns");
+        for (boolean landscape : new boolean[]{false, true}) {
+            int max = landscape ? 8 : 6;
+            for (int current = 2; current <= max; current++) {
+                require(WebDeckSections.pinchColumns(current, landscape, true) == Math.max(2, current - 1), "spread");
+                require(WebDeckSections.pinchColumns(current, landscape, false) == Math.min(max, current + 1), "pinch");
+            }
+        }
     }
     private static void verifyMusicFirst(int columns) {
         List<WebDeckSections.Row> rows = WebDeckSections.rows(WebDeckSites.ALL, columns);

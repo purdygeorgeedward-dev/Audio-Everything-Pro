@@ -17,6 +17,14 @@ final class WebDeckSections {
         boolean isHeading() { return sites.isEmpty(); }
     }
 
+    static int defaultColumns(boolean landscape) { return landscape ? 8 : 4; }
+
+    // Keep the existing portrait pinch range; landscape must be able to return to eight.
+    static int pinchColumns(int current, boolean landscape, boolean spread) {
+        int max = landscape ? 8 : 6;
+        return Math.max(2, Math.min(max, current + (spread ? -1 : 1)));
+    }
+
     static List<Row> rows(List<WebDeckSites.Site> input, int columns) {
         if (columns < 1) throw new IllegalArgumentException("columns");
         EnumMap<WebDeckSites.Category, List<WebDeckSites.Site>> grouped =
