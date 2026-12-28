@@ -94,7 +94,13 @@ public final class PlayerPageGeometryTests {
         check("compact list footer clears frame and table without a blank row", page.contains("expandedListOpen || compactListFooter ? 4 : 6") && page.contains("footer.topMargin = ProTheme.dpi(ctx, compactListFooter ? 2 : 6)"));
         String views = read("java/com/buddyapps/kokerqualizer/ProPlayerViews.java");
         String podcasts = read("java/com/buddyapps/kokerqualizer/PodcastsPage.java");
-        check("inline footer has a compact 44dp row", views.contains("(compact || inlineLabel ? 44 : 56)"));
+        String actionRow = read("java/com/buddyapps/kokerqualizer/MeasuredActionRow.java");
+        check("orientation-specific layout wired to measured row", actionRow.contains("Configuration.ORIENTATION_LANDSCAPE")
+                && actionRow.contains("ActionRowWidths.useInline(toolRow, portrait, widths, available)")
+                && actionRow.contains("child).useRowInline(inline)"));
+        check("footer measures height using orientation decision", views.contains("ActionRowWidths.toolHeightDp(inlineLabel, rowInline, compact)"));
+        check("changed orientation invalidates the child measurement", views.contains("rowInline = inline;\n            // Orientation can change") && views.contains("forceLayout();"));
+        check("stacked icon no longer shrunk to 16dp", !views.contains("if (inlineLabel && !rowInline) is = 16 * d;"));
         check("folder header about half height", views.contains("compactFolder ? 20 * scale"));
         check("podcast category buttons share one measured toolbar", podcasts.contains("LinearLayout toolbar = new MeasuredActionRow(ctx)")
                 && podcasts.contains("discoverButton = button(toolbar,")

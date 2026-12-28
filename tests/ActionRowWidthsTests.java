@@ -51,11 +51,19 @@ public final class ActionRowWidthsTests {
                 for (float[] labels : groups) {
                     int[] inline = toolWidths(labels, scale, true);
                     int[] compact = toolWidths(labels, scale, false);
-                    int[] actual = ActionRowWidths.sum(inline) <= width ? inline : compact;
-                    validateRows(actual, width);
-                    if (ActionRowWidths.sum(inline) <= width)
-                        check(ActionRowWidths.rowEnd(actual, 0, width) == actual.length,
-                            "wide controls must stay in one horizontal row");
+                    for (boolean portrait : new boolean[]{true, false}) {
+                        boolean useInline = ActionRowWidths.useInline(true, portrait, inline, width);
+                        check(useInline == !portrait, "tool layout follows orientation even when both styles fit");
+                        int[] actual = useInline ? inline : compact;
+                        validateRows(actual, width);
+                        if (ActionRowWidths.sum(actual) <= width)
+                            check(ActionRowWidths.rowEnd(actual, 0, width) == actual.length,
+                                "controls must stay in one row when measured labels fit");
+                    }
+                    check(ActionRowWidths.useInline(false, true, inline, width) == (ActionRowWidths.sum(inline) <= width),
+                        "non-tool portrait tabs retain width-based decision");
+                    check(ActionRowWidths.useInline(false, false, inline, width) == (ActionRowWidths.sum(inline) <= width),
+                        "non-tool landscape tabs retain width-based decision");
                 }
             }
         }
@@ -67,6 +75,11 @@ public final class ActionRowWidthsTests {
               "portrait radio can stay one compact row");
         check(ActionRowWidths.sum(toolWidths(groups[0], 1f, true)) <= 704,
               "landscape playlist can stay inline");
+        for (boolean compact : new boolean[]{true, false}) {
+            check(ActionRowWidths.toolHeightDp(true, false, compact) == 56, "portrait stacked tools are 56dp tall");
+            check(ActionRowWidths.toolHeightDp(true, true, compact) == 44, "landscape inline tools are 44dp tall");
+            check(ActionRowWidths.toolHeightDp(false, true, compact) == (compact ? 44 : 56), "other tool controls unchanged");
+        }
         System.out.println("ActionRowWidths: " + checks + " checks passed");
     }
 }

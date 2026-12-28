@@ -1,6 +1,7 @@
 package com.buddyapps.kokerqualizer;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.util.TypedValue;
@@ -11,9 +12,9 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 
 /**
- * Compact action row for both device orientations. Prefer an inline icon and full label,
- * use compact stacked tool buttons or text-only tabs when width is tight, and only wrap
- * onto another row when the measured minimum widths cannot fit. Never hide an action.
+ * List tool buttons stack icon over label in portrait and use inline labels in landscape.
+ * Non-tool rows retain their existing width-based behavior. Wrap when measured minimum
+ * widths cannot fit; never hide an action.
  */
 final class MeasuredActionRow extends LinearLayout {
     private final IdentityHashMap<TextView, Drawable> icons = new IdentityHashMap<>();
@@ -56,7 +57,9 @@ final class MeasuredActionRow extends LinearLayout {
         }
         int[] widths = new int[visible.size()];
         for (int i = 0; i < widths.length; i++) widths[i] = minimum(visible.get(i), true);
-        boolean inline = ActionRowWidths.sum(widths) <= available;
+        boolean toolRow = !visible.isEmpty() && visible.get(0) instanceof ProPlayerViews.ToolButton;
+        boolean portrait = getResources().getConfiguration().orientation != Configuration.ORIENTATION_LANDSCAPE;
+        boolean inline = ActionRowWidths.useInline(toolRow, portrait, widths, available);
         for (int i = 0; i < widths.length; i++) {
             View child = visible.get(i);
             if (!inline) widths[i] = minimum(child, false);

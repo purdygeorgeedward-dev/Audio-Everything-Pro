@@ -10,6 +10,16 @@ final class ActionRowWidths {
         return result;
     }
 
+    /** Player list tools use the owner's explicit orientation rule. Podcast tabs keep their
+     * existing width-based fallback. Landscape tools can wrap at measured minimum widths. */
+    static boolean useInline(boolean toolRow, boolean portrait, int[] inlineWidths, int available) {
+        return toolRow ? !portrait : sum(inlineWidths) <= available;
+    }
+
+    static int toolHeightDp(boolean orientationAware, boolean inline, boolean compact) {
+        return orientationAware ? (inline ? 44 : 56) : (compact ? 44 : 56);
+    }
+
     /** Last possible child (exclusive) that fits; an oversized single child gets its own row. */
     static int rowEnd(int[] widths, int start, int available) {
         int end = start;

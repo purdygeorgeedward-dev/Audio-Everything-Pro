@@ -42,7 +42,7 @@ public final class SelectorFrameGeometryTests {
                         int bottom = Math.round(4 * d), gap = Math.round(2 * d);
                         double frameInnerEdge = 2.6 * d;
                         check(side >= frameInnerEdge && bottom >= frameInnerEdge, "footer does not cross frame face");
-                        check(w > 2 * side && h > bottom + gap + Math.round(44 * d), "nonzero list space");
+                        check(w > 2 * side && h > bottom + gap + Math.round((hDp >= wDp ? 56 : 44) * d), "nonzero list space");
                         int tail = expanded ? 0 : Math.round(67 * d);
                         int natural = Math.round(280 * d);
                         int now = PlayerPageGeometry.playerHeight(h, natural);

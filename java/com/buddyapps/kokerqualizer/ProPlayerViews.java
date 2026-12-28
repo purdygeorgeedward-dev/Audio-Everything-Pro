@@ -904,7 +904,11 @@ final class ProPlayerViews {
         }
 
         void useRowInline(boolean inline) {
+            if (rowInline == inline) return;
             rowInline = inline;
+            // Orientation can change the height even if the parent's width spec is unchanged.
+            forceLayout();
+            invalidate();
         }
 
         private void drawToolIcon(Canvas c, float x, float y, float size, int color) {
@@ -945,7 +949,8 @@ final class ProPlayerViews {
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
             // Old: resolveSize(Math.round(54 * d), hSpec)
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round((compact || inlineLabel ? 44 : 56) * d), hSpec));
+            int heightDp = ActionRowWidths.toolHeightDp(inlineLabel, rowInline, compact);
+            setMeasuredDimension(MeasureSpec.getSize(wSpec), resolveSize(Math.round(heightDp * d), hSpec));
         }
 
         @Override
@@ -991,8 +996,7 @@ final class ProPlayerViews {
             }
             // 2026-12-13: icon halo only while lit or pressed. Old: drawIconHalo(c, cx, cy, is, ic);
             if (lit || isPressed()) drawIconHalo(c, cx, cy, is, ic);
-            // The dense portrait fallback stays 44dp tall, with a smaller icon above the full label.
-            if (inlineLabel && !rowInline) is = 16 * d;
+            // Portrait has its own taller face; keep the original large stacked icon.
             drawToolIcon(c, cx, cy, is, ic);
             txt.setColor(lit ? ProTheme.lighten(accent, 0.45f) : ProTheme.TEXT);
             float size = txt.getTextSize();
