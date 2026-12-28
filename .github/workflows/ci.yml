@@ -1,276 +1,21 @@
 name: CI
 
+# Isolated verification branch only: exact RC11 APK, no build or release.
 on:
-  # 2026-12-07: automatic build on push turned off at the owner's request.
-  # Start a build from the Actions tab with "Run workflow" (workflow_dispatch below).
-  # push:
-  #   branches: ["**"]
-  #   tags: ["v*"]
-  # 2026-12-11: pull requests no longer start a build; owner starts every build.
-  # pull_request:
   workflow_dispatch:
     inputs:
-      attach_draft_assets:
-        description: Attach the signed APK and checksum to the matching draft release
-        type: boolean
-        default: false
       visual_qa:
-        description: Install the exact APK in Android and capture portrait/landscape screens
+        description: Install and inspect the existing signed build 121 APK
         type: boolean
         default: true
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  build:
-    name: Compile, test, package
-    runs-on: ubuntu-latest
-    outputs:
-      release_signed: ${{ steps.signing.outputs.release_signed }}
-      version: ${{ steps.version.outputs.name }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-
-      - name: Set up JDK
-        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
-        # 2026-12-07: the action's default packages ("tools platform-tools") failed: sdkmanager
-        # no longer has a "tools" package ("Failed to find package 'tools'", run #1). Install
-        # platform-tools only.
-        # (old: no "with:" block, so the default "tools platform-tools" was used)
-        with:
-          packages: platform-tools
-
-      - name: Install platform and build-tools
-        run: |
-          COMPILE_SDK="$(sed -n 's/^compileSdk=//p' app.properties | tail -n1)"
-          sdkmanager --install "platforms;android-${COMPILE_SDK}" "build-tools;36.0.0" | tail -n 5
-
-      # 2026-12-13: Google Play Billing Library 9.2.1 (subscriptions) and the libraries it needs.
-      # tools/fetch-libs.sh downloads Gradle 9.6.0 (SHA-256 checked) and runs the resolver-only
-      # project in tools/billing-deps/, then unpacks everything into .deps/libs/ for build-apk.sh.
-      - name: Fetch Play Billing Library (writes .deps/libs)
-        run: ./tools/fetch-libs.sh
-
-      - name: Cache debug keystore (keeps the artifact signature stable across runs)
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.android/debug.keystore
-          key: debug-keystore-v1
-
-      # 2026-12-08: release signing. When the repository has these four secrets, the APK is signed
-      # with the release key; otherwise the build falls back to the debug keystore as before.
-      #   RELEASE_KEYSTORE_BASE64  the .jks/.keystore file, base64-encoded
-      #   RELEASE_KEYSTORE_PASSWORD
-      #   RELEASE_KEY_ALIAS
-      #   RELEASE_KEY_PASSWORD     (optional; defaults to the keystore password)
-      - name: Load release key from secrets (skipped when not set)
-        id: signing
-        env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: |
-          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
-            echo "No RELEASE_KEYSTORE_BASE64 secret: this build is signed with the debug key."
-            exit 0
-          fi
-          if [ -z "$RELEASE_KEYSTORE_PASSWORD" ] || [ -z "$RELEASE_KEY_ALIAS" ]; then
-            echo "::error::RELEASE_KEYSTORE_BASE64 is set but RELEASE_KEYSTORE_PASSWORD or RELEASE_KEY_ALIAS is missing."
-            exit 1
-          fi
-          KS="$RUNNER_TEMP/release.jks"
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$KS"
-          {
-            echo "KEYSTORE=$KS"
-            echo "KEYSTORE_PASS=$RELEASE_KEYSTORE_PASSWORD"
-            echo "KEY_ALIAS=$RELEASE_KEY_ALIAS"
-            echo "KEY_PASS=${RELEASE_KEY_PASSWORD:-$RELEASE_KEYSTORE_PASSWORD}"
-          } >> "$GITHUB_ENV"
-          echo "release_signed=true" >> "$GITHUB_OUTPUT"
-          echo "Release key loaded: this build is signed for release."
-
-      # 2026-12-18: beta.54 crashed on the Web deck because the Vimeo logo used packed SVG arc
-      # flags ("003.501") that Android's PathParser can't read. This fails the run before building
-      # if any android:pathData in res/ would throw the same way.
-      - name: Verify vector drawable paths
-        run: python3 tools/check-vector-paths.py res
-
-      - name: Build (writes build/gen/R.java, build/*.apk, build/SHA256SUMS.txt)
-        # 2026-12-11: Podcast Index key for podcast search, from repo secrets. Optional: without
-        # them the app builds and says podcast search isn't set up.
-        env:
-          PODCASTINDEX_API_KEY: ${{ secrets.PODCASTINDEX_API_KEY }}
-          PODCASTINDEX_API_SECRET: ${{ secrets.PODCASTINDEX_API_SECRET }}
-        run: ./build-apk.sh
-
-      # 2026-12-12: Android App Bundle for Google Play ("Then build the aab."). bundletool is Google's
-      # Apache 2.0 tool, downloaded here at build time only; nothing of it goes into the app.
-      - name: Build app bundle (writes build/*.aab)
-        env:
-          BUNDLETOOL_VERSION: "1.18.3"
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/bundletool-all.jar" \
-            "https://github.com/google/bundletool/releases/download/${BUNDLETOOL_VERSION}/bundletool-all-${BUNDLETOOL_VERSION}.jar"
-          sha256sum "$RUNNER_TEMP/bundletool-all.jar"
-          BUNDLETOOL="$RUNNER_TEMP/bundletool-all.jar" ./tools/build-aab.sh
-
-      - name: Remove the decoded release key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/release.jks"
-
-      - name: Compile with all warnings
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
-          COMPILE_SDK="$(sed -n 's/^compileSdk=//p' app.properties | tail -n1)"
-          # 2026-12-13: library jars on the class path and --release 11, as in build-apk.sh. Old:
-          # javac --release 8 -Xlint:all -Xlint:-options -encoding UTF-8 \
-          #   -classpath "$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar" \
-          LIB_CP="$(paste -sd: .deps/libs/jars.txt)"
-          javac --release 11 -Xlint:all -Xlint:-options -encoding UTF-8 \
-            -classpath "$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar:$LIB_CP" \
-            -d build/lint $(find java build/gen -name '*.java' | sort)
-
-      - name: Verify README support matrix
-        run: ./tools/readme-versions.sh --check
-
-      # 2026-12-08: the in-app Licenses and credits screen shows res/raw copies of these files.
-      - name: Verify bundled license texts match LICENSE and NOTICE
-        run: |
-          cmp LICENSE res/raw/license_apache.txt
-          cmp NOTICE res/raw/notice.txt
-
-      # 2026-12-08: tests/org/json/*.java added to the javac list below. The SDK's android.jar
-      # only has stubs for org.json, so EqStore's JSON calls threw "Stub!" here (run #2) while
-      # passing locally. build/test comes first on the class path, so these test-only copies win.
-      # 2026-12-07: YouTubeStore.java, YouTubePlaylistSync.java and YouTubeUrls.java were dropped
-      # from the javac list below (moved to retired/youtube/ with the in-app YouTube player).
-      - name: Run unit test harness
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/android-sdk}}"
-          COMPILE_SDK="$(sed -n 's/^compileSdk=//p' app.properties | tail -n1)"
-          PLATFORM="$SDK_ROOT/platforms/android-$COMPILE_SDK/android.jar"
-          mkdir -p build/test
-          javac --release 8 -Xlint:-options -encoding UTF-8 -classpath "$PLATFORM" -d build/test \
-            java/com/buddyapps/kokerqualizer/EqStore.java \
-            java/com/buddyapps/kokerqualizer/LinkedBandDrag.java \
-            java/com/buddyapps/kokerqualizer/KokerLog.java \
-            java/com/buddyapps/kokerqualizer/AutoEqCatalog.java \
-            java/com/buddyapps/kokerqualizer/MeasurementAnalyzer.java \
-            java/com/buddyapps/kokerqualizer/AudioSessionGate.java \
-            java/com/buddyapps/kokerqualizer/KokerWork.java \
-            java/com/buddyapps/kokerqualizer/PlayerQueue.java \
-            java/com/buddyapps/kokerqualizer/PlaylistColumnLayout.java \
-            java/com/buddyapps/kokerqualizer/PlaylistSearch.java \
-            java/com/buddyapps/kokerqualizer/NoiseProfile.java \
-            tests/NoiseProfileTests.java \
-            tests/android/util/Base64.java tests/org/json/*.java tests/KokerUnitTests.java
-          # (old, before 2026-12-08: tests/android/util/Base64.java tests/KokerUnitTests.java)
-          java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.KokerUnitTests
-          javac --release 8 -encoding UTF-8 -classpath "build/test:$PLATFORM" -d build/test \
-            java/com/buddyapps/kokerqualizer/PodcastFeed.java \
-            java/com/buddyapps/kokerqualizer/PodcastDirectory.java tests/PodcastDirectoryTests.java
-          java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.PodcastDirectoryTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/TimelineDrag.java tests/TimelineDragTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.TimelineDragTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/PlayerStepPolicy.java tests/PlayerStepPolicyTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.PlayerStepPolicyTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/FolderPlaybackPolicy.java tests/FolderPlaybackPolicyTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.FolderPlaybackPolicyTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/ExternalSessionPolicy.java tests/ExternalSessionPolicyTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.ExternalSessionPolicyTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/SpectrumDisplaySensitivity.java tests/SpectrumDisplaySensitivityTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.SpectrumDisplaySensitivityTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/VolumeControlPolicy.java tests/VolumeControlPolicyTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.VolumeControlPolicyTests
-          javac --release 8 -classpath build/test -d build/test java/com/buddyapps/kokerqualizer/ExternalMediaVolume.java tests/ExternalMediaVolumeTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.ExternalMediaVolumeTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/PlayerPageGeometry.java tests/PlayerPageGeometryTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.PlayerPageGeometryTests
-          javac --release 8 -classpath build/test -d build/test tests/SelectorFrameGeometryTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.SelectorFrameGeometryTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/ActionRowWidths.java tests/ActionRowWidthsTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.ActionRowWidthsTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/RadioColumnLayout.java \
-            java/com/buddyapps/kokerqualizer/PlaylistColumnLayout.java tests/RadioColumnLayoutTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.RadioColumnLayoutTests
-          javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/RadioLogoPolicy.java tests/RadioLogoPolicyTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.RadioLogoPolicyTests
-          javac --release 8 -classpath "build/test:$PLATFORM" -d build/test \
-            java/com/buddyapps/kokerqualizer/RadioStarterDial.java tests/RadioStarterDialTests.java
-          java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.RadioStarterDialTests
-          java -cp "build/test:$PLATFORM" com.buddyapps.kokerqualizer.NoiseProfileTests
-
-      - name: Test review-access code verifier
-        run: |
-          javac --release 11 -d build/test java/com/buddyapps/kokerqualizer/ReviewAccess.java tests/ReviewAccessTests.java
-          java -cp build/test com.buddyapps.kokerqualizer.ReviewAccessTests
-
-      - name: Read version for release assets
-        id: version
-        run: printf 'name=%s\n' "$(sed -n 's/^versionName=//p' app.properties)" >> "$GITHUB_OUTPUT"
-
-      - name: Upload APK and checksum
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          # 2026-12-08 renamed; old: name: kokerqualizer-apk
-          name: audio-everything-pro-apk
-          # 2026-12-08: only the finished APK. build/*.apk also picked up build-apk.sh's unsigned
-          # in-between files base.apk and aligned.apk, so the zip held three APKs.
-          # old path line: build/*.apk
-          path: |
-            build/audio-everything-pro-*.apk
-            build/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 14
-
-      # 2026-12-12: the app bundle for the Play Console closed test upload.
-      - name: Upload app bundle
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: audio-everything-pro-aab
-          path: |
-            build/audio-everything-pro-*.aab
-            build/SHA256SUMS-aab.txt
-          if-no-files-found: error
-          retention-days: 14
-
-
-  attach-draft-assets:
-    if: github.event_name == 'workflow_dispatch' && inputs.attach_draft_assets
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_SIGNED: ${{ needs.build.outputs.release_signed }}
-      VERSION: ${{ needs.build.outputs.version }}
-    steps:
-      - name: Verify and attach signed draft assets
-        run: |
-          set -euo pipefail
-          test "$RELEASE_SIGNED" = true
-          tag="v$VERSION"
-          release="$(gh release view "$tag" --json isDraft,targetCommitish)"
-          jq -e --arg sha "$GITHUB_SHA" '.isDraft and .targetCommitish == $sha' <<< "$release"
-          gh run download "$GITHUB_RUN_ID" --name audio-everything-pro-apk --dir release
-          cd release
-          sha256sum -c SHA256SUMS.txt
-          gh release upload "$tag" "audio-everything-pro-$VERSION.apk" SHA256SUMS.txt
-
   visual-qa:
     if: inputs.visual_qa
-    needs: build
     permissions:
       contents: read
       actions: read
@@ -281,16 +26,20 @@ jobs:
       - name: Download and verify existing artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          APK_RUN_ID: ${{ github.run_id }}
+          APK_RUN_ID: '52224470735'
+          APK_HEAD: '00010e60eef7181d776399f7c3b96a39df2d0895'
+          APK_SHA256: '0f4d8f54286508c64431d4593eb07cd845c48ce12e8a2f256800be8afed1c18c'
         shell: bash
         run: |
           set -euo pipefail
           [[ "$APK_RUN_ID" =~ ^[0-9]+$ ]]
           mkdir -p smoke-apk smoke-results
-          printf '{"runId":"%s","headSha":"%s"}\n' "$APK_RUN_ID" "$GITHUB_SHA" > smoke-results/source-run.json
+          test "$(gh run view "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --json headSha -q .headSha)" = "$APK_HEAD"
+          printf '{"runId":"%s","headSha":"%s"}\n' "$APK_RUN_ID" "$APK_HEAD" > smoke-results/source-run.json
           gh run download "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --name audio-everything-pro-apk --dir smoke-apk
           (cd smoke-apk && sha256sum -c SHA256SUMS.txt)
           test "$(find smoke-apk -name '*.apk' | wc -l)" -eq 1
+          test "$(sha256sum "$(find smoke-apk -name '*.apk' -print -quit)" | cut -d' ' -f1)" = "$APK_SHA256"
 
       - name: Set up Android SDK and API 36 emulator
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
@@ -304,7 +53,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libpulse0
           sdkmanager --install "emulator" "system-images;android-36;google_apis;x86_64" "build-tools;36.0.0"
-          echo no | avdmanager create avd -n aepro-visual -k "system-images;android-36;google_apis;x86_64" -f
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/aepro-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
+          echo no | avdmanager create avd -n aepro-visual -k "system-images;android-36;google_apis;x86_64" -p "$ANDROID_AVD_HOME/aepro-visual.avd" -f
+          test -f "$ANDROID_AVD_HOME/aepro-visual.avd/config.ini"
+          if [ ! -f "$ANDROID_AVD_HOME/aepro-visual.ini" ]; then
+            printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-36\n' "$ANDROID_AVD_HOME/aepro-visual.avd" > "$ANDROID_AVD_HOME/aepro-visual.ini"
+          fi
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx aepro-visual
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
       - name: Boot and install exact APK
