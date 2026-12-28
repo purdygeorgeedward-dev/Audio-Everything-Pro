@@ -5,8 +5,8 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner-authorized change | 1.0.0 RC-11 (`versionCode` 121): Web handoff, adaptive analyzer and external slider/mute restored; 91 new checks plus existing volume tests pass, CI pending. |
-| Latest verified owner test build | 1.0.0 RC-10 (`versionCode` 120), [CI #96](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52181640075) signed APK and AAB build job passed; visual smoke incomplete. |
+| Latest owner-authorized change | 1.0.0 RC-11 (`versionCode` 121): Web handoff, adaptive analyzer and external slider/mute restored; 91 new checks plus existing volume tests passed in CI. |
+| Latest verified owner test build | 1.0.0 RC-11 (`versionCode` 121), [CI #98](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52224470735) signed APK and AAB build job passed; visual smoke running and Galaxy A26 checks pending. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.36 (`versionCode` 83), built 2026-12-14 from `a72a380` | -->
