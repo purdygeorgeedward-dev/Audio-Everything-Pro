@@ -247,8 +247,9 @@ final class ProPages {
         //         }
         //     }
         // }
-        // Use only the Android stream appropriate to the public audio mode. The hardware keys'
-        // OEM/private routing isn't exposed; never substitute EQ trim for a refused system change.
+        // Restore the owner's pre-119 media knob compensation and continuous gesture.
+        // Call volume remains a real system stream and is never routed through music EQ trim.
+        private final VolumeControlPolicy.KnobCompensation knobCompensation = new VolumeControlPolicy.KnobCompensation();
         private int dragStream = -1;
         private final android.os.Handler volumeHandler = new android.os.Handler(android.os.Looper.getMainLooper());
         private boolean volumeWatchRunning;
@@ -272,24 +273,58 @@ final class ProPages {
             try {
                 int stream = activeVolumeStream();
                 if (dragStream < 0) dragStream = stream;
-                // A call may start/end midway through a turn. Don't write the new stream using
-                // the previous stream's gesture.
-                if (stream == dragStream && !am.isVolumeFixed()) {
-                    int min = am.getStreamMinVolume(stream);
-                    int max = am.getStreamMaxVolume(stream);
-                    int target = VolumeControlPolicy.index(v, min, max);
-                    if (max > min && (am.getStreamVolume(stream) != target
-                            || (target > min && am.isStreamMute(stream)))) {
-                        am.setStreamVolume(stream, target, 0);
+                // Do not apply a previous stream's gesture if a call starts or ends mid-turn.
+                if (stream != dragStream) {
+                    clearKnobCompensation();
+                    return;
+                }
+                int min = am.getStreamMinVolume(stream);
+                int max = am.getStreamMaxVolume(stream);
+                int target = VolumeControlPolicy.index(v, min, max);
+                if (max > min && !am.isVolumeFixed()) {
+                    try {
+                        if (am.getStreamVolume(stream) != target
+                                || (target > min && am.isStreamMute(stream))) {
+                            am.setStreamVolume(stream, target, 0);
+                        }
+                    } catch (SecurityException ex) {
+                        if (snap && stream != AudioManager.STREAM_MUSIC)
+                            KokerStatus.show(ctx, R.string.pro_volume_refused);
                     }
                 }
+                // Same existing gain law and limits as build 118. It compensates the actual
+                // media index Android retained, not fractional steps of the hardware stream.
+                if (stream == AudioManager.STREAM_MUSIC && max > min) {
+                    int kept = am.getStreamVolume(stream);
+                    boolean muted = am.isStreamMute(stream);
+                    float trim = muted ? 0f : EqStore.knobTrimDb(target, kept, max);
+                    knobCompensation.remember(v, kept, min, max, trim);
+                    EqEngine.get(ctx).setVolumeTrimDb(trim);
+                } else {
+                    clearKnobCompensation();
+                }
+                if (!snap) {
+                    // Like build 118: the pointer and number follow the hand continuously.
+                    int pct = Math.round(VolumeControlPolicy.clampGain(v) * 100f);
+                    readout.setText(pctText(pct));
+                    readout.setContentDescription(ctx.getString(R.string.pro_volume_readout, pct));
+                }
             } catch (RuntimeException ex) {
+                clearKnobCompensation();
                 if (snap) KokerStatus.show(ctx, R.string.pro_volume_refused);
             } finally {
-                if (snap) dragStream = -1;
-                readKnobFromSystem();
-                if (snap) volumeHandler.postDelayed(this::syncKnobFromSystem, 400);
+                if (snap) {
+                    dragStream = -1;
+                    readKnobFromSystem();
+                    volumeHandler.postDelayed(this::syncKnobFromSystem, 400);
+                }
             }
+        }
+
+        private void clearKnobCompensation() {
+            knobCompensation.clear();
+            EqEngine engine = EqEngine.get(ctx);
+            if (engine.getVolumeTrimDb() != 0f) engine.setVolumeTrimDb(0f);
         }
 
         void startVolumeWatch() {
@@ -317,7 +352,7 @@ final class ProPages {
             }
         }
 
-        /** System-key updates use actual volume, not requested volume or synthetic gain. */
+        /** External changes cancel the old knob compensation and follow the system. */
         private int syncKnobFromSystem() {
             if (knob == null || knob.isDragging()) return -1;
             return readKnobFromSystem();
@@ -329,8 +364,14 @@ final class ProPages {
                 int stream = activeVolumeStream();
                 int min = am.getStreamMinVolume(stream), max = am.getStreamMaxVolume(stream);
                 int current = am.getStreamVolume(stream);
-                float fraction = VolumeControlPolicy.fraction(current, min, max, am.isStreamMute(stream));
-                boolean adjustable = !am.isVolumeFixed() && max > min;
+                boolean muted = am.isStreamMute(stream);
+                boolean media = stream == AudioManager.STREAM_MUSIC;
+                boolean compensated = media && knobCompensation.matches(current, min, max, muted);
+                if (!compensated) clearKnobCompensation();
+                float fraction = compensated ? knobCompensation.requested()
+                        : VolumeControlPolicy.fraction(current, min, max, muted);
+                // A limited media route can still use the original bounded EQ compensation.
+                boolean adjustable = max > min && (media || !am.isVolumeFixed());
                 if (!knob.isDragging()) knob.setEnabled(adjustable);
                 knob.setAccessibilityStep(min, max);
                 knob.setReadbackValue(fraction);
@@ -341,6 +382,7 @@ final class ProPages {
                         ? R.string.pro_communication_volume : R.string.pro_volume));
                 return pct;
             } catch (RuntimeException ex) {
+                clearKnobCompensation();
                 if (!knob.isDragging()) knob.setEnabled(false);
                 readout.setText("—");
                 return -1;

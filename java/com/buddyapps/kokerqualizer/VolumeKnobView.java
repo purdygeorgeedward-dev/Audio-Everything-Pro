@@ -64,7 +64,7 @@ class VolumeKnobView extends View {
         accessibilityStep = max > min ? 1f / (max - min) : 1f;
     }
 
-    /** Display the actual system index even while the user's continuous request accumulates. */
+    /** Set the retained system/compensated value after the gesture. */
     void setReadbackValue(float v) {
         v = Math.max(0f, Math.min(1f, v));
         if (Math.abs(v - value) < 0.0005f) return;
@@ -130,6 +130,8 @@ class VolumeKnobView extends View {
                 float nv = KnobRotation.adjust(dragValue, 0f, 1f, delta);
                 if (nv != dragValue) {
                     dragValue = nv;
+                    value = nv;
+                    invalidate();
                     if (listener != null) listener.onKnobChanging(dragValue);
                 }
                 return true;
