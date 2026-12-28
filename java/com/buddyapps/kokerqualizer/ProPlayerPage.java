@@ -152,6 +152,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean visible;
     private boolean externalPlayback;
     private boolean preferLocalPlayback;
+    private int externalAudioOpenGeneration;
     private boolean showingExternalPlayback;
     private MediaSession.Token shownExternalSession;
     private ExternalSessionPolicy.Snapshot shownExternalSnapshot;
@@ -3781,6 +3782,39 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         else loadFolders(ask == ASK_FOLDERS);
     }
 
+    /**
+     * An explicit Open with action starts a single local track, without rewriting the saved playlist.
+     * The URI grant belongs to this task; don't persist the URI in the playlist or copy the file.
+     */
+    void onExternalAudioOpened(final Uri uri, final String requestedMime) {
+        final int generation = ++externalAudioOpenGeneration;
+        io.execute(() -> {
+            PlayerQueue.Track loaded = null;
+            try {
+                String providerMime = ctx.getContentResolver().getType(uri);
+                if (ExternalAudioOpenPolicy.acceptsResolvedType(requestedMime, providerMime)) {
+                    // Confirm the user-shared URI can be read before changing the active player.
+                    try (android.content.res.AssetFileDescriptor descriptor =
+                                 ctx.getContentResolver().openAssetFileDescriptor(uri, "r")) {
+                        if (descriptor != null) loaded = PlayerLibrary.fromDocument(ctx, uri);
+                    }
+                }
+            } catch (Exception ignored) { /* a revoked grant, missing file or unsupported provider */ }
+            final PlayerQueue.Track track = loaded;
+            main.post(() -> {
+                if (generation != externalAudioOpenGeneration || c.act.isFinishing()
+                        || c.act.isDestroyed() || !ProSubscription.get(ctx).hasAccess()) return;
+                if (track == null) { hint(R.string.player_error_track); return; }
+                // Leave any Web/external selection before routing transport to this local file.
+                if (ps.subTab != PlayerStore.SUB_FOLDERS) selectSub(PlayerStore.SUB_FOLDERS);
+                externalPlayback = false;
+                preferLocalPlayback = true;
+                engine.playFolder(java.util.Collections.singletonList(track), 0);
+                showNowPlaying();
+            });
+        });
+    }
+
     void onAudioPicked(final List<Uri> uris) {
         if (uris == null || uris.isEmpty()) return;
         io.execute(() -> {
@@ -3816,6 +3850,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     void destroy() {
+        ++externalAudioOpenGeneration;
         if (butterchurn != null) butterchurn.dismiss();
         if (playlistSearchDialog != null) playlistSearchDialog.dismiss();
         podcasts.destroy();

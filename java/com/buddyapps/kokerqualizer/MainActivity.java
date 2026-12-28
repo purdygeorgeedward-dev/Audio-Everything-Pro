@@ -68,6 +68,12 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     static final String EXTRA_OPEN_PLAYER = "com.buddyapps.kokerqualizer.OPEN_PLAYER";
     private static final int REQ_MUSIC_PERM = 104;
     private static final int REQ_PICK_AUDIO = 205;
+    // A file-manager Open with request waits for our normal access gate and resumed UI.
+    private Uri pendingOpenedAudio;
+    private String pendingOpenedAudioType;
+    private boolean audioOpenResumed;
+    private final ProSubscription.Listener audioOpenAccessListener =
+            () -> runOnUiThread(this::dispatchPendingAudioOpen);
     private LinearLayout legacyCol;
     private TextView advancedBack;
     private boolean advancedShown = false;
@@ -211,11 +217,15 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
         refreshAllUi(false);
         // 2026-12-07: in-app YouTube player removed (YouTube developer policies; equalizer only).
         // ytCtrl.initializePlaybackAndBridge();
-        handlePlayerIntent(getIntent());
+        // Do not replay an already consumed ACTION_VIEW when Android restores the activity.
+        Intent launch = getIntent();
+        if (launch != null && (savedInstanceState == null || !Intent.ACTION_VIEW.equals(launch.getAction())))
+            handlePlayerIntent(launch);
         // 2026-12-13: Google Play subscription: connect and ask Play for this account's subscription.
         ProSubscription.get(this).start();
         // 2026-12-13: all or nothing (owner): the whole app needs the subscription.
         paywall = ProPaywall.attach(this);
+        ProSubscription.get(this).addListener(audioOpenAccessListener);
     }
 
     /** 2026-12-13: covers the app while there's no subscription; see ProPaywall. */
@@ -233,10 +243,55 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     }
 
     private void handlePlayerIntent(Intent intent) {
-        if (intent == null || !intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false) || proCtrl == null) return;
+        if (intent == null || proCtrl == null) return;
+        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+            Uri uri = intent.getData();
+            String mime = intent.getType();
+            pendingOpenedAudio = null;
+            pendingOpenedAudioType = null;
+            // Only accept the specific readable content URI shared by the calling app.
+            // A sender may also choose an existing MediaStore audio row that our user has
+            // already granted library access to. No file:// paths, web links or extras.
+            if (!ExternalAudioOpenPolicy.acceptsRequest(uri == null ? null : uri.getScheme(),
+                    uri == null ? null : uri.getAuthority(), mime, true)) {
+                KokerStatus.show(this, R.string.player_error_track);
+                return;
+            }
+            boolean grant = false;
+            try {
+                grant = (intent.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0
+                        && checkUriPermission(uri, android.os.Process.myPid(), android.os.Process.myUid(),
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION) == PackageManager.PERMISSION_GRANTED;
+            } catch (RuntimeException ignored) { /* an invalid or revoked grant */ }
+            boolean libraryRow = PlayerLibrary.hasPermission(this)
+                    && ExternalAudioOpenPolicy.isMediaStoreAudio(uri.getScheme(),
+                    uri.getAuthority(), uri.getPathSegments());
+            if (!grant && !libraryRow) {
+                KokerStatus.show(this, R.string.player_error_track);
+                return;
+            }
+            pendingOpenedAudio = uri;
+            pendingOpenedAudioType = mime;
+            dispatchPendingAudioOpen();
+            return;
+        }
+        if (!intent.getBooleanExtra(EXTRA_OPEN_PLAYER, false)) return;
         intent.removeExtra(EXTRA_OPEN_PLAYER);
         if (advancedShown) setAdvancedShown(false);
         proCtrl.openPlayer();
+    }
+
+    private void dispatchPendingAudioOpen() {
+        if (!audioOpenResumed || pendingOpenedAudio == null || proCtrl == null
+                || paywall == null || !ProSubscription.get(this).hasAccess()
+                || isFinishing() || isDestroyed()) return;
+        Uri uri = pendingOpenedAudio;
+        String mime = pendingOpenedAudioType;
+        pendingOpenedAudio = null;
+        pendingOpenedAudioType = null;
+        if (advancedShown) setAdvancedShown(false);
+        proCtrl.openPlayer();
+        proCtrl.onExternalAudioOpened(uri, mime);
     }
 
     private void requestMusicPermission() {
@@ -476,11 +531,14 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     @Override
     protected void onPostResume() {
         super.onPostResume();
+        audioOpenResumed = true;
+        dispatchPendingAudioOpen();
         NoiseAlignmentDialog.onResume(this);
     }
 
     @Override
     protected void onPause() {
+        audioOpenResumed = false;
         super.onPause();
         LoudspeakerEngine.get(this).stop(); // 2026-12-11: mic never stays live off screen
         NoiseAlignmentDialog.onPause(this); // experimental audio and mic stop outside the foreground
@@ -512,6 +570,7 @@ public class MainActivity extends Activity implements DrawerPanels.Host {
     protected void onDestroy() {
         // 2026-12-15: onCreate stopped early to show the crash report; nothing else was set up.
         if (crashReportShown) { super.onDestroy(); return; }
+        ProSubscription.get(this).removeListener(audioOpenAccessListener);
         if (paywall != null) paywall.detach();
         stateRefreshHandler.removeCallbacks(stateRefreshTask);
         stateRefreshHandler.removeCallbacks(playAudioCheckTask);

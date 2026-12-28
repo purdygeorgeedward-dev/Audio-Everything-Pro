@@ -436,6 +436,10 @@ class ProUiController {
 
     void onAudioPicked(java.util.List<android.net.Uri> uris) { if (playerPage != null) playerPage.onAudioPicked(uris); }
 
+    void onExternalAudioOpened(android.net.Uri uri, String mime) {
+        if (playerPage != null) playerPage.onExternalAudioOpened(uri, mime);
+    }
+
     // 2026-12-08: also stop the Volume page's volume watch.
     // void destroy() { if (playerPage != null) playerPage.destroy(); }
     void destroy() {
