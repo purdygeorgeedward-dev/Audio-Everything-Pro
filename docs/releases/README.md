@@ -2,12 +2,14 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [RC-9 (code 119), CI #95](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52161202236). Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
+**Latest verified build job:** [RC-10 (code 120), CI #96](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52181640075); signed packaging passed, visual smoke not completed. Public GitHub releases are source-only; see the [release procedure](../RELEASING.md).
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0 RC-11](v1.0.0-rc11.md) | 121 | `dot/aepro-next-fixes` | Web media-session handoff and matching controls. | CI pending |
+| [1.0.0 RC-10](v1.0.0-rc10.md) | 120 | `dot/aepro-next-fixes` | Both orientation selector actions and border fixes. | [CI #96 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52181640075); visual smoke incomplete |
 | [1.0.0 RC-9](v1.0.0-rc9.md) | 119 | `dot/aepro-next-fixes` | Device volume readback, independent source gain, Folder playback, compact selectors. | [CI #95 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52161202236) |
 | [1.0.0 RC-8](v1.0.0-rc8.md) | 118 | `dot/aepro-next-fixes` | Resizable Radio columns, left-shifted star, logo transfer limit and preload/retry. | [CI #93 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52117190843); [prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc8) |
 | [1.0.0 RC-7](v1.0.0-rc7.md) | 117 | `dot/aepro-next-fixes` | Single Player mode row, Earbuds, linked-band default, prompt cleanup. | [CI #92 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/51919986167); [prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc7) |

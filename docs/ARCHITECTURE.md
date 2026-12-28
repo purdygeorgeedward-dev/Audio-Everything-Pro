@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## RC-11 external Web source handoff (2026-12-27)
+
+The Web deck captures existing media-session snapshots before a shortcut launch. ProPlayerPage only adopts fresh playback or changed track metadata, using ExternalSessionPolicy through KokerMediaListenerService; the previous unchanged session cannot masquerade as the new source. An adopted token remains available for paused/stopped controls, and commands revalidate both token and displayed track before dispatch. The existing neutral waiting state handles unavailable metadata; Android browser notification data is the visibility boundary. General/local EQ selection is unchanged.
+
 ## RC-8 radio artwork and columns (2026-12-27)
 
 RadioLogoPolicy bounds network image transfer to 1 MiB, independently of the existing 512 px decoded size, 128 KiB disk entry and 16 MiB disk cache limits. RadioDirectory starts a separate curated-starter preload on opening Radio, before directory refresh; failed starter images receive another bounded pass. Selected station artwork uses PlayerEngine's artwork worker, not stream startup's I/O worker, with two delayed retries and the existing generation guard. Preserve exact publisher URLs. RadioColumnLayout governs the two draggable list dividers independently of Playlist/Folders.

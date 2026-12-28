@@ -40,6 +40,7 @@ import java.util.List;
 /** The Web selector, not a player or an embedded browser. */
 final class ProWebDeck {
     private final Activity activity;
+    private final java.util.function.BiConsumer<String, List<ExternalSessionPolicy.Snapshot>> onOpened;
     private final LinearLayout view;
     private final TextView access;
     private final SiteGrid grid;
@@ -49,8 +50,10 @@ final class ProWebDeck {
     private int accent;
     private String query = "";
 
-    ProWebDeck(Activity activity, int accent, Runnable openMediaAccess) {
+    ProWebDeck(Activity activity, int accent, Runnable openMediaAccess,
+               java.util.function.BiConsumer<String, List<ExternalSessionPolicy.Snapshot>> onOpened) {
         this.activity = activity;
+        this.onOpened = onOpened;
         this.accent = accent;
         icons = new WebDeckIcons(activity);
         view = ProPages.column(activity);
@@ -164,6 +167,7 @@ final class ProWebDeck {
     private int dp(int size) { return ProTheme.dpi(activity, size); }
 
     private void open(String url) {
+        List<ExternalSessionPolicy.Snapshot> before = KokerMediaListenerService.externalSnapshots(activity);
         Intent link = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE);
         try {
             // Resolve a reserved test hostname locally (no network request) so YouTube and other
@@ -175,6 +179,7 @@ final class ProWebDeck {
                 link.setPackage(browser.activityInfo.packageName);
                 try {
                     activity.startActivity(link);
+                    onOpened.accept(url, before);
                     return;
                 } catch (ActivityNotFoundException ignored) {
                     link.setPackage(null);
@@ -183,6 +188,7 @@ final class ProWebDeck {
             // No resolvable browser default: ask Android to resolve only browser activities.
             link.setSelector(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER));
             activity.startActivity(link);
+            onOpened.accept(url, before);
         } catch (ActivityNotFoundException | SecurityException e) {
             KokerStatus.show(activity, R.string.web_deck_no_browser);
         }

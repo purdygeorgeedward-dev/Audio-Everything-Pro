@@ -1,0 +1,14 @@
+# Web source handoff — December 27, 2026 MST
+
+Owner reported Suno artwork/player remained after launching YouTube Music from the Web list and starting a track. Approved the focused source-handoff fix and regression tests.
+
+Confirmed source weakness in build 120: Web shortcut launch did not record the previous sessions or track; session selection took the first playing/buffering entry and then fell back to paused/stopped entries, even if stale. Play/pause/stop and seeking resolved a controller independently from the displayed one. A browser can publish the same package and session token for successive sites, so a package-only switch is not sufficient. The Galaxy's actual session events were not captured.
+
+Changes:
+- Each successful Web shortcut open starts from a snapshot of the existing sessions. Unchanged previous-source metadata is not accepted as a new source; the existing neutral waiting state appears until fresh session or metadata evidence arrives. No provider title or artwork is invented. The adopted session stays usable when paused/stopped; stale competitors remain excluded unless their playback or track evidence changes. Reopening the same shortcut retains the adoption.
+- Actual playing outranks buffering, paused and inactive. When multiple external sessions report playing, observed playback starts break ties; Android's media-key target and priority order provide fallback evidence. A dead session does not suppress others. The pre-existing general/local EQ selection path is preserved.
+- Title, artwork, time and supported controls refresh from the selected session; a control cannot be directed to a different token or changed track from the one displayed. If the session changed before a tap, refresh instead of sending the command to the wrong source. No local timeline overwrites an unfocused external panel.
+- No changes to web destinations, graphics, equalizer, source gain, local playback or layout. All web sites still open using the existing browser intent.
+- A browser/website that does not expose changed Android media-session metadata cannot be identified independently by AEPro. The app must not present the previous track as the new source. See Android MediaSessionManager and Chrome Media Session API documentation.
+
+Verification: 27 session-handoff policy cases and 11 entry-point source checks passed in Java source-mode tests; CI registers the suite. Android compilation/packaging and the actual Suno → YouTube Music → Suno test on the Galaxy A26 remain separate gates. Verify same-browser token reuse, changed title/art/timeline, play/pause, seek/skip where supported, no stale old controls, switching to other web players, local file/radio/podcast regression, portrait and landscape. For a source whose website does not publish metadata, the neutral waiting state is expected; verify the Android media notification before attributing that to AEPro.

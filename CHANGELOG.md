@@ -7,6 +7,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-11 / code 121] - 2026-12-27
+
+- Follow fresh Android media-session playback and track metadata when switching Web destinations, including reuse of a browser session.
+- Prevent stale artwork and commands targeting a different session or track from the display. Preserve pause/resume on the adopted source and show the existing waiting state when new metadata is unavailable.
+- Add 38 persistent external-session policy and integration-source regression checks.
+
 ## [1.0.0 RC-10 / code 120] - 2026-12-27
 
 - Keep all six Player mode buttons visible and accessible in portrait and landscape; preserve one shared navigation row.

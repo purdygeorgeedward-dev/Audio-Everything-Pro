@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-11 Web source acceptance checks
+
+38 external-session policy and source-wiring checks pass locally and are registered in CI. Use the owner's Galaxy A26: play Suno, open YouTube Music from Web, start a track, return to Now Playing, verify title/artwork/timeline and transport follow the actual playing track. Pause and resume, then switch back. Repeat across two browser destinations sharing one Android session and between separate apps. Compare Android's media notification if a site does not supply new metadata. Verify portrait and landscape, local files, radio, podcasts and existing EQ controls. See [handoff investigation](dev-log/2026-12-27-web-source-handoff.md).
+
 ## RC-7 device acceptance checks
 
 Before release, run the [regression checklist](AEPRO_REGRESSION_CHECKLIST.md). The local Player geometry/source suite passed 477 assertions. Verify the six mode buttons are one physical row at every intermediate page scroll position; tapping each aligns the row at top with its selector, including Podcast and return routes. Confirm the selector bottom toolbar is reachable, the chevron returns to Now Playing, and fullscreen/Done and orientation changes keep alignment. Check 1 dp spacing, exact Earbuds 10-band curve, existing factory/custom curves unchanged, Link enabled on first install but explicit off retained after upgrade, and removed redundant podcast hints with actionable error states preserved. CI tests augment, not replace, phone checks.

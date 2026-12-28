@@ -154,6 +154,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean preferLocalPlayback;
     private boolean showingExternalPlayback;
     private MediaSession.Token shownExternalSession;
+    private ExternalSessionPolicy.Snapshot shownExternalSnapshot;
+    private List<ExternalSessionPolicy.Snapshot> webHandoff;
+    private String requestedWebShortcut;
+    private MediaSession.Token adoptedWebSession;
     // 2026-12-12: the other app's track length (ms, 0 when it reports none) and whether it can seek.
     private long externalDurMs;
     private boolean externalCanSeek;
@@ -193,7 +197,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             if (root.hasWindowFocus() && (showingExternalPlayback || !engine.isPlaying()
                     || ps.subTab == PlayerStore.SUB_WEB)) syncNow();
             else {
-                updateTime();
+                // An unfocused external player must not get the local player's timeline.
+                if (!showingExternalPlayback) updateTime();
                 syncMediaVolumeSlider();
             }
             updateTempoLine();  // 2026-12-15: live BPM shows up as soon as a steady beat is heard
@@ -247,7 +252,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         content.addView(podcasts.view(), match());
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
-        webDeck = new ProWebDeck(c.act, accent, this::openMediaAccessSettings);
+        webDeck = new ProWebDeck(c.act, accent, this::openMediaAccessSettings, this::onWebShortcutOpened);
         webBox = webDeck.view();
         content.addView(webBox, match());
 
@@ -1923,6 +1928,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void selectSub(int i) {
+        if (i != PlayerStore.SUB_WEB) {
+            webHandoff = null;
+            requestedWebShortcut = null;
+            adoptedWebSession = null;
+        }
         pendingFolderSelectionKey = null;
         hideCoverView();  // 2026-12-12
         hideKeyboard();
@@ -3172,6 +3182,23 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         }
     }
 
+    /** Keep the actual source separate from the URL that the user just opened. */
+    private void onWebShortcutOpened(String url, List<ExternalSessionPolicy.Snapshot> before) {
+        if (!url.equals(requestedWebShortcut) || webHandoff == null) {
+            webHandoff = new ArrayList<>(before);
+            adoptedWebSession = null;
+            // Keep the previously displayed session as evidence even if the OS query raced.
+            if (shownExternalSnapshot != null) {
+                boolean found = false;
+                for (ExternalSessionPolicy.Snapshot old : webHandoff)
+                    if (shownExternalSnapshot.token.equals(old.token)) { found = true; break; }
+                if (!found) webHandoff.add(shownExternalSnapshot);
+            }
+        }
+        requestedWebShortcut = url;
+        syncNow();
+    }
+
     private void syncNow() {
         if (small == null) return;
         if (engine.consumeExternalHandoff()) {
@@ -3190,9 +3217,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // 2026-12-13: Web mode shows another app even while the built-in player plays, and takes it in
         // any state it reports (playing, paused, stopped or none).
         boolean web = ps.subTab == PlayerStore.SUB_WEB;
-        MediaController external = web ? KokerMediaListenerService.getExternalController(ctx)
+        MediaController external = web ? KokerMediaListenerService.getExternalController(ctx, webHandoff, adoptedWebSession)
                 : localActive || keepFolderPlaybackLocal() ? null : KokerMediaListenerService.getActiveController(ctx, true);
         if (web) {
+            if (webHandoff != null && external != null) {
+                // Keep the launch baseline: a stale old session must not win again on pause.
+                // The adopted session itself remains controllable while paused or stopped.
+                adoptedWebSession = external.getSessionToken();
+            }
             webDeck.setPlaybackSource(external == null ? null : appLabel(external.getPackageName()),
                     KokerMediaListenerService.hasMediaAccess(ctx));
         }
@@ -3231,6 +3263,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             return;
         }
         shownExternalSession = null;
+        shownExternalSnapshot = null;
         PlayerQueue.Track t = engine.current();
         // syncCompactPlaylist(t == null ? null : t.title, st == PlayerEngine.PLAYING);
         syncCompactPlaylist(t == null ? null : t.title,
@@ -3315,11 +3348,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             return;
         }
 
-        MediaSession.Token session = shownExternalSession;
-        if (session == null) return;
-        MediaController controller = null;
+        MediaController controller = controllerForShownSession();
+        if (controller == null) return;
         try {
-            controller = new MediaController(ctx, session);
             PlaybackState state = controller.getPlaybackState();
             long action = forward ? PlaybackState.ACTION_SKIP_TO_NEXT : PlaybackState.ACTION_SKIP_TO_PREVIOUS;
             if (state == null || (state.getActions() & action) == 0) return;
@@ -3345,6 +3376,25 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return Math.max(0L, position);
     }
 
+    private MediaController controllerForShownSession() {
+        if (shownExternalSession == null) { syncNow(); return null; }
+        MediaController current = ps.subTab == PlayerStore.SUB_WEB
+                ? KokerMediaListenerService.getExternalController(ctx, webHandoff, adoptedWebSession)
+                : KokerMediaListenerService.getActiveController(ctx, true);
+        if (current != null) {
+            try {
+                if (shownExternalSession.equals(current.getSessionToken())) {
+                    ExternalSessionPolicy.Snapshot fresh = KokerMediaListenerService.snapshot(current);
+                    if (fresh != null && shownExternalSnapshot != null
+                            && java.util.Objects.equals(fresh.track, shownExternalSnapshot.track)) return current;
+                }
+            } catch (RuntimeException ignored) {}
+            KokerMediaListenerService.release(current);
+        }
+        syncNow();
+        return null;
+    }
+
     private void transport(long action, Runnable local) {
         boolean webTrackStep = ps.subTab == PlayerStore.SUB_WEB
                 && (action == PlaybackState.ACTION_SKIP_TO_PREVIOUS || action == PlaybackState.ACTION_SKIP_TO_NEXT);
@@ -3356,9 +3406,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
         // 2026-12-14: the same session the panel shows; in Web mode that may be paused or stopped
         // ("Web player does not appear to be able to control playback any more.").
-        MediaController controller = ps.subTab == PlayerStore.SUB_WEB
-                ? KokerMediaListenerService.getExternalController(ctx)
-                : KokerMediaListenerService.getActiveController(ctx, true);
+        MediaController controller = controllerForShownSession();
         try {
             // Stop must also silence any local player left running behind this panel.
             if (action == PlaybackState.ACTION_STOP) local.run();
@@ -3395,11 +3443,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     private void syncExternalPlayback(MediaController controller) {
         shownExternalSession = null;
+        shownExternalSnapshot = null;
         try {
             MediaMetadata metadata = controller == null ? null : controller.getMetadata();
             PlaybackState state = controller == null ? null : controller.getPlaybackState();
             long actions = state == null ? 0 : state.getActions();
-            if (state != null) shownExternalSession = controller.getSessionToken();
+            if (state != null) {
+                shownExternalSession = controller.getSessionToken();
+                shownExternalSnapshot = KokerMediaListenerService.snapshot(controller);
+            }
             CharSequence title = metadata == null ? null : metadata.getDescription().getTitle();
             CharSequence artist = metadata == null ? null : metadata.getDescription().getSubtitle();
             Bitmap art = metadata == null ? null : metadata.getDescription().getIconBitmap();
@@ -3428,7 +3480,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 tempoTrack("ext:" + controller_key(controller, title), null);
                 tempoBase = s(R.string.player_external_controls);
                 tempoExternal = true;
-                n.format.setText(withTempo(tempoBase));
+                if (controller == null) tempoActive = false;
+                n.format.setText(controller == null ? tempoBase : withTempo(tempoBase));
                 // n.time.setText("");
                 // n.timeEnd.setText("");
                 // n.seek.setLive(false);
@@ -3473,6 +3526,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             syncMediaVolumeSlider();
         } catch (RuntimeException e) {
             KokerLog.w("Player", "External media session unavailable", e);
+            if (controller != null) syncExternalPlayback(null);
         } finally {
             KokerMediaListenerService.release(controller);
         }
@@ -3599,9 +3653,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     /** 2026-12-12: moves the other app's playback to {@code ms}. */
     private void seekExternal(long ms) {
-        MediaController controller = KokerMediaListenerService.getActiveController(ctx, true);
+        MediaController controller = controllerForShownSession();
         try {
-            if (controller != null) controller.getTransportControls().seekTo(ms);
+            PlaybackState state = controller == null ? null : controller.getPlaybackState();
+            if (state != null && (state.getActions() & PlaybackState.ACTION_SEEK_TO) != 0)
+                controller.getTransportControls().seekTo(ms);
         } catch (RuntimeException e) {
             KokerLog.w("Player", "External media session unavailable", e);
         } finally {

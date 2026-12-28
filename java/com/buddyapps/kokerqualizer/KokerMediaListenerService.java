@@ -19,12 +19,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class KokerMediaListenerService extends NotificationListenerService {
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     private MediaSessionManager sessionManager;
     private boolean destroyed;
+    private boolean initialSessionSnapshot;
+    // Observed transitions, not polling time or track-position updates.
+    private static final Map<MediaSession.Token, Long> STARTED = new ConcurrentHashMap<>();
     private final Map<MediaSession.Token, WatchedSession> externalSessions = new HashMap<>();
     private final MediaSessionManager.OnActiveSessionsChangedListener sessionsListener =
             this::updateWatchedSessions;
@@ -39,7 +43,9 @@ public class KokerMediaListenerService extends NotificationListenerService {
                 if (sessionManager == null) return;
                 ComponentName component = new ComponentName(this, KokerMediaListenerService.class);
                 sessionManager.addOnActiveSessionsChangedListener(sessionsListener, component, MAIN_HANDLER);
-                updateWatchedSessions(sessionManager.getActiveSessions(component));
+                initialSessionSnapshot = true;
+                try { updateWatchedSessions(sessionManager.getActiveSessions(component)); }
+                finally { initialSessionSnapshot = false; }
             } catch (RuntimeException ignored) {
                 clearWatchedSessions();
             }
@@ -65,6 +71,7 @@ public class KokerMediaListenerService extends NotificationListenerService {
         }
         for (WatchedSession watched : externalSessions.values()) watched.close();
         externalSessions.clear();
+        STARTED.clear();
     }
 
     private void updateWatchedSessions(List<MediaController> controllers) {
@@ -104,6 +111,9 @@ public class KokerMediaListenerService extends NotificationListenerService {
 
         @Override public void onPlaybackStateChanged(PlaybackState state) {
             if (externalSessions.get(controller.getSessionToken()) != this) return;
+            // Read current state rather than allowing a queued stale callback to win.
+            try { state = controller.getPlaybackState(); }
+            catch (RuntimeException ignored) { return; }
             boolean nowPlaying = isPlaying(state);
             if (nowPlaying && !playing) {
                 // Compare against current state so an already queued callback cannot undo
@@ -114,6 +124,10 @@ public class KokerMediaListenerService extends NotificationListenerService {
                     return;
                 }
                 playing = true;
+                if (!initialSessionSnapshot) {
+                    long when = state.getLastPositionUpdateTime();
+                    STARTED.put(controller.getSessionToken(), when > 0 ? when : SystemClock.elapsedRealtime());
+                }
                 PlayerEngine local = PlayerEngine.peek();
                 if (local != null) local.onExternalPlaybackStarted();
             } else {
@@ -126,6 +140,7 @@ public class KokerMediaListenerService extends NotificationListenerService {
         }
 
         void close() {
+            STARTED.remove(controller.getSessionToken());
             try { controller.unregisterCallback(this); }
             catch (RuntimeException ignored) {}
             release(controller);
@@ -200,6 +215,117 @@ public class KokerMediaListenerService extends NotificationListenerService {
     }
 
     static MediaController getActiveController(Context ctx, boolean externalOnly) {
+        // Keep the system-wide/local EQ selection path unchanged; only the external player
+        // opts into the new Web handoff ranking.
+        if (!externalOnly) return getGeneralController(ctx);
+        return selectController(ctx, true, false, null, null);
+    }
+
+    private static MediaController getGeneralController(Context ctx) {
+        if (!hasMediaAccess(ctx)) return null;
+        List<MediaController> list = null;
+        MediaController selected = null;
+        try {
+            MediaSessionManager mgr = ctx.getSystemService(MediaSessionManager.class);
+            if (mgr == null) return null;
+            list = mgr.getActiveSessions(new ComponentName(ctx, KokerMediaListenerService.class));
+            if (list == null || list.isEmpty()) return null;
+            for (MediaController mc : list) {
+                PlaybackState state = mc.getPlaybackState();
+                if (state != null && (state.getState() == PlaybackState.STATE_PLAYING
+                        || state.getState() == PlaybackState.STATE_BUFFERING)) {
+                    selected = mc;
+                    return selected;
+                }
+            }
+            for (MediaController mc : list) {
+                PlaybackState state = mc.getPlaybackState();
+                if (state != null && state.getState() == PlaybackState.STATE_PAUSED) {
+                    selected = mc;
+                    return selected;
+                }
+            }
+            selected = list.get(0);
+            return selected;
+        } catch (Throwable unavailable) {
+            selected = null;
+            return null;
+        } finally {
+            if (list != null) for (MediaController mc : list) if (mc != selected) release(mc);
+        }
+    }
+
+    /** Web mode can retain a paused/stopped session when there is no new shortcut handoff. */
+    static MediaController getExternalController(Context ctx) {
+        return getExternalController(ctx, null, null);
+    }
+
+    static MediaController getExternalController(Context ctx, List<ExternalSessionPolicy.Snapshot> previous, MediaSession.Token adopted) {
+        return selectController(ctx, true, true, previous, adopted);
+    }
+
+    /** Snapshot all external sessions before a Web shortcut launches another source. */
+    static List<ExternalSessionPolicy.Snapshot> externalSnapshots(Context ctx) {
+        List<ExternalSessionPolicy.Snapshot> result = new ArrayList<>();
+        if (!hasMediaAccess(ctx)) return result;
+        List<MediaController> controllers = null;
+        try {
+            MediaSessionManager mgr = ctx.getSystemService(MediaSessionManager.class);
+            if (mgr == null) return result;
+            controllers = mgr.getActiveSessions(new ComponentName(ctx, KokerMediaListenerService.class));
+            if (controllers != null) for (MediaController mc : controllers) {
+                if (ctx.getPackageName().equals(mc.getPackageName())) continue;
+                ExternalSessionPolicy.Snapshot item = snapshot(mc);
+                if (item != null) result.add(item);
+            }
+        } catch (RuntimeException ignored) {
+        } finally {
+            if (controllers != null) for (MediaController mc : controllers) release(mc);
+        }
+        return result;
+    }
+
+    private static int policyState(PlaybackState state) {
+        if (state == null) return ExternalSessionPolicy.OTHER;
+        switch (state.getState()) {
+            case PlaybackState.STATE_PLAYING: return ExternalSessionPolicy.PLAYING;
+            case PlaybackState.STATE_BUFFERING: return ExternalSessionPolicy.BUFFERING;
+            case PlaybackState.STATE_PAUSED: return ExternalSessionPolicy.PAUSED;
+            default: return ExternalSessionPolicy.OTHER;
+        }
+    }
+
+    static ExternalSessionPolicy.Snapshot snapshot(MediaController controller) {
+        if (controller == null) return null;
+        try {
+            return snapshot(controller, null);
+        } catch (RuntimeException unavailable) { return null; }
+    }
+
+    private static ExternalSessionPolicy.Snapshot snapshot(MediaController controller, MediaSession.Token target) {
+        MediaSession.Token token = controller.getSessionToken();
+        MediaMetadata md = controller.getMetadata();
+        String track = "";
+        if (md != null) {
+            String id = md.getString(MediaMetadata.METADATA_KEY_MEDIA_ID);
+            String uri = md.getString(MediaMetadata.METADATA_KEY_MEDIA_URI);
+            CharSequence title = md.getDescription().getTitle();
+            CharSequence artist = md.getDescription().getSubtitle();
+            String album = md.getString(MediaMetadata.METADATA_KEY_ALBUM);
+            // Duration alone or an empty-but-present MediaMetadata is not a new track.
+            if (!android.text.TextUtils.isEmpty(id) || !android.text.TextUtils.isEmpty(uri)
+                    || !android.text.TextUtils.isEmpty(title)) {
+                track = java.util.Arrays.toString(new Object[]{id, uri, title, artist, album,
+                        md.getLong(MediaMetadata.METADATA_KEY_DURATION)});
+            }
+        }
+        Long started = STARTED.get(token);
+        return new ExternalSessionPolicy.Snapshot(token, track, policyState(controller.getPlaybackState()),
+                started == null ? 0L : started, token.equals(target));
+    }
+
+    private static MediaController selectController(Context ctx, boolean externalOnly,
+            boolean allowInactive, List<ExternalSessionPolicy.Snapshot> previous, MediaSession.Token adopted) {
         if (!hasMediaAccess(ctx)) return null;
         List<MediaController> list = null;
         MediaController selected = null;
@@ -208,65 +334,27 @@ public class KokerMediaListenerService extends NotificationListenerService {
             if (mgr == null) return null;
             list = mgr.getActiveSessions(new ComponentName(ctx, KokerMediaListenerService.class));
             if (list == null || list.isEmpty()) return null;
-
-            // Prefer actively playing session first
+            MediaSession.Token keyTarget = null;
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                try { keyTarget = mgr.getMediaKeyEventSession(); }
+                catch (RuntimeException ignored) { /* Priority order remains available. */ }
+            }
+            List<ExternalSessionPolicy.Snapshot> candidates = new ArrayList<>();
             for (MediaController mc : list) {
-                if (externalOnly && ctx.getPackageName().equals(mc.getPackageName())) continue;
-                PlaybackState st = mc.getPlaybackState();
-                if (st != null && (st.getState() == PlaybackState.STATE_PLAYING
-                        || st.getState() == PlaybackState.STATE_BUFFERING)) {
-                    selected = mc;
-                    break;
-                }
+                ExternalSessionPolicy.Snapshot item = null;
+                try {
+                    if (!externalOnly || !ctx.getPackageName().equals(mc.getPackageName()))
+                        item = snapshot(mc, keyTarget);
+                } catch (RuntimeException ignored) { /* One dead session must not hide the next. */ }
+                candidates.add(item);
             }
-            // Next prefer paused / active music session
-            if (selected == null) {
-                for (MediaController mc : list) {
-                    if (externalOnly && ctx.getPackageName().equals(mc.getPackageName())) continue;
-                    PlaybackState st = mc.getPlaybackState();
-                    if (st != null && st.getState() == PlaybackState.STATE_PAUSED) {
-                        selected = mc;
-                        break;
-                    }
-                }
-            }
-            if (selected == null && !externalOnly) selected = list.get(0);
+            int index = ExternalSessionPolicy.select(candidates, allowInactive, previous, adopted);
+            if (index >= 0) selected = list.get(index);
             return selected;
-        } catch (Throwable t) {
-            selected = null;
+        } catch (RuntimeException unavailable) {
             return null;
         } finally {
-            if (list != null) {
-                for (MediaController mc : list) {
-                    if (mc != selected) release(mc);
-                }
-            }
-        }
-    }
-
-    /**
-     * 2026-12-13: Web mode. Another app's session in any state: playing first, then paused, then any
-     * other app that has a media session at all (some apps report no "playing" state).
-     */
-    static MediaController getExternalController(Context ctx) {
-        MediaController mc = getActiveController(ctx, true);
-        if (mc != null || !hasMediaAccess(ctx)) return mc;
-        List<MediaController> list = null;
-        MediaController selected = null;
-        try {
-            MediaSessionManager mgr = (MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
-            if (mgr == null) return null;
-            list = mgr.getActiveSessions(new ComponentName(ctx, KokerMediaListenerService.class));
-            if (list == null) return null;
-            for (MediaController c : list) {
-                if (!ctx.getPackageName().equals(c.getPackageName())) { selected = c; break; }
-            }
-            return selected;
-        } catch (Throwable t) {
-            selected = null;
-            return null;
-        } finally {
-            if (list != null) for (MediaController c : list) if (c != selected) release(c);
+            if (list != null) for (MediaController mc : list) if (mc != selected) release(mc);
         }
     }
 
@@ -419,3 +507,4 @@ public class KokerMediaListenerService extends NotificationListenerService {
         } catch (Throwable ignored) {}
     }
 }
+

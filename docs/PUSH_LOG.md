@@ -1404,3 +1404,5 @@ George confirmed build 117 and Indie Pop Rocks blank in the internet radio playe
 ## 2026-12-27 · Web selector layout
 
 Owner directed four columns portrait, eight landscape, removed large Back to Player entirely (swipe down already returns), and reduced top spacing. Existing section rows/pinch/search and external browser navigation retained; no art touched. Source change atop RC8 follow-up; Android compile and phone checks pending; no build started.
+
+- 2026-12-27 9:15 PM MST, `dot/aepro-next-fixes`: owner-approved Suno to YouTube Music Web playback handoff repair; source policy and UI/control routing checks (38 passed), prepare RC-11 code 121; CI is manually dispatched. See `docs/dev-log/2026-12-27-web-source-handoff.md`.
