@@ -25,10 +25,11 @@ class SpectrumBarsView extends View {
     private final float[] level = new float[COLS];
     private final float[] peak = new float[COLS];
     private final Object lock = new Object();
+    private final SpectrumDisplaySensitivity sensitivity = new SpectrumDisplaySensitivity();
     private long lastDataMs;
     private int accent = EqStore.DEFAULT_UI_ACCENT;
     private String hint;
-    private boolean active = true;
+    private volatile boolean active = true;
     private final boolean levelHues;
 
     private final float d;
@@ -67,6 +68,7 @@ class SpectrumBarsView extends View {
 
     void setActive(boolean on) {
         active = on;
+        if (!on) synchronized (lock) { sensitivity.reset(); }
         invalidate();
     }
 
@@ -86,6 +88,9 @@ class SpectrumBarsView extends View {
                 target[i] = Math.max(0f, Math.min(1f, v * jitter));
             }
             lastDataMs = SystemClock.uptimeMillis();
+            // Only amplify the view's own data; EqEngine's capture, meters and clip
+            // detection stay unchanged. Preserve the relative frequency shape.
+            if (active) sensitivity.apply(target, lastDataMs);
         }
         postInvalidateOnAnimation();
     }
@@ -93,6 +98,7 @@ class SpectrumBarsView extends View {
     void clear() {
         synchronized (lock) {
             java.util.Arrays.fill(target, 0f);
+            sensitivity.reset();
         }
         postInvalidateOnAnimation();
     }
@@ -128,8 +134,8 @@ class SpectrumBarsView extends View {
 
         float colW = w / COLS;
         float barW = colW * 0.62f;
-        float seg = 3.2f * d, gap = 1.4f * d;
-        int segs = Math.max(4, (int) ((h + gap) / (seg + gap)));
+        float seg = Math.min(h, 3.2f * d), gap = 1.4f * d;
+        int segs = Math.max(1, (int) ((h + gap) / (seg + gap)));
         float bottom = padTop + h;
         // bar.setShader(new LinearGradient(0, padTop, 0, bottom,
         //         // levelHues ? LEVEL_HUES : new int[]{ProTheme.barTop(accent), accent, ProTheme.barBottom(accent)},
@@ -153,7 +159,7 @@ class SpectrumBarsView extends View {
             }
             int pk = Math.round(peak[i] * segs);
             if (pk > lit) {
-                float y1 = bottom - pk * (seg + gap);
+                float y1 = bottom - (pk - 1) * (seg + gap);
                 bar.setAlpha(150);
                 c.drawRect(x, y1 - seg * 0.7f, x + barW, y1, bar);
             }
@@ -248,3 +254,4 @@ class SpectrumBarsView extends View {
         }
     }
 }
+

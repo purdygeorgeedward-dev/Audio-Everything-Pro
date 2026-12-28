@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## RC-11 spectrum display sensitivity (2026-12-27)
+
+SpectrumBarsView applies SpectrumDisplaySensitivity to its private interpolated target array only. Near-silent FFT values are not boosted, gain rises gradually toward 94% of the view's usable height and drops immediately on the louder passage, bounded at 2.7x. Time-based recovery works regardless of callback cadence; stale data resets the scaler. EqEngine's actual capture, FFT waveform, clip detection, VU, EQ, source gain and system volume are not altered. The miniature static preset graphs and waveform are unchanged.
+
 ## RC-11 external Web source handoff (2026-12-27)
 
 The Web deck captures existing media-session snapshots before a shortcut launch. ProPlayerPage only adopts fresh playback or changed track metadata, using ExternalSessionPolicy through KokerMediaListenerService; the previous unchanged session cannot masquerade as the new source. An adopted token remains available for paused/stopped controls, and commands revalidate both token and displayed track before dispatch. The existing neutral waiting state handles unavailable metadata; Android browser notification data is the visibility boundary. General/local EQ selection is unchanged.

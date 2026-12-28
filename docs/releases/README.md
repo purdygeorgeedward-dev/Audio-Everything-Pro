@@ -8,7 +8,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0 RC-11](v1.0.0-rc11.md) | 121 | `dot/aepro-next-fixes` | Web media-session handoff and matching controls. | CI pending |
+| [1.0.0 RC-11](v1.0.0-rc11.md) | 121 | `dot/aepro-next-fixes` | Web source handoff, matching controls, adaptive spectrum sensitivity. | CI pending |
 | [1.0.0 RC-10](v1.0.0-rc10.md) | 120 | `dot/aepro-next-fixes` | Both orientation selector actions and border fixes. | [CI #96 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52181640075); visual smoke incomplete |
 | [1.0.0 RC-9](v1.0.0-rc9.md) | 119 | `dot/aepro-next-fixes` | Device volume readback, independent source gain, Folder playback, compact selectors. | [CI #95 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52161202236) |
 | [1.0.0 RC-8](v1.0.0-rc8.md) | 118 | `dot/aepro-next-fixes` | Resizable Radio columns, left-shifted star, logo transfer limit and preload/retry. | [CI #93 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52117190843); [prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc8) |

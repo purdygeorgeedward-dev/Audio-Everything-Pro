@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-11 spectrum display acceptance checks
+
+19 display sensitivity/entry-point checks passed locally and are registered in CI. On the Galaxy, play material at low, ordinary and high levels; verify the segmented analyzer uses its height during sustained ordinary music, quickly recovers after loud transients, fades toward silence, preserves frequency shape, and never spills outside the display. Check local/radio/Web, portrait/landscape, and compare real volume, VU and clipping indicators before/after; display scaling must not affect them.
+
 ## RC-11 Web source acceptance checks
 
 38 external-session policy and source-wiring checks pass locally and are registered in CI. Use the owner's Galaxy A26: play Suno, open YouTube Music from Web, start a track, return to Now Playing, verify title/artwork/timeline and transport follow the actual playing track. Pause and resume, then switch back. Repeat across two browser destinations sharing one Android session and between separate apps. Compare Android's media notification if a site does not supply new metadata. Verify portrait and landscape, local files, radio, podcasts and existing EQ controls. See [handoff investigation](dev-log/2026-12-27-web-source-handoff.md).
