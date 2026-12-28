@@ -1,5 +1,7 @@
 # Separate system and player source volume (2026-12-27)
 
+**Superseded for external sources in RC11:** the owner rejected the disabled Web/external slider and mute. The [restoration](2026-12-27-external-volume-restoration.md) retains independent built-in gain and returns external controls to actual Android media volume. The following is the historical build 119 implementation, not the current behavior.
+
 Owner approved: large Volume-page knob follows Android side-key volume; small Player slider and mute control the built-in source independently.
 
 - Master knob reads/writes only STREAM_MUSIC in normal playback, or STREAM_VOICE_CALL during public MODE_IN_CALL/MODE_IN_COMMUNICATION. Real min/max, actual accepted step and muted state control the visible pointer/readout, including while dragging; fixed or denied volume does not trigger EQ trim, artificial amplification or another stream write. A change in mode mid-gesture does not change the new stream. Settings observer plus visible-page polling handles side keys and route/mode changes; rotation refresh reads the same real state. Android does not expose exact OEM side-key targeting, so remote cast, Bluetooth, manufacturer-specific volume panels and call routing can differ.

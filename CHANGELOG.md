@@ -12,7 +12,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 - Follow fresh Android media-session playback and track metadata when switching Web destinations, including reuse of a browser session.
 - Prevent stale artwork and commands targeting a different session or track from the display. Preserve pause/resume on the adopted source and show the existing waiting state when new metadata is unavailable.
 - Add bounded adaptive sensitivity to the segmented spectrum display so normal music uses more vertical range without changing sound, EQ or clipping telemetry.
-- Add 38 external-session and 19 spectrum-sensitivity regression checks.
+- Restore the external-player slider and mute using actual Android media volume. Built-in sources retain independent gain; external controls read back the shared master media stream instead of being disabled.
+- Add 38 external-session, 19 spectrum-sensitivity and 34 external-volume regression checks.
 
 ## [1.0.0 RC-10 / code 120] - 2026-12-27
 

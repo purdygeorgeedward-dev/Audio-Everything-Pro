@@ -57,6 +57,8 @@ final class ProPlayerViews {
         private Listener listener;
         private final String what;
         private String sourceUnavailable;
+        private String sourceLabel;
+        private boolean sourceDragCanceled;
 
         SteelSlider(Context ctx, String what) {
             super(ctx);
@@ -106,13 +108,25 @@ final class ProPlayerViews {
             invalidate();
         }
 
+        /** Only the Player volume slider switches between source gain and Android media volume. */
+        void setSourceLabel(String label) {
+            if (java.util.Objects.equals(sourceLabel, label)) return;
+            sourceLabel = label;
+            cancelSourceDrag();
+        }
+
+        private void cancelSourceDrag() {
+            if (timelineDrag == null && dragging) {
+                dragging = false;
+                sourceDragCanceled = true;
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+            }
+        }
+
         /** Only the Player source slider uses this; live timeline behavior is unchanged. */
         void setSourceUnavailable(String reason) {
             sourceUnavailable = reason;
-            if (reason != null && dragging) {
-                dragging = false;
-                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
-            }
+            if (reason != null) cancelSourceDrag();
             setLive(reason != null);
         }
 
@@ -167,6 +181,16 @@ final class ProPlayerViews {
         public boolean onTouchEvent(MotionEvent e) {
             if (!isEnabled()) return false;
             if (timelineDrag != null) return onTimelineTouch(e);
+            if (sourceDragCanceled) {
+                // A local-to-external change must not redirect an existing finger drag.
+                int action = e.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) sourceDragCanceled = false;
+                else {
+                    if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)
+                        sourceDragCanceled = false;
+                    return true;
+                }
+            }
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
@@ -262,7 +286,7 @@ final class ProPlayerViews {
             if (sourceUnavailable != null) {
                 info.setText(null);
                 info.setContentDescription(sourceUnavailable);
-            } else info.setText(what + " " + Math.round(value * 100) + "%");
+            } else info.setText((sourceLabel == null ? what : sourceLabel) + " " + Math.round(value * 100) + "%");
         }
     }
 

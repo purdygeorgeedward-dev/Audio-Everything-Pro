@@ -190,6 +190,8 @@ jobs:
           java -cp build/test com.buddyapps.kokerqualizer.SpectrumDisplaySensitivityTests
           javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/VolumeControlPolicy.java tests/VolumeControlPolicyTests.java
           java -cp build/test com.buddyapps.kokerqualizer.VolumeControlPolicyTests
+          javac --release 8 -classpath build/test -d build/test java/com/buddyapps/kokerqualizer/ExternalMediaVolume.java tests/ExternalMediaVolumeTests.java
+          java -cp build/test com.buddyapps.kokerqualizer.ExternalMediaVolumeTests
           javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/PlayerPageGeometry.java tests/PlayerPageGeometryTests.java
           java -cp build/test com.buddyapps.kokerqualizer.PlayerPageGeometryTests
           javac --release 8 -classpath build/test -d build/test tests/SelectorFrameGeometryTests.java

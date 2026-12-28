@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-11 player volume and mute acceptance checks
+
+34 external-volume backend and entry-point checks and 431 existing volume policy checks pass locally. On the phone: Web/other-app player slider changes real media level; mute silences and unmute restores the actual previous audible step, including after dragging to zero. Hardware volume keys and big knob readback stay in sync with shared media level. With local files/radio/podcasts, the same slider adjusts only the built-in source gain and mute restores that gain without changing Android media level. Switch modes mid-drag, rotate both ways, test a call and return to ordinary media, confirm no local-to-external drag crosses into the wrong volume route. Only an actually fixed/unavailable system output may disable the media controls; Web mode itself must not disable them.
+
 ## RC-11 spectrum display acceptance checks
 
 19 display sensitivity/entry-point checks passed locally and are registered in CI. On the Galaxy, play material at low, ordinary and high levels; verify the segmented analyzer uses its height during sustained ordinary music, quickly recovers after loud transients, fades toward silence, preserves frequency shape, and never spills outside the display. Check local/radio/Web, portrait/landscape, and compare real volume, VU and clipping indicators before/after; display scaling must not affect them.

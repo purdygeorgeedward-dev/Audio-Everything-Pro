@@ -1407,3 +1407,4 @@ Owner directed four columns portrait, eight landscape, removed large Back to Pla
 
 - 2026-12-27 9:15 PM MST, `dot/aepro-next-fixes`: owner-approved Suno to YouTube Music Web playback handoff repair; source policy and UI/control routing checks (38 passed), prepare RC-11 code 121; CI is manually dispatched. See `docs/dev-log/2026-12-27-web-source-handoff.md`.
 - 2026-12-27 9:17 PM MST, `dot/aepro-next-fixes`: approved bounded display-only adaptive spectrum sensitivity, 19 checks passed (RC11 code 121 remains unbuilt); no DSP or artwork changes.
+- 2026-12-27 9:24 PM MST, `dot/aepro-next-fixes`: owner-approved restoration of external player slider and mute using actual Android media volume, independent local gain retained. 34 new tests and 431 existing volume tests passed; code 121 still unbuilt.

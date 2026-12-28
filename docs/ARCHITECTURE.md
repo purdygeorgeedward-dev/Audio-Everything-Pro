@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## RC-11 player volume routing (2026-12-27)
+
+VolumeControlPolicy routes the small Player controls: built-in sources use PlayerEngine source gain, external and Web sources use ExternalMediaVolume's Android STREAM_MUSIC backend. Both modes expose real readback and working mute/unmute. The external fallback shares the media stream with Android's volume keys and master knob during normal playback; it is not a per-app mixer. ExternalMediaVolume restores a previous audible real step, avoids unmuting at a rejected target, and gracefully handles fixed/unavailable output. An active slider drag cancels if the mode changes so it cannot silently redirect across the two gain targets. The master knob's call/media selection is unchanged.
+
 ## RC-11 spectrum display sensitivity (2026-12-27)
 
 SpectrumBarsView applies SpectrumDisplaySensitivity to its private interpolated target array only. Near-silent FFT values are not boosted, gain rises gradually toward 94% of the view's usable height and drops immediately on the louder passage, bounded at 2.7x. Time-based recovery works regardless of callback cadence; stale data resets the scaler. EqEngine's actual capture, FFT waveform, clip detection, VU, EQ, source gain and system volume are not altered. The miniature static preset graphs and waveform are unchanged.

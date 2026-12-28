@@ -3,6 +3,9 @@ package com.buddyapps.kokerqualizer;
 /** Independent source gain and system volume index math; no synthetic gain compensation. */
 final class VolumeControlPolicy {
     private VolumeControlPolicy() {}
+    static boolean usesSystemMedia(boolean showingExternal, boolean webMode) {
+        return showingExternal || webMode;
+    }
     static float clampGain(float v) { return Float.isNaN(v) ? 0f : Math.max(0f, Math.min(1f, v)); }
     static boolean muted(float gain) { return gain <= 0.001f; }
     static float restoreGain(float remembered) {

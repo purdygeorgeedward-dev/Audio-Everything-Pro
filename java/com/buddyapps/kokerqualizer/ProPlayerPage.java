@@ -1270,16 +1270,39 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         return R.string.player_repeat_off;
     }
 
-    // The small player controls its own source gain, not Android's volume keys.
+    // Built-in sources have independent gain. External apps use the real shared
+    // media stream; an unavailable private gain must never mean a dead player control.
+    private static final int MEDIA_STREAM = AudioManager.STREAM_MUSIC;
+    private final ExternalMediaVolume externalMediaVolume = new ExternalMediaVolume();
+
     private boolean localSourceVolumeAvailable() {
-        return !showingExternalPlayback && ps.subTab != PlayerStore.SUB_WEB;
+        return !VolumeControlPolicy.usesSystemMedia(showingExternalPlayback, ps.subTab == PlayerStore.SUB_WEB);
+    }
+
+    private ExternalMediaVolume.Backend mediaVolumeBackend() {
+        AudioManager audio = ctx.getSystemService(AudioManager.class);
+        if (audio == null) return null;
+        return new ExternalMediaVolume.Backend() {
+            @Override public boolean fixed() { return audio.isVolumeFixed(); }
+            @Override public int min() { return audio.getStreamMinVolume(MEDIA_STREAM); }
+            @Override public int max() { return audio.getStreamMaxVolume(MEDIA_STREAM); }
+            @Override public int index() { return audio.getStreamVolume(MEDIA_STREAM); }
+            @Override public boolean muted() { return audio.isStreamMute(MEDIA_STREAM); }
+            @Override public void setIndex(int value) { audio.setStreamVolume(MEDIA_STREAM, value, 0); }
+            @Override public void mute() { audio.adjustStreamVolume(MEDIA_STREAM, AudioManager.ADJUST_MUTE, 0); }
+            @Override public void unmute() { audio.adjustStreamVolume(MEDIA_STREAM, AudioManager.ADJUST_UNMUTE, 0); }
+        };
     }
 
     private void toggleMute() {
-        if (!localSourceVolumeAvailable()) return;
-        engine.setVolume(VolumeControlPolicy.muted(ps.volume)
-                ? VolumeControlPolicy.restoreGain(ps.volumeBeforeMute) : 0f);
-        engine.saveVolume();
+        if (localSourceVolumeAvailable()) {
+            engine.setVolume(VolumeControlPolicy.muted(ps.volume)
+                    ? VolumeControlPolicy.restoreGain(ps.volumeBeforeMute) : 0f);
+            engine.saveVolume();
+        } else {
+            try { externalMediaVolume.toggle(mediaVolumeBackend()); }
+            catch (RuntimeException e) { KokerLog.w("Player", "Android did not allow the media mute change", e); }
+        }
         syncMediaVolumeSlider();
     }
 
@@ -3601,27 +3624,39 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     }
 
     private void setSourceVolume(float fraction, boolean save) {
-        if (!localSourceVolumeAvailable()) return;
-        engine.setVolume(VolumeControlPolicy.clampGain(fraction));
-        if (save) engine.saveVolume();
+        if (localSourceVolumeAvailable()) {
+            engine.setVolume(VolumeControlPolicy.clampGain(fraction));
+            if (save) engine.saveVolume();
+        } else {
+            try { externalMediaVolume.slide(mediaVolumeBackend(), fraction); }
+            catch (RuntimeException e) { KokerLog.w("Player", "Android did not allow the media volume change", e); }
+        }
         syncMediaVolumeSlider();
     }
 
     private void syncMediaVolumeSlider() {
-        boolean adjustable = localSourceVolumeAvailable();
-        boolean muted = VolumeControlPolicy.muted(ps.volume);
+        boolean local = localSourceVolumeAvailable();
+        ExternalMediaVolume.State media = null;
+        if (!local) {
+            try { media = externalMediaVolume.read(mediaVolumeBackend()); }
+            catch (RuntimeException e) { KokerLog.w("Player", "Android media volume unavailable", e); }
+        }
+        boolean adjustable = local || (media != null && media.adjustable);
+        boolean muted = local ? VolumeControlPolicy.muted(ps.volume) : media == null || media.muted;
+        float fraction = local ? ps.volume : media == null ? 0f : media.fraction;
+        int label = local ? R.string.player_source_volume : R.string.player_media_volume;
+        int muteLabel = local ? (muted ? R.string.player_unmute_source : R.string.player_mute_source)
+                : (muted ? R.string.player_unmute_media : R.string.player_mute_media);
         for (NowViews n : new NowViews[]{small, big}) {
             if (n == null) continue;
-            // Android's external MediaController output volume may change the system stream.
-            // No independent source gain is available; show no slider value rather than fake one.
+            n.volume.setSourceLabel(s(label));
             n.volume.setSourceUnavailable(adjustable ? null : s(R.string.player_external_volume_unavailable));
-            if (adjustable) n.volume.setValue(ps.volume);
+            n.volume.setValue(fraction); // actual accepted gain or stream readback, not a synthetic level
             n.volBtn.setEnabled(adjustable);
             n.volBtn.setAccent(accent);
             n.volBtn.setLit(false);
             n.volBtn.setAlpha(!adjustable || muted ? 0.5f : 1f);
-            n.volBtn.setContentDescription(s(!adjustable ? R.string.player_external_volume_unavailable
-                    : muted ? R.string.player_unmute_source : R.string.player_mute_source));
+            n.volBtn.setContentDescription(s(adjustable ? muteLabel : R.string.player_external_volume_unavailable));
             n.volIcon.setColor(!adjustable || muted ? ProTheme.TEXT_MUTED : ProTheme.lighten(accent, 0.1f));
         }
     }
