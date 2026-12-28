@@ -4,7 +4,7 @@
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases) is for release notes, tags, and GitHub-generated **source archives only**. Google Play is the only public installer distribution channel. Do not attach APKs or AABs, post installer or CI artifact download links in public release notes, or enable CI’s draft-asset upload. CI artifacts are for the owner’s testing and Play preparation, and expire after 14 days.
 
-**Latest verified build job:** [1.0.0 RC-11](releases/v1.0.0-rc11.md), version code **121**, [CI #98](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52224470735) passed packaging and tests on December 27, 2026 MST. Emulator launch verified; first-run permissions blocked visual navigation. Galaxy analyzer, slider, mute and Spotify confirmed. RC12 code 122 is prepared for owner-authorized build. Keep public releases source-only.
+**Latest verified build job:** [1.0.0 RC-12](releases/v1.0.0-rc12.md), version code **122**, [CI #100](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647) passed compilation, unit tests and signing. APK/AAB delivered privately. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12) published. Galaxy knob/gain acceptance pending.
 
 <a id="every-build"></a>
 ## Every build: the owner's procedure (2026-12-13)
