@@ -7,6 +7,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-12 / code 122] - 2026-12-27
+
+- Restore continuous master-volume knob rotation and the original bounded EQ gain compensation from build 118, as directed by the owner.
+- Retain active call/media stream selection and independent built-in source gain; preserve the functioning small player slider, mute, analyzer and existing source handoff code.
+- Add 18 state and wiring checks for the restored knob behavior.
+
 ## [1.0.0 RC-11 / code 121] - 2026-12-27
 
 - Follow fresh Android media-session playback and track metadata when switching Web destinations, including reuse of a browser session.

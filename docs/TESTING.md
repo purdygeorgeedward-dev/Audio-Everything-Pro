@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-12 master knob restoration acceptance checks
+
+449 volume policy/source checks passed; unchanged external volume (34), spectrum (19), external session (38) tests passed. On Galaxy: turn knob slowly and verify it tracks smoothly while dragged; release follows retained system/compensated level; compare with prior 118. Check original bounded gain compensation when stream retains a different index, external hardware key updates and mute reset compensation, media/call transition, and player slider/mute/analyzer regression. Samsung-specific finer audio increments not implemented. Do not disable other functioning controls. Existing boost and presets unchanged.
+
 ## RC-11 player volume and mute acceptance checks
 
 34 external-volume backend and entry-point checks and 431 existing volume policy checks pass locally. On the phone: Web/other-app player slider changes real media level; mute silences and unmute restores the actual previous audible step, including after dragging to zero. Hardware volume keys and big knob readback stay in sync with shared media level. With local files/radio/podcasts, the same slider adjusts only the built-in source gain and mute restores that gain without changing Android media level. Switch modes mid-drag, rotate both ways, test a call and return to ordinary media, confirm no local-to-external drag crosses into the wrong volume route. Only an actually fixed/unavailable system output may disable the media controls; Web mode itself must not disable them.

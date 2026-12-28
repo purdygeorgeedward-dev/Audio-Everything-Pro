@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## RC-12 master knob (2026-12-27)
+
+VolumeKnobView displays continuous requested rotation; ProPages reapplies the original EqStore.knobTrimDb / EqEngine.setVolumeTrimDb media compensation only when the retained Android index differs, and resumes real system readback outside the gesture. VolumeControlPolicy.KnobCompensation tracks retained index/range and requested position; outside changes or mute invalidate it. Calls use their actual stream. The DSP gain math, boost, local/external source control routing and analyzer are unchanged.
+
 ## RC-11 player volume routing (2026-12-27)
 
 VolumeControlPolicy routes the small Player controls: built-in sources use PlayerEngine source gain, external and Web sources use ExternalMediaVolume's Android STREAM_MUSIC backend. Both modes expose real readback and working mute/unmute. The external fallback shares the media stream with Android's volume keys and master knob during normal playback; it is not a per-app mixer. ExternalMediaVolume restores a previous audible real step, avoids unmuting at a rejected target, and gracefully handles fixed/unavailable output. An active slider drag cancels if the mode changes so it cannot silently redirect across the two gain targets. The master knob's call/media selection is unchanged.
