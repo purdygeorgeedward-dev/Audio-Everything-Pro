@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 06:22 MST · RC15 build 125 verified
+
+- [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328) succeeded in build job, exact source `2523b6ed77a1fd4650ab649e0b74ec83ff784831`. Signed APK/AAB independently verified for both manifest versions, package, original release certificate, ZIP and file checksums. Owner-only links delivered; emulator visual QA ongoing. No public release or Play upload. [RC15 record](releases/v1.0.0-rc15.md). [skip ci]
+
 ## 2026-12-29 06:13 MST · RC15 build 125 correction
 
 - Owner tested RC14 and reported stretched landscape player/source buttons and a picker that would not expand/scroll fully; requested matching content-fit sizes in both orientations. Removed weighted stretching, implemented natural-height right deck and full picker scroll range while retaining the original mode row and fixed display, explicit fullscreen/Done anchor. 8,902 focused Java assertions passed; syntax verified. CI #104 actual portrait player screenshot acquired, but stale UI XML and swipe from Android gesture bar caused test abort; fixed only QA harness to use fresh dumps and actual screen bounds. Version 125 above delivered 124. [RC15 record](releases/v1.0.0-rc15.md). All existing audio and artwork preserved; no public release or Play upload.

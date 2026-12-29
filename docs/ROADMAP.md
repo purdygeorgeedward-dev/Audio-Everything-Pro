@@ -6,7 +6,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 | | |
 |---|---|
 | Latest owner-authorized change | RC-15 (`versionCode` 125): compact content-fit player faces and full right picker scrolling, selector fullscreen anchor; 8,902 focused tests passed. |
-| Latest verified owner test build | RC14 code 124, [CI #103 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52526336612); signed private links delivered, exact-artifact visual retry #104 pending. |
+| Latest verified owner test build | RC15 code 125, [CI #105 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328); signed private APK/AAB delivered; visual QA running. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.36 (`versionCode` 83), built 2026-12-14 from `a72a380` | -->
