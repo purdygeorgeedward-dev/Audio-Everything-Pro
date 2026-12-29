@@ -7,6 +7,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Podcasts: landscape defaults to three columns in the split view and six in full screen; each mode and show/episode grid retains its own pinch setting. Existing portrait values are preserved.
+- Replace legacy waveform system notification and launcher knob icons with the owner-approved existing headphone-and-waveform header mark. Orange adaptive launcher retains the dark background; monochrome notification/themed icons use identical geometry. In-app artwork is unchanged.
+
 ## [1.0.0 RC-17 / code 127] - 2026-12-29
 
 - Music transport: RWD/FFW move to previous/next tracks in both orientations, including the larger Now Playing deck. Only podcasts retain in-episode time jumps. External media actions and system media-session restart behavior unchanged.

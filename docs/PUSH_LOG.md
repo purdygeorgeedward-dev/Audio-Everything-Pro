@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 08:32 MST · Podcast grid profiles and approved brand icon
+
+- Owner requested default 3 columns in split landscape and 6 in full screen. Separate saved profiles for show/episode tiles and split/full landscape; no reset of portrait sizing and pinch remains adjustable. Owner identified legacy waveform notification icon and approved a preview of the existing header headphone mark adapted exactly for the adaptive launcher, themed icon and shared notification/tile icon. Original in-app logo and former launcher asset files are untouched. 71 profile checks plus 24,259 prior focused checks and vector safety/identity checks passed; Java syntax passed. No new Android build started while owner paused packaging. [skip ci]
+
 ## 2026-12-29 08:11 MST · RC17 build 127 verified
 
 - [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990) compile/test/package job passed for exact SHA `9f08eab0e6f84cc480ff54df61eb599ee93aaa7c`. APK/AAB ZIP digests and embedded checksums independently verified; actual APK and AAB manifests confirm versionName 1.0.0 code 127 and expected package. APK signature verified by CI, AAB JAR signature and both certificate digests checked independently; certificate matches RC13–16 (SHA-256 `b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992`). Private artifact links delivered to owner; optional visual smoke still running. No public release or Play upload. [skip ci]

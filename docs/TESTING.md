@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## Podcast size profiles and brand icon
+
+71 profile/routing checks passed: existing portrait preference keys and values are preserved, split/full defaults 3/6, independent saved pinch overrides for both shows and episodes. On a clean profile and upgraded device rotate, open and close full screen, pinch both grids, switch collection and enter a show, and verify sizes remain independent. Adaptive icon vectors share the exact three paths/eight waveform bars from the existing header mark; orange foreground and white notification/themed foregrounds are identical geometry, all adaptive bounds within 66dp safe circle. On device check home screen round/squircle masks, themed mode, media and EQ service notifications and quick settings tile; existing in-app logo unchanged.
+
 ## Music transport
 
 27 policy, queue, and source-routing checks passed. On the device, play at least three existing music tracks in Playlist and Folders, tap FFW and RWD after more than three seconds, and confirm adjacent tracks play in both orientations (repeat/shuffle rules unchanged). Timeline drag still seeks; built-in podcast RWD/FFW retains −15/+30 second time jumps, external app skip routes are unchanged. Check radio station traversal and the system media-session previous behavior separately.

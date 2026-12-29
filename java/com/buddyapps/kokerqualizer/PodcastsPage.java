@@ -90,9 +90,7 @@ final class PodcastsPage {
     private final PodcastDownloads downloads;
     private final PodcastDownloads.Listener downloadsListener = this::onDownloadsChanged;
     private boolean offlineEpisodes;
-    // 2026-12-11: an open show's episodes show as an image grid (each episode's own image, else the
-    // show's cover), with its own remembered size; images are saved on the phone with the covers.
-    private int episodeColumns;
+    // A show's episode grid keeps its own remembered size in each view profile.
     // 2026-12-13: 6 MB held about ten 384 px images while the grid shows 12 or more, so arrivals
     // evicted tiles on screen and the redraw asked for them again (episode art flickering with the cover).
     // private final LruCache<String, Bitmap> episodeArt = new LruCache<String, Bitmap>(6 * 1024 * 1024) {
@@ -104,8 +102,7 @@ final class PodcastsPage {
     private final TextView featuredButton, topButton, moreFeatured, fullScreenButton;
     private boolean fullScreen;
     private final LinearLayout headingRow, featuredActions;
-    // 2026-12-11: cover grid size (columns), set by pinch or the - / + buttons on the heading row.
-    private int gridColumns;
+    // Cover size is the profile-specific grid column count, adjusted by pinch.
     private final LinearLayout gridSize;
     private final TextView gridSmaller, gridLarger;
     private final List<PodcastDirectory.Show> subscriptionShows = new ArrayList<>();
@@ -151,9 +148,7 @@ final class PodcastsPage {
         headingRow.addView(headingArtwork, hap);
         headingArtwork.setVisibility(View.GONE);
         headingRow.addView(heading, new LinearLayout.LayoutParams(0, -2, 1f));
-        gridColumns = store.podcastGridColumns();
-        episodeColumns = store.podcastEpisodeGridColumns();
-        gridSize = new LinearLayout(ctx);
+         gridSize = new LinearLayout(ctx);
         gridSize.setGravity(Gravity.CENTER_VERTICAL);
         gridLarger = gridButton("−", R.string.podcasts_grid_larger, -1);
         gridSmaller = gridButton("+", R.string.podcasts_grid_smaller, 1);
@@ -316,7 +311,7 @@ final class PodcastsPage {
         contentPanel.addView(list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         chartGrid = new PodcastGrid();
-        chartGrid.setNumColumns(gridColumns);
+        chartGrid.setNumColumns(columns());
         chartGrid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         chartGrid.setVerticalSpacing(ProTheme.dpi(ctx, 10));
         chartGrid.setHorizontalSpacing(ProTheme.dpi(ctx, 8));
@@ -398,6 +393,13 @@ final class PodcastsPage {
             });
             pinch.setQuickScaleEnabled(false);
             pinch.setStylusScaleEnabled(false);
+        }
+
+        @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            // Rotation can occur without recreating this view. Resolve the current profile
+            // before measurement; GridView ignores unchanged requested column counts.
+            setNumColumns(columns());
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         }
 
         @Override public void draw(android.graphics.Canvas c) {
@@ -999,22 +1001,20 @@ final class PodcastsPage {
         return b;
     }
 
-    /** 2026-12-11: the size of the grid now showing: shows, or an open show's episodes. */
-    private int columns() { return selectedFeed != null ? episodeColumns : gridColumns; }
+    private boolean landscapeGrid() {
+        return ctx.getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    /** Shows/episodes, portrait, split landscape and expanded landscape each retain pinch size. */
+    private int columns() {
+        return store.podcastColumns(selectedFeed != null, landscapeGrid(), fullScreen);
+    }
 
     private void setGridColumns(int columns) {
-        int next = Math.max(PlayerStore.PODCAST_GRID_MIN, Math.min(PlayerStore.PODCAST_GRID_MAX, columns));
-        // if (next == gridColumns) return;
-        // gridColumns = next;
-        // store.savePodcastGridColumns(next);
+        int next = PodcastGridPolicy.clamp(columns);
         if (next == columns()) return;
-        if (selectedFeed != null) {
-            episodeColumns = next;
-            store.savePodcastEpisodeGridColumns(next);
-        } else {
-            gridColumns = next;
-            store.savePodcastGridColumns(next);
-        }
+        store.savePodcastColumns(selectedFeed != null, landscapeGrid(), fullScreen, next);
         chartGrid.setNumColumns(next);
         syncGridSize();
         chartAdapter.notifyDataSetChanged();
@@ -1060,6 +1060,8 @@ final class PodcastsPage {
     void setFullScreen(boolean expanded) {
         if (fullScreen == expanded) return;
         fullScreen = expanded;
+        chartGrid.setNumColumns(columns());
+        syncGridSize();
         int label = expanded ? R.string.player_playlist_done : R.string.player_expand_list;
         fullScreenButton.setText(label);
         fullScreenButton.setContentDescription(ctx.getString(label));

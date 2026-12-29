@@ -120,7 +120,7 @@ final class PlayerStore {
     // ---------------------------------------------------------------------------------------------
 
     /** 2026-12-11: columns in the podcast cover grid (Featured, Top 20, My Shows), 2 to 6. */
-    static final int PODCAST_GRID_MIN = 2, PODCAST_GRID_MAX = 6;
+    static final int PODCAST_GRID_MIN = PodcastGridPolicy.MIN, PODCAST_GRID_MAX = PodcastGridPolicy.MAX;
 
     /** 2026-12-11: the episode image grid keeps its own size. */
     /** 2026-12-11: playlist text size in sp (title column); pinch or the menu sets it. */
@@ -141,23 +141,21 @@ final class PlayerStore {
         return Math.max(PLAYLIST_TEXT_MIN, Math.min(PLAYLIST_TEXT_MAX, sp));
     }
 
-    int podcastEpisodeGridColumns() {
-        return Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, prefs.getInt("podcastEpisodeGridColumns", 3)));
+    int podcastColumns(boolean episode, boolean landscape, boolean expanded) {
+        return PodcastGridPolicy.clamp(prefs.getInt(PodcastGridPolicy.key(episode, landscape, expanded),
+                PodcastGridPolicy.defaultColumns(landscape, expanded)));
     }
 
-    void savePodcastEpisodeGridColumns(int columns) {
-        prefs.edit().putInt("podcastEpisodeGridColumns",
-                Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, columns))).apply();
+    void savePodcastColumns(boolean episode, boolean landscape, boolean expanded, int columns) {
+        prefs.edit().putInt(PodcastGridPolicy.key(episode, landscape, expanded),
+                PodcastGridPolicy.clamp(columns)).apply();
     }
 
-    int podcastGridColumns() {
-        return Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, prefs.getInt("podcastGridColumns", 3)));
-    }
-
-    void savePodcastGridColumns(int columns) {
-        prefs.edit().putInt("podcastGridColumns",
-                Math.max(PODCAST_GRID_MIN, Math.min(PODCAST_GRID_MAX, columns))).apply();
-    }
+    // Keep the existing portrait-only accessors for older callers; no migration or reset.
+    int podcastEpisodeGridColumns() { return podcastColumns(true, false, false); }
+    void savePodcastEpisodeGridColumns(int columns) { savePodcastColumns(true, false, false, columns); }
+    int podcastGridColumns() { return podcastColumns(false, false, false); }
+    void savePodcastGridColumns(int columns) { savePodcastColumns(false, false, false, columns); }
 
     Map<String, String> loadPodcastSubscriptions() {
         Map<String, String> subscriptions = new LinkedHashMap<>();
