@@ -6,7 +6,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 | | |
 |---|---|
 | Latest owner-authorized change | RC16 code 126: landscape Equalizer preset grouping and shorter faders; 9,184 sizing checks passed; owner authorized build. |
-| Latest verified owner test build | RC15 code 125, [CI #105 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328); signed private APK/AAB delivered; portrait screenshot captured, further visual QA blocked at Android permission prompt. |
+| Latest verified owner test build | RC16 code 126, [CI #106 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845); signed private APK/AAB delivered; visual QA running. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.36 (`versionCode` 83), built 2026-12-14 from `a72a380` | -->

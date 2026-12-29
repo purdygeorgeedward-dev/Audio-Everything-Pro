@@ -2,7 +2,9 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [RC-15 (code 125)](v1.0.0-rc15.md), [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328): signed APK/AAB, manifest, checksums and matching signing certificate verified; private owner links delivered. Visual QA captured portrait and stopped at Android audio permission prompt; device and Play acceptance pending.
+**Latest verified build job:** [RC-16 (code 126)](v1.0.0-rc16.md), [CI #106](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845): signed APK/AAB, manifest, checksums and matching signing certificate verified; private owner links delivered. Visual QA running; device and Play acceptance pending.
+
+**Previous verified build job:** [RC-15 (code 125)](v1.0.0-rc15.md), [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328): signed APK/AAB, manifest, checksums and matching signing certificate verified; private owner links delivered. Visual QA captured portrait and stopped at Android audio permission prompt; device and Play acceptance pending.
 
 **Previous verified build job (superseded by RC15):** [RC-14 (code 124), CI #103](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52526336612); signed APK/AAB and full harness passed; private owner links delivered. RC14 superseded by RC15 after the owner's device feedback.
 
@@ -14,7 +16,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0 RC-16](v1.0.0-rc16.md) | 126 | `dot/aepro-next-fixes` | Equalizer preset tools confined to left pane and short landscape faders. | Build authorized; CI pending. |
+| [1.0.0 RC-16](v1.0.0-rc16.md) | 126 | `dot/aepro-next-fixes` | Equalizer preset tools confined to left pane and short landscape faders. | [CI #106 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845); signed APK/AAB verified. |
 | [1.0.0 RC-15](v1.0.0-rc15.md) | 125 | `dot/aepro-next-fixes` | Content-fit stacked buttons and complete right picker scrolling, explicit fullscreen anchor. | [CI #105 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328); signed bundles verified. |
 | [1.0.0 RC-14](v1.0.0-rc14.md) | 124 | `dot/aepro-next-fixes` | Fixed landscape artwork/analyzer, scrolling right-hand player and selectors, wider stacked navigation. | [CI #103 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52526336612); superseded by RC15. |
 | [1.0.0 RC-13](v1.0.0-rc13.md) | 123 | `dot/aepro-next-fixes` | Orientation-specific list toolbar; Android Open with MP3/FLAC. | [CI #101 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52468796594); emulator failed before boot |
