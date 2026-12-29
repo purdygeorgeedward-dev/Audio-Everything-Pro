@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 09:37 MST · RC18 visual QA result
+
+- RC18 visual job `162625228396` ended with a 30-second adb screencap timeout after three actual portrait startup/onboarding screenshots (1080×1920). The verified [visual artifact 18159474677](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213/artifacts/18159474677) ZIP digest `036e9a4f540af3baa6dab55e527f047646f94f2fa109e7e05c57cb0fcc863405`, source-run.json exact SHA. No functional Player or landscape assertions reached; APK package checks remain passed. RC19 supersedes this candidate. [skip ci]
+
 ## 2026-12-29 09:34 MST · RC19 build 129 authorized
 
 - Owner approved launcher placement preview and requested build. Product source 1edce34a437c9f2b1768701b6feff05904b77c45. Exact geometry/colors and notification tile unchanged; launcher moved up 2.5 viewport units and scaled 9% smaller. All prior fixes retained. [RC19 record](releases/v1.0.0-rc19.md). No public release or Play upload authorized. [skip ci]

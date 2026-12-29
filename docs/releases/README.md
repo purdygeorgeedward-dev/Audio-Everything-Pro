@@ -4,7 +4,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 **Current authorized build:** [RC-19 (code 129)](v1.0.0-rc19.md); packaging pending.
 
-**Latest verified build job:** [RC-18 (code 128)](v1.0.0-rc18.md), [CI #108](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. Visual QA running.
+**Latest verified build job:** [RC-18 (code 128)](v1.0.0-rc18.md), [CI #108](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. Visual QA stopped at adb screenshot timeout after onboarding; RC19 supersedes this candidate.
 
 **Previous verified build job:** [RC-17 (code 127)](v1.0.0-rc17.md), [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990): signed APK/AAB, actual manifests and checksums verified, private links delivered. Equalizer rotation and six portrait source screens captured; visual harness stopped at Podcasts row detection, remaining landscape Player sweep pending.
 
