@@ -67,10 +67,12 @@ public final class PlayerPageGeometryTests {
                 int left = PlayerPageGeometry.landscapeDisplayWidth(w, gap), right = w - left;
                 int formerLeft = Math.round((w - gap) * .37f), formerRight = w - gap - formerLeft;
                 check("adjacent panes fill measured width", left + right == w);
-                check("all reclaimed gutter belongs to left display", left == formerLeft + gap);
-                check("right deck keeps its exact previous width", right == formerRight);
+                check("left display gains reclaimed gutter plus six percentage points", left == Math.round((w-gap)*.43f)+gap && left > formerLeft + gap);
+                check("right deck shrinks by the same amount", formerRight - right == left - formerLeft - gap && right < formerRight);
                 check("display pane has useful width", left >= Math.round(200f * density));
                 check("six source touch cells have ample width", (right - Math.round(34f * density)) / 6 >= Math.round(48f * density));
+                check("five transport faces retain ample width", (right - Math.round(34f * density)) / 5 >= Math.round(48f * density));
+                check("volume slider retains useful travel after fixed controls", right - Math.round(24f * density) - Math.round(166f * density) >= Math.round(120f * density));
                 int margin = 2 * Math.round(10f * density);
                 int brand = PlayerPageGeometry.landscapeHeaderWidth(w, margin);
                 int nav = w - margin - brand;

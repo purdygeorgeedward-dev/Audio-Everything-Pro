@@ -12,7 +12,7 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 ## Landscape Player pane spacing
 
-8,430 Player geometry/source assertions passed (including exact right-pane width preservation across supported densities and widths), plus 2,025 frame, 9,184 Equalizer, and 4,497 action-row checks. Java syntax passed. On device inspect the seam between stationary artwork/analyzer and right deck; no overlap, no extra 6dp gap, no change in right deck width or portrait/full-screen behavior.
+8,526 Player geometry/source assertions, 2,025 selector frame, 9,184 Equalizer, and 4,497 action row checks passed. On device inspect the seam between stationary artwork/analyzer and right deck: no overlap, no extra 6dp gap, left pane enlarged to 43% plus recovered gutter, right deck controls and sliders narrower, with portrait/full-screen behavior unchanged. In the geometry harness check both panes fill the available width, right controls retain usable touch cells and volume travel.
 
 ## Landscape source row and Podcast Full screen
 

@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 07:58 MST · Wider left Player pane
+
+- Owner requests moving the right pane's left edge farther right, squeezing its controls and sliders. Left display allocation changes from 37% to 43% of former pane space plus the reclaimed 6dp gutter. Portrait, explicit full-screen lists, frame insets and vertical dimensions remain unchanged. The right deck's weighted transport/source cells and sliders narrow naturally. 24,232 focused regression checks passed. Android package/device verification pending. [skip ci]
+
 ## 2026-12-29 07:54 MST · Landscape Player pane spacing
 
 - Owner screenshot requests closing the inter-pane gap and enlarging the left pane. Reclaimed the former 6dp layout gutter for the left artwork/analyzer; individual frame insets remain. Right deck width, all control dimensions, portrait and full-screen behavior unchanged. 24,136 focused checks and Java syntax passed. Android build/device verification pending. [skip ci]

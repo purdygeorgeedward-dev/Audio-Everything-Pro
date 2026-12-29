@@ -9,11 +9,11 @@ final class PlayerPageGeometry {
         return landscape && !expandedList && density > 0f && width >= Math.round(600f * density);
     }
 
-    /** Reclaim the former inter-pane gutter for artwork only; right deck width stays exact. */
+    /** Widen the left display to 43% of the former pane space and reclaim the gutter. */
     static int landscapeDisplayWidth(int width, int formerGap) {
         int w = Math.max(0, width);
         int reclaimed = Math.min(w, Math.max(0, formerGap));
-        return Math.round((w - reclaimed) * .37f) + reclaimed;
+        return Math.round((w - reclaimed) * .43f) + reclaimed;
     }
 
     static int landscapeHeaderWidth(int width, int sideMargins) {
