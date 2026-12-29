@@ -2,7 +2,7 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [RC-19 (code 129)](v1.0.0-rc19.md), [CI #109](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52565391841): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. Closed testing upload requested; pending.
+**Latest verified build job:** [RC-19 (code 129)](v1.0.0-rc19.md), [CI #109](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52565391841): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. AAB accepted and staged on Alpha; quick checks pending; not submitted. Visual QA partially verified; manual-scroll hierarchy detection failed.
 
 **Previous verified build job:** [RC-18 (code 128)](v1.0.0-rc18.md), [CI #108](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. Visual QA stopped at adb screenshot timeout after onboarding; RC19 supersedes this candidate.
 
