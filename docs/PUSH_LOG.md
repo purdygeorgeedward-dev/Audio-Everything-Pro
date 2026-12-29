@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 09:34 MST · RC19 build 129 authorized
+
+- Owner approved launcher placement preview and requested build. Product source 1edce34a437c9f2b1768701b6feff05904b77c45. Exact geometry/colors and notification tile unchanged; launcher moved up 2.5 viewport units and scaled 9% smaller. All prior fixes retained. [RC19 record](releases/v1.0.0-rc19.md). No public release or Play upload authorized. [skip ci]
+
 ## 2026-12-29 09:32 MST · Refined adaptive launcher icon
 
 - Owner reports the new icon is low and slightly oversized and requests a correction/preview. Launcher icon: slightly shrink the existing headphones-and-waveform mark (2.3 to 2.1 scale, approximately 9% smaller) and optically raise it 2.5 viewport units; apply identical positioning to the themed launcher layer. Preserve the exact approved paths, orange/white colors, background, notification/quick tile and in-app mark. Verified path identity, color preservation and safe-circle containment; rendered old/new launcher comparison. No new build authorized. [skip ci]

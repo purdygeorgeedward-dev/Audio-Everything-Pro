@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-19 / code 129] - 2026-12-29
+
 - Launcher icon: slightly shrink the existing headphones-and-waveform mark (2.3 to 2.1 scale, approximately 9% smaller) and optically raise it 2.5 viewport units; apply identical positioning to the themed launcher layer. Preserve the exact approved paths, orange/white colors, background, notification/quick tile and in-app mark.
 
 ## [1.0.0 RC-18 / code 128] - 2026-12-29
