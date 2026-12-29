@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 09:04 MST · RC18 build 128 authorized
+
+- Owner explicitly requested the cumulative build. Four approved changes, 24,384 focused checks and logo geometry checks passed. QA-only retry of empty accessibility hierarchy to address RC17 visual harness stop. No public release/Play upload authorized. [RC18 record](releases/v1.0.0-rc18.md). [skip ci]
+
 ## 2026-12-29 08:40 MST · RC17 visual QA result
 
 - Visual smoke job `162585332305` finished separately (artifact [18156118794](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990/artifacts/18156118794)). Verified ZIP SHA-256 `be14933310eca7681481ec35c1b690da0ed34d95fc4b4734b9ff873c1e9b52aa` and source-run.json exact build SHA. APK installed and ran on API 36. Actual Equalizer screenshots show portrait 1080×1920, landscape 1920×1080, and return to portrait; landscape preset and sliders occupy separate columns. Six portrait source screens captured. Harness stopped at Podcasts because it could not locate the Player mode row in the UI hierarchy; the screenshot visibly shows all six buttons, including selected Podcasts. Full-screen action and remaining landscape Player sweep were not reached. Galaxy behavior remains pending. [skip ci]

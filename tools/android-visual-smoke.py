@@ -48,7 +48,7 @@ def snapshot(name):
     last_size = (width, height)
     if ("portrait" in name and width >= height) or ("landscape" in name and height >= width):
         raise RuntimeError(f"Orientation not achieved: {name} {width}x{height}")
-    for _ in range(3):
+    for _ in range(5):
         try:
             # A failed uiautomator dump can leave the previous XML file with a successful
             # exit code. Do not mistake stale Volume-tab nodes for the new Player frame.
@@ -57,8 +57,14 @@ def snapshot(name):
             xml = adb("exec-out", "cat", "/sdcard/aepro-visual-smoke.xml")
             tree = ET.fromstring(xml)
             (OUT / (name + ".xml")).write_bytes(xml)
+            nodes = list(tree.iter("node"))
+            # A valid but empty hierarchy was seen during RC17's Podcasts transition.
+            # Retry without treating the screenshot as proof of accessibility.
+            if not nodes:
+                time.sleep(1)
+                continue
             report["screens"].append(name)
-            return list(tree.iter("node"))
+            return nodes
         except (subprocess.SubprocessError, ET.ParseError):
             time.sleep(1)
     raise RuntimeError("UI hierarchy inaccessible; screenshot saved: " + name)

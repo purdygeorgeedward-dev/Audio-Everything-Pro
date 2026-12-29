@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-18 / code 128] - 2026-12-29
+
 - Player: taps on the six source buttons change picker content without automatically scrolling the Player or moving the existing viewport. Manual swipe, explicit Full screen/Done and top-level Player navigation retain their actions.
 - Web: remove the redundant inner metal wrapper; retain the shared Player frame, Search and dark content surface. Reclaimed width naturally increases existing tile icons without changing columns or destinations.
 
