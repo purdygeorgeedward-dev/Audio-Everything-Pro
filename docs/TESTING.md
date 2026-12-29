@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-15 compact player and picker acceptance
+
+6,877 PlayerPageGeometryTests and 2,025 SelectorFrameGeometryTests passed locally (8,902). Confirm actual compact matched face heights portrait/landscape, no stretch from available height, and content-fitting captions/icon. Mode tap positions the original row at the top, a further upward swipe hides it completely, the full picker fills the right viewport, and ordinary browsing leaves the left artwork and analyzer fixed. Test explicit full screen and Done from a freely scrolled position, returning and rotating. Restore existing portrait scrolling and audio functions. Actual #104 portrait screenshot displayed the player, but a stale uiautomator dump and gesture-bar swipe blocked further automation; RC15 removes old XML before every dump, retries fresh UI state and uses measured screenshot dimensions.
+
 ## RC-14 landscape player acceptance checks
 
 CI #103 full compilation, packaging and all harness tests passed. Emulator boot and installation succeeded, but a test-harness truthiness bug prevented dismissal of the normal Permissions prompt. Visual-only #104 retries the exact delivered APK using the verified original build artifact; no new build or app changes. 

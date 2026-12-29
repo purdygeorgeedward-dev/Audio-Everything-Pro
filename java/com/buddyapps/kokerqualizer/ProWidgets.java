@@ -348,7 +348,7 @@ final class ProWidgets {
             Paint.FontMetrics fm = txt.getFontMetrics();
             float textHeight = (fm.descent - fm.ascent)
                     * (stacked ? stackedTextScale(cell) : Math.max(0.6f, fit));
-            float wanted = stacked ? Math.max((landscapeTabs() ? 64f : 58f) * d,
+            float wanted = stacked ? Math.max(48f * d,
                     (landscapeTabs() ? 45f : 42f) * d + textHeight)
                     : Math.max(48f * d, textHeight + 10f * d);
             setMeasuredDimension(width, (int) Math.ceil(wanted));

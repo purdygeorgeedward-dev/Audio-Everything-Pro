@@ -28,8 +28,10 @@ import java.util.Locale;
 final class ProPlayerViews {
     private ProPlayerViews() {}
 
-    private static final int TRANSPORT_CONTENT_HEIGHT_DP = 56;
-    static final int TRANSPORT_BUTTON_HEIGHT_DP = 56;
+    static final int TRANSPORT_BUTTON_HEIGHT_DP = 56; // legacy box default; labeled faces measure their actual content
+    private static final float TRANSPORT_ICON_SLOT_DP = 30f;
+    private static final float TRANSPORT_PADDING_AND_GAP_DP = 8f;
+    private static final float STACKED_MIN_TOUCH_DP = 48f;
 
     private static boolean landscape(Context ctx) {
         return ctx.getResources().getConfiguration().orientation
@@ -673,8 +675,14 @@ final class ProPlayerViews {
             // int px = Math.round(sizeDp * d);
             // setMeasuredDimension(resolveSize(px, wSpec), resolveSize(px, hSpec));
             if (box) {
-                int heightDp = boxHdp;
-                setMeasuredDimension(resolveSize(Math.round(boxWdp * d), wSpec), resolveSize(Math.round(heightDp * d), hSpec));
+                int height = Math.round(boxHdp * d);
+                if (transportLabel) {
+                    prepareLabelPaint();
+                    Paint.FontMetrics fm = labelPaint.getFontMetrics();
+                    height = PlayerPageGeometry.stackedFaceHeight(d, TRANSPORT_ICON_SLOT_DP,
+                            fm.descent - fm.ascent, TRANSPORT_PADDING_AND_GAP_DP, STACKED_MIN_TOUCH_DP);
+                }
+                setMeasuredDimension(resolveSize(Math.round(boxWdp * d), wSpec), resolveSize(height, hSpec));
                 return;
             }
             int px = Math.round(sizeDp * d);
@@ -695,13 +703,7 @@ final class ProPlayerViews {
             float iconX = getWidth() / 2f, iconY = getHeight() / 2f;
             float iconSize = iconDp * d;
             if (label != null && !label.isEmpty()) {
-                if (labelPaint == null) {
-                    labelPaint = new TextPaint(ProTheme.textPaint(getContext(), 12f,
-                            ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
-                    labelPaint.setTextAlign(Paint.Align.CENTER);
-                }
-                labelPaint.setTextSize(android.util.TypedValue.applyDimension(
-                        android.util.TypedValue.COMPLEX_UNIT_SP, 12f, getResources().getDisplayMetrics()));
+                prepareLabelPaint();
                 labelPaint.setColor(isEnabled() ? ProTheme.TEXT : ProTheme.TEXT_MUTED);
                 if (transportLabel) {
                     // Every transport button shares the same icon slot and caption baseline.
@@ -709,22 +711,19 @@ final class ProPlayerViews {
                     labelPaint.setTextScaleX(1f);
                     Paint.FontMetrics fm = labelPaint.getFontMetrics();
                     float labelHeight = fm.descent - fm.ascent;
-                    // Lay out the caption as before; the taller face adds room below it.
-                    boolean land = landscape(getContext());
-                    float contentHeight = Math.min(getHeight(), ProTheme.dpi(getContext(),
-                            land ? 72 : TRANSPORT_CONTENT_HEIGHT_DP));
-                    float labelScale = Math.min(1f, contentHeight * .30f / Math.max(1f, labelHeight));
+                    // Measure the same natural icon/caption group in portrait and landscape.
+                    // Only an externally constrained face may shrink its group; it never grows to fill.
+                    float contentHeight = getHeight();
+                    float labelScale = Math.min(1f, Math.max(1f, contentHeight - 8f * d) / Math.max(1f, labelHeight));
                     labelPaint.setTextSize(labelPaint.getTextSize() * labelScale);
                     fm = labelPaint.getFontMetrics();
                     labelHeight = fm.descent - fm.ascent;
                     float gap = 2f * d;
-                    float slot = Math.min((land ? 35f : 30f) * d,
+                    float slot = Math.min(TRANSPORT_ICON_SLOT_DP * d,
                             Math.max(1f, contentHeight - labelHeight - gap - 6f * d));
-                    float top = ((land ? getHeight() : contentHeight) - slot - gap - labelHeight) / 2f;
-                    // The visible glyph sits inside its slot. Bring it nearer the caption.
-                    iconY = top + slot / 2f + 2f * d;
-                    iconSize = land ? Math.max(1f, Math.min(iconSize * 1.13f,
-                            Math.min(slot, getWidth() - 8f * d))) : Math.min(iconSize, slot);
+                    float top = (contentHeight - slot - gap - labelHeight) / 2f;
+                    iconY = top + slot / 2f;
+                    iconSize = Math.max(1f, Math.min(iconSize, Math.min(slot, getWidth() - 8f * d)));
                     float width = labelPaint.measureText(label);
                     labelPaint.setTextScaleX(Math.min(1f, Math.max(1f, getWidth() - 8f*d) / Math.max(1f, width)));
                     c.drawText(label, getWidth() / 2f, top + slot + gap - fm.ascent, labelPaint);
@@ -771,6 +770,17 @@ final class ProPlayerViews {
         private String label;
         private TextPaint labelPaint;
         private boolean transportLabel;
+
+        private void prepareLabelPaint() {
+            if (labelPaint == null) {
+                labelPaint = new TextPaint(ProTheme.textPaint(getContext(), 12f,
+                        ProTheme.TEXT, ProTheme.FACE_MEDIUM, 0f));
+                labelPaint.setTextAlign(Paint.Align.CENTER);
+            }
+            labelPaint.setTextSize(android.util.TypedValue.applyDimension(
+                    android.util.TypedValue.COMPLEX_UNIT_SP, 12f, getResources().getDisplayMetrics()));
+            labelPaint.setTextScaleX(1f);
+        }
 
         void setTransportLabel(String text) {
             transportLabel = true;
@@ -1057,9 +1067,9 @@ final class ProPlayerViews {
         // row so it is not cut off ("The selection glow thing is hidden under the edge of the button.
         // Maybe they need a little margin.").
         private static final float GLOW_PAD_DP = 5f;
-        // 2026-12-29: give the existing larger glyphs seven extra dp, retaining
-        // the full-width six-cell row, captions, glow, and tap behavior.
-        private static final float BUTTON_FACE_HEIGHT_DP = 58f;
+        // Stacked icon/caption face is content-sized identically in both orientations.
+        private static final float BUTTON_ICON_DP = 26f;
+        private static final float BUTTON_PADDING_AND_GAP_DP = 12f;
         private static final float BUTTON_GAP_DP = 1f; // Owner: a sliver between adjacent mode buttons.
         private final float pad;
         private final MetalPanelDrawable selBox;
@@ -1136,15 +1146,9 @@ final class ProPlayerViews {
             int width = MeasureSpec.getSize(wSpec);
             float w = (width - 2 * pad) / (float) labels.length;
             float gap = Math.min(BUTTON_GAP_DP * d, Math.max(0f, w / 4f));
-            boolean land = landscape(getContext());
-            float fit = 1f;
-            float textRoom = Math.max(1f, w - gap - 8f * d);
-            for (String s : labels)
-                fit = Math.min(fit, textRoom / Math.max(1f, txt.measureText(s)));
             Paint.FontMetrics fm = txt.getFontMetrics();
-            float textHeight = (fm.descent - fm.ascent)
-                    * Math.max(land ? 0.01f : 0.72f, Math.min(1f, fit));
-            float face = Math.max(BUTTON_FACE_HEIGHT_DP * d, (land ? 42f : 38f) * d + textHeight);
+            int face = PlayerPageGeometry.stackedFaceHeight(d, BUTTON_ICON_DP,
+                    fm.descent - fm.ascent, BUTTON_PADDING_AND_GAP_DP, STACKED_MIN_TOUCH_DP);
             setMeasuredDimension(width, resolveSize((int) Math.ceil(face + 2 * pad), hSpec));
         }
 
@@ -1170,24 +1174,17 @@ final class ProPlayerViews {
             float faceWidth = Math.max(1f, w - gap - 8f * d);
             for (String s : labels) fit = Math.min(fit, faceWidth / Math.max(1f, txt.measureText(s)));
             float textHeight = txt.getFontMetrics().descent - txt.getFontMetrics().ascent;
-            float heightFit = Math.max(1f, h - (land ? 42f : 38f) * d) / Math.max(1f, textHeight);
+            float heightFit = Math.max(1f, h - (BUTTON_ICON_DP + BUTTON_PADDING_AND_GAP_DP) * d) / Math.max(1f, textHeight);
             txt.setTextSize(base * Math.min(1f, Math.min(heightFit,
                     Math.max(land ? 0.01f : 0.72f, Math.min(1f, fit)))));
             Paint.FontMetrics fm = txt.getFontMetrics();
-            // Both arrangements are stacked. In landscape the extra row height centers the
-            // icon and caption together, and the narrower split pane caps glyph and label width.
-            float centerY = (top + bottom) / 2f;
-            float labelBaseline = bottom - 8f * d - fm.descent;
-            float iconBottom = labelBaseline + fm.ascent - 1.5f * d;
-            float iconSize = Math.max(1f, Math.min((land ? 30f : 26f) * d,
-                    Math.min(w - gap - 8f * d, iconBottom - top - 2f * d)));
-            if (land) {
-                float groupHeight = iconSize + 2f * d + fm.descent - fm.ascent;
-                float groupTop = centerY - groupHeight / 2f;
-                iconBottom = groupTop + iconSize;
-                labelBaseline = iconBottom + 2f * d - fm.ascent;
-            }
-            float iconCenter = iconBottom - iconSize / 2f;
+            // Center the same stacked group inside its compact face in either orientation.
+            float iconSize = Math.max(1f, Math.min(BUTTON_ICON_DP * d,
+                    Math.min(w - gap - 8f * d, h - (fm.descent - fm.ascent) - 6f * d)));
+            float groupHeight = iconSize + 2f * d + fm.descent - fm.ascent;
+            float groupTop = (top + bottom - groupHeight) / 2f;
+            float iconCenter = groupTop + iconSize / 2f;
+            float labelBaseline = groupTop + iconSize + 2f * d - fm.ascent;
             // 2026-12-12: the chosen tab is drawn last so its halo lies over its neighbors.
             // for (int i = 0; i < n; i++) {
             for (int k = 0; k <= n; k++) {

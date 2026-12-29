@@ -423,32 +423,15 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         LinearLayout.LayoutParams pagerParams = (LinearLayout.LayoutParams) pager.getLayoutParams();
         pagerParams.leftMargin = split ? gap : 0;
         pager.setLayoutParams(pagerParams);
-        LinearLayout.LayoutParams panelParams = (LinearLayout.LayoutParams) bigBottom.getLayoutParams();
-        panelParams.height = split ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
-        bigBottom.setLayoutParams(panelParams);
-
-        // In the wide player, give extra height to the stacked transport and source buttons.
-        // The pager still measures the natural minimum first for short/large-font viewports.
-        setPaneRowWeight(big.transport, split ? 1f : 0f);
-        setPaneRowWeight(subTabs, split ? 0.8f : 0f);
-        for (ProPlayerViews.IconButton button : new ProPlayerViews.IconButton[]{
-                big.prev, big.pause, big.play, big.next, big.stop}) {
-            ViewGroup.LayoutParams lp = button.getLayoutParams();
-            lp.height = split ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
-            button.setLayoutParams(lp);
-        }
+        // The right deck now keeps its natural/content height in both orientations.
+        // Its freed vertical space belongs to the picker, never to stretched buttons.
+        pager.setCompactLandscape(split);
         // The fixed pane stays live when browsing. Refresh capture demand only after layout.
         root.post(() -> {
             if (splitLandscape != split || !visible) return;
             engine.setRadioMetadataVisible(isPlayerDisplayVisible() && !showingExternalPlayback);
             c.host.refreshAllUi(false);
         });
-    }
-
-    private void setPaneRowWeight(View row, float weight) {
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) row.getLayoutParams();
-        lp.weight = weight;
-        row.setLayoutParams(lp);
     }
 
     /** The selector remains independent of whether the now-playing display is visible. */
@@ -514,13 +497,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // playlistDone = playlistAction("check", R.string.player_playlist_done, v -> setExpandedListOpen(false));
         // 2026-12-13: Done shows two down arrows, since it closes full screen ("It could also have two down
         // arrows since that's what it does.").
-        playlistDone = playlistAction("double_arrow_down", R.string.player_playlist_done, v -> setExpandedListOpen(false));
+        playlistDone = playlistAction("double_arrow_down", R.string.player_playlist_done, v -> setExpandedFromSelector(false));
         playlistDone.setIconOnly(false);
         expandedListBar.addView(playlistEditorActions, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         expandedListToggle = ProWidgets.metalButton(ctx, null, s(R.string.player_open_playlist_editor), accent, 13f, 9);
         expandedListToggle.setMinHeight(ProTheme.dpi(ctx, 44));
-        expandedListToggle.setOnClickListener(v -> setExpandedListOpen(!expandedListOpen));
+        expandedListToggle.setOnClickListener(v -> setExpandedFromSelector(!expandedListOpen));
         // expandedListBar.addView(expandedListToggle);
         // 2026-12-12: with Switch players gone, Full screen takes the whole row.
         expandedListBar.addView(expandedListToggle,
@@ -609,6 +592,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             selectorNormalArtSide = selectorNormalArtSlotWidth = 0;
         }
         expandedListOpen = open;
+        if (paneHost != null) paneHost.requestLayout();
         if (!open) hideKeyboard();
         boolean listFullscreen = open && (ps.subTab == PlayerStore.SUB_PLAYLIST
                 || ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_RADIO);
@@ -632,6 +616,13 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (ps.subTab == PlayerStore.SUB_FOLDERS) list.post(() -> setFolderShift(folderShift));
         syncPlaylistEditorActions();
         c.onExpandedListChanged();
+    }
+
+    /** Explicit picker Full screen/Done must reanchor the selector even from a free-scrolled
+     * intermediate position. Internal back/Now Playing exits do not run this method. */
+    private void setExpandedFromSelector(boolean open) {
+        setExpandedListOpen(open);
+        pager.setScreen(1, false);
     }
 
     private void syncExpandedListBar() {
@@ -2179,7 +2170,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 tool("folder_open", R.string.player_load, this::onLoad);
                 tool("playlist_add", R.string.player_queue, v -> onQueue());
                 // The expanded playlist exposes its actual editing controls; Done already lives there.
-                if (!expandedListOpen) tool("double_arrow_up", R.string.player_expand_list, v -> setExpandedListOpen(true));
+                if (!expandedListOpen) tool("double_arrow_up", R.string.player_expand_list, v -> setExpandedFromSelector(true));
                 break;
             case PlayerStore.SUB_FOLDERS:
                 // 2026-12-13: Up one folder replaces Back to folders and shows below the top level. Old:
@@ -2197,7 +2188,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 }
                 tool(expandedListOpen ? "double_arrow_down" : "double_arrow_up",
                         expandedListOpen ? R.string.player_playlist_done : R.string.player_expand_list,
-                        v -> setExpandedListOpen(!expandedListOpen));
+                        v -> setExpandedFromSelector(!expandedListOpen));
                 break;
             case PlayerStore.SUB_RADIO:
                 // Old: tool("add_circle", R.string.player_add, v -> editStation(null));
@@ -2217,7 +2208,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                 });
                 tool(expandedListOpen ? "double_arrow_down" : "double_arrow_up",
                         expandedListOpen ? R.string.player_playlist_done : R.string.player_expand_list,
-                        v -> setExpandedListOpen(!expandedListOpen));
+                        v -> setExpandedFromSelector(!expandedListOpen));
                 break;
             default:
                 buttons.setVisibility(View.GONE);

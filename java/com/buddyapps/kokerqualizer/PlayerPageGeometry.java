@@ -22,6 +22,27 @@ final class PlayerPageGeometry {
         return Math.max(Math.max(0, viewport), Math.max(0, naturalMinimum));
     }
 
+    /** A split right deck uses its natural content height, revealing the picker below it. */
+    static int compactPlayerHeight(int naturalMinimum) {
+        return Math.max(0, naturalMinimum);
+    }
+
+    /** Normal source selection keeps the shared row at the top; a further swipe can hide it. */
+    static int maxScroll(int playerHeight, int modeTail, boolean compact) {
+        return compact ? Math.max(0, playerHeight) : selectorOffset(playerHeight, modeTail);
+    }
+
+    static int pickerHeight(int viewport, int modeTail, boolean compact) {
+        return compact ? Math.max(0, viewport) : selectorOffset(viewport, modeTail);
+    }
+
+    /** Same compact icon/caption face calculation in either orientation. */
+    static int stackedFaceHeight(float density, float iconDp, float labelHeightPx,
+                                 float paddingAndGapDp, float minDp) {
+        return (int) Math.ceil(Math.max(minDp * density,
+                (iconDp + paddingAndGapDp) * density + Math.max(0f, labelHeightPx)));
+    }
+
     /** Use player height for scroll travel, viewport height for visible selector space. */
     static int selectorOffset(int viewport, int retainedModeTail) {
         int h = Math.max(0, viewport);

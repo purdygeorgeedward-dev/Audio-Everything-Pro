@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## RC-15 compact player and full right-picker scroll (2026-12-29)
+
+Content-derived common face height for stacked transport and source navigation in `PlayerPageGeometry.stackedFaceHeight` eliminates weighted row expansion. In the split pane only, `TwoScreenPager` measures the player at its natural height and the picker at full viewport height. Mode taps retain the original mode-row anchor; free scrolling may continue to the actual picker top, then nested lists receive further upward scrolling. Portrait retains the existing scrolling endpoint. User-initiated Full screen/Done explicitly repins the selector after pane remeasurement without changing normal Back/return behavior. Artwork and analyzer remain stationary in wide landscape.
+
 ## RC-14 landscape player (2026-12-29)
 
 `ProPlayerPage` keeps the existing `bigCol` display and `TwoScreenPager` instances. A measured wide-landscape host places the display column at left (37% of usable width after its gutter) and the pager at right; the latter still owns the existing controls and single mode row. In portrait, narrow landscape, and explicitly expanded lists, restore the display column to its original position inside the pager. Reparent only on layout-mode changes, without recreating any player views or changing playback callbacks. `PlayerPageGeometry` uses measured viewport width, preserving the previous pager offset/selector rules. The fixed display continues radio metadata and audio-frame updates while browsing; podcast capture demand follows actual display visibility. `ProUiController` places the logo/action header and larger stacked tabs on one line in sufficiently wide landscape; portrait keeps the original top rows. Existing control drawing and artwork assets are retained.

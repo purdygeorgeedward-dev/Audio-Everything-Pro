@@ -29,8 +29,12 @@ final class TwoScreenPager extends ViewGroup {
     private int screen;
     private boolean pinSelector;  // re-anchor after header/fullscreen/rotation height changes
     private boolean programmaticScroll;
-    private int selectorOffset;
+    private int selectorOffset; // explicit mode selection: top of the shared row
+    private int maxOffset;     // free scrolling can continue to the list's own top in landscape
+    private boolean compactLandscape;
+    private boolean pinFullSelector;
     private int lastLayoutOffset = -1;
+    private int lastLayoutMax = -1;
     private View sharedModeRow;
     private Listener listener;
 
@@ -47,6 +51,16 @@ final class TwoScreenPager extends ViewGroup {
     void setListener(Listener l) { listener = l; }
 
     int screen() { return screen; }
+
+    void setCompactLandscape(boolean compact) {
+        if (compactLandscape == compact) return;
+        compactLandscape = compact;
+        requestLayout();
+    }
+
+    private int pinnedOffset() {
+        return pinFullSelector ? maxOffset : selectorOffset;
+    }
 
     /**
      * The shared mode row must be the final child of Now Playing's bottom controls. Keep that
@@ -75,6 +89,7 @@ final class TwoScreenPager extends ViewGroup {
     void setScreen(int which, boolean animate) {
         which = which <= 0 ? 0 : 1;
         pinSelector = which == 1;
+        pinFullSelector = false;
         int target = which == 1 ? selectorOffset : 0;
         boolean changed = which != screen;
         screen = which;
@@ -100,13 +115,15 @@ final class TwoScreenPager extends ViewGroup {
             View now = getChildAt(0);
             now.measure(cw, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
             nowHeight = PlayerPageGeometry.playerHeight(h, now.getMeasuredHeight());
+            if (compactLandscape) nowHeight = PlayerPageGeometry.compactPlayerHeight(now.getMeasuredHeight());
             now.measure(cw, MeasureSpec.makeMeasureSpec(nowHeight, MeasureSpec.EXACTLY));
         }
         int tail = modeRowTailHeight();
         selectorOffset = PlayerPageGeometry.selectorOffset(nowHeight, tail);
-        // Scroll travel and selector height differ when the natural player is taller than
-        // the viewport. At the endpoint the original row, not a duplicate, sits at y=0.
-        int selectorHeight = PlayerPageGeometry.selectorOffset(h, tail);
+        maxOffset = PlayerPageGeometry.maxScroll(nowHeight, tail, compactLandscape);
+        // A mode tap still places the original row at the top. The compact right deck also
+        // allows a further swipe to reveal the full-height picker, with that row above view.
+        int selectorHeight = PlayerPageGeometry.pickerHeight(h, tail, compactLandscape);
         if (getChildCount() > 1) getChildAt(1).measure(cw,
                 MeasureSpec.makeMeasureSpec(selectorHeight, MeasureSpec.EXACTLY));
         setMeasuredDimension(w, h);
@@ -130,23 +147,24 @@ final class TwoScreenPager extends ViewGroup {
             c.layout(0, y, w, y + c.getMeasuredHeight());
             y += c.getMeasuredHeight();
         }
-        if (lastLayoutOffset != selectorOffset && programmaticScroll) {
+        if ((lastLayoutOffset != selectorOffset || lastLayoutMax != maxOffset) && programmaticScroll) {
             // If a header or rotation changed the height during an explicit page transition,
             // finish at the newly measured intended endpoint, not the obsolete pixel offset.
             scroller.forceFinished(true);
             programmaticScroll = false;
-            scrollTo(0, pinSelector ? selectorOffset : 0);
+            scrollTo(0, pinSelector ? pinnedOffset() : 0);
         } else if (scroller.isFinished() && !dragging) {
-            scrollTo(0, PlayerPageGeometry.layoutOffset(getScrollY(), selectorOffset, pinSelector));
+            scrollTo(0, pinSelector ? pinnedOffset() : PlayerPageGeometry.clampOffset(getScrollY(), maxOffset));
         } else {
-            scrollTo(0, PlayerPageGeometry.clampOffset(getScrollY(), selectorOffset));
+            scrollTo(0, PlayerPageGeometry.clampOffset(getScrollY(), maxOffset));
         }
         lastLayoutOffset = selectorOffset;
+        lastLayoutMax = maxOffset;
     }
 
     @Override public void computeScroll() {
         if (scroller.computeScrollOffset()) {
-            scrollTo(0, PlayerPageGeometry.clampOffset(scroller.getCurrY(), selectorOffset));
+            scrollTo(0, PlayerPageGeometry.clampOffset(scroller.getCurrY(), maxOffset));
             postInvalidateOnAnimation();
             if (scroller.isFinished()) settle();
         }
@@ -156,7 +174,8 @@ final class TwoScreenPager extends ViewGroup {
     private void settle() {
         programmaticScroll = false;
         int now = PlayerPageGeometry.screenAt(getScrollY(), selectorOffset, screen);
-        pinSelector = selectorOffset > 0 && getScrollY() >= selectorOffset - 1;
+        pinFullSelector = compactLandscape && maxOffset > selectorOffset && getScrollY() >= maxOffset - 1;
+        pinSelector = pinFullSelector || (selectorOffset > 0 && Math.abs(getScrollY() - selectorOffset) <= 1);
         if (now != screen) {
             screen = now;
             if (listener != null) listener.onScreenChanged(screen);
@@ -173,6 +192,7 @@ final class TwoScreenPager extends ViewGroup {
                     scroller.forceFinished(true);
                     programmaticScroll = false;
                     pinSelector = false;
+                    pinFullSelector = false;
                 }
                 trackStart(e);
                 return dragging;
@@ -181,12 +201,15 @@ final class TwoScreenPager extends ViewGroup {
                 if (Math.abs(dy) < touchSlop || Math.abs(dy) < Math.abs(dx) * 1.5f) return false;
                 int dir = dy < 0 ? 1 : -1;  // the scroll direction the drag asks for
                 if (dir < 0 && getScrollY() <= 0) return false;
-                if (dir > 0 && getScrollY() >= selectorOffset) return false;
-                // A list under the finger that can still scroll that way scrolls first.
-                if (innerCanScroll(this, (int) downX, (int) downY + getScrollY(), dir)) return false;
+                if (dir > 0 && getScrollY() >= maxOffset) return false;
+                // In the split right pane, scroll the mode row out before giving upward swipes
+                // to the inner list. Downward swipes keep the list's normal scrolling priority.
+                if ((!compactLandscape || dir < 0)
+                        && innerCanScroll(this, (int) downX, (int) downY + getScrollY(), dir)) return false;
                 dragging = true;
                 programmaticScroll = false;
                 pinSelector = false;
+                pinFullSelector = false;
                 lastY = e.getY();
                 getParent().requestDisallowInterceptTouchEvent(true);
                 if (velocity != null) velocity.addMovement(e);
@@ -214,11 +237,12 @@ final class TwoScreenPager extends ViewGroup {
                     dragging = true;
                     programmaticScroll = false;
                     pinSelector = false;
+                    pinFullSelector = false;
                     lastY = e.getY();
                     getParent().requestDisallowInterceptTouchEvent(true);
                 }
                 int y = Math.round(getScrollY() - (e.getY() - lastY));
-                y = PlayerPageGeometry.clampOffset(y, selectorOffset);
+                y = PlayerPageGeometry.clampOffset(y, maxOffset);
                 scrollTo(0, y);
                 lastY = e.getY();
                 return true;
@@ -230,7 +254,7 @@ final class TwoScreenPager extends ViewGroup {
                     float vy = velocity.getYVelocity();
                     dragging = false;
                     if (Math.abs(vy) > minFling) {
-                        scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, selectorOffset);
+                        scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, maxOffset);
                         postInvalidateOnAnimation();
                     } else {
                         settle();

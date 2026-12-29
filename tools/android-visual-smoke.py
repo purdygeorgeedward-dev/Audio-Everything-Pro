@@ -15,21 +15,27 @@ APP = "com.purdydesign.audioequalizerpro"
 DENSITY = 510 / 160
 MODES = ["Playlist", "Folders", "Radio", "Web", "Settings", "Podcasts"]
 report = {"result": "BLOCKED", "screens": []}
+last_size = (1080, 1920)
 
 def adb(*args, timeout=30):
     return subprocess.check_output(["adb", *args], timeout=timeout)
 
 def snapshot(name):
+    global last_size
     time.sleep(1)
     png = adb("exec-out", "screencap", "-p")
     (OUT / (name + ".png")).write_bytes(png)
     if png[:8] != bytes.fromhex("89504e470d0a1a0a"):
         raise RuntimeError("Invalid screenshot")
     width, height = struct.unpack(">II", png[16:24])
+    last_size = (width, height)
     if ("portrait" in name and width >= height) or ("landscape" in name and height >= width):
         raise RuntimeError(f"Orientation not achieved: {name} {width}x{height}")
     for _ in range(3):
         try:
+            # A failed uiautomator dump can leave the previous XML file with a successful
+            # exit code. Do not mistake stale Volume-tab nodes for the new Player frame.
+            adb("shell", "rm", "-f", "/sdcard/aepro-visual-smoke.xml")
             adb("shell", "uiautomator", "dump", "/sdcard/aepro-visual-smoke.xml", timeout=15)
             xml = adb("exec-out", "cat", "/sdcard/aepro-visual-smoke.xml")
             tree = ET.fromstring(xml)
@@ -106,9 +112,18 @@ def main():
         raise RuntimeError("Main navigation unavailable (possibly paywall or unhandled onboarding); no bypass attempted")
     tap(tab, 3, 4)
     nodes = snapshot("03-portrait-player")
+    for i in range(3):
+        if one(nodes, lambda s: s.startswith("player sections,")) is not None:
+            break
+        # Let Android accessibility catch up before interpreting coordinates.
+        nodes = snapshot(f"03-portrait-player-recheck-{i}")
     if one(nodes, lambda s: s.startswith("player sections,")) is None:
-        # Navigate the existing continuous Player page, not app internals.
-        adb("shell", "input", "swipe", "540", "1900", "540", "650", "500")
+        if one(nodes, lambda s: s.startswith("tabs, player selected")) is None:
+            raise RuntimeError("Player navigation not confirmed after tapping Player")
+        # Never swipe from the device's navigation gesture bar: emulator may report
+        # a different actual screen size than the wm size request.
+        w, h = last_size
+        adb("shell", "input", "swipe", str(w//2), str(round(h*.84)), str(w//2), str(round(h*.36)), "500")
         nodes = snapshot("03-portrait-player-scrolled")
     row = mode_row(nodes, "portrait-player")
     # Player sub-tabs are drawn in one custom View. Use the accessible row's *observed*
@@ -145,6 +160,34 @@ def main():
                 fixed_display(nodes, row, name, fixed)
             if mode.lower() + " selected" not in label(row):
                 raise RuntimeError(f"Tap did not select {mode}: {label(row)}")
+            if orientation == "landscape" and mode == "Radio":
+                # The source row is a navigation anchor, not the end of free scrolling.
+                a,b,c,d = bounds(row)
+                x = (a+c)//2
+                w,h = last_size
+                start = round(h*.82)
+                finish = max(round(h*.12), min(b+24,start-round(h*.40)))
+                adb("shell", "input", "swipe", str(x), str(start), str(x), str(finish), "450")
+                nodes = snapshot("landscape-radio-full-scroll")
+                if one(nodes, lambda s: s.startswith("player sections,")) is not None:
+                    raise RuntimeError("Mode row did not scroll off the right pane")
+                cover = one(nodes, lambda s: s == "expand album artwork")
+                if cover is None or max(abs(a-b) for a,b in zip(bounds(cover),fixed))>round(4*DENSITY):
+                    raise RuntimeError("Artwork moved during full right-pane scroll")
+                fullscreen = one(nodes, lambda s: s == "full screen")
+                if fullscreen is None:
+                    raise RuntimeError("Radio Full screen control not visible")
+                tap(fullscreen)
+                nodes = snapshot("landscape-radio-expanded-list")
+                if one(nodes, lambda s: s == "expand album artwork") is not None:
+                    raise RuntimeError("Explicit Full screen list did not reclaim left pane")
+                done = one(nodes, lambda s: s == "done")
+                if done is None:
+                    raise RuntimeError("Expanded list Done control not visible")
+                tap(done)
+                nodes = snapshot("landscape-radio-done")
+                row = mode_row(nodes, "landscape-radio-done")
+                fixed_display(nodes, row, "landscape-radio-done", fixed)
         # Podcasts is a dedicated player destination. Selecting Playlist returns to music.
         tap(row, 0, len(MODES), round(5 * DENSITY))
         nodes = snapshot(orientation + "-playlist-return")

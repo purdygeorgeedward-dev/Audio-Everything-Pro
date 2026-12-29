@@ -1,0 +1,5 @@
+# Content-sized controls and full picker scroll
+
+Owner device evidence on build124: landscape transport and source faces around 270px tall in 2048x921 capture; previous approved mockup had compact faces. Owner directed matching heights in both views and portrait content fit. Remove expansion weights and size from shared icon slot and real text metrics with minimal padding; both orientations have same natural face sizing. Keep fixed left artwork/analyzer and existing single mode row. Split-only pager separates mode-tap anchor from free-scroll maximum; picker measures full viewport; upward swipe reveals it before nested list scrolls. Explicit Full screen/Done calls selector pinning even when previously free-scrolled. Portrait and narrow-window scroll contract preserved.
+
+Local executable: 6,877 PlayerPageGeometryTests + 2,025 SelectorFrameGeometryTests, Java syntax parse successful. Test actual APK in both orientations and repeated selector/expanded toggles. No changes to audio, artwork, playback, signing, subscription or other screens.

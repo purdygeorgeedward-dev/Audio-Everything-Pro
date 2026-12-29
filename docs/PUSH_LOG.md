@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 06:13 MST · RC15 build 125 correction
+
+- Owner tested RC14 and reported stretched landscape player/source buttons and a picker that would not expand/scroll fully; requested matching content-fit sizes in both orientations. Removed weighted stretching, implemented natural-height right deck and full picker scroll range while retaining the original mode row and fixed display, explicit fullscreen/Done anchor. 8,902 focused Java assertions passed; syntax verified. CI #104 actual portrait player screenshot acquired, but stale UI XML and swipe from Android gesture bar caused test abort; fixed only QA harness to use fresh dumps and actual screen bounds. Version 125 above delivered 124. [RC15 record](releases/v1.0.0-rc15.md). All existing audio and artwork preserved; no public release or Play upload.
+
 ## 2026-12-29 06:10 MST · RC14 build 124 verified
 
 - Source `722f3d58de912e8319c4b92e6c2e90344ca51eed` committed. First CI #102 rejected job-level runner.temp expression; test-only correction `a2aeb9f8a58a8e9d7a3c1adce7e51862fdceb2dd` generated verified signed build 124 in #103 (52526336612). APK 18148220291 and AAB 18147245755, manifest code124, certificate/ZIP/file digest verified, links delivered privately. Emulator started and installed; harness missed normal NOT NOW leaf button. QA-only commit `65a45a305acf2b2322333211def83a82836af95d` fixed leaf detection and added exact-artifact replay. CI #104 (52527671567) visual-only job running; build and attach jobs skipped. No source behavior, version change, publication or Play upload from QA retry. [RC14 record](releases/v1.0.0-rc14.md).

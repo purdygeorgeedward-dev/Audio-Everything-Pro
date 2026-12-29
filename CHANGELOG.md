@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-15 / code 125] - 2026-12-29
+
+- Match transport and source button faces to their real icon/caption content in both orientations. Do not stretch the landscape buttons with unused pane height. The compact right deck exposes the list beneath it.
+- Tap a source to position the original mode row at the top; swipe farther to scroll it fully offscreen and reveal the entire right-hand picker. Keep fixed artwork/analyzer and preserve the user’s portrait layout.
+- Full screen/Done explicitly anchor the picker after the orientation/width change, including from partially scrolled positions.
+- Retain the approved wider top navigation. No audio, source routing, artwork or subscription changes.
+
 ## [1.0.0 RC-14 / code 124] - 2026-12-29
 
 - Landscape Now Playing uses a stationary album artwork/analyzer pane at left and the original controls and continuous selector scroll at right. The six source buttons remain a single physical row; the chosen list scrolls underneath them. Explicit expanded lists still use the whole viewport.

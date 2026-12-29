@@ -12,6 +12,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0 RC-15](v1.0.0-rc15.md) | 125 | `dot/aepro-next-fixes` | Content-fit stacked buttons and complete right picker scrolling, explicit fullscreen anchor. | Owner-directed correction, CI pending. |
 | [1.0.0 RC-14](v1.0.0-rc14.md) | 124 | `dot/aepro-next-fixes` | Fixed landscape artwork/analyzer, scrolling right-hand player and selectors, wider stacked navigation. | [CI #103 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52526336612); exact-APK visual-only retry #104 running. |
 | [1.0.0 RC-13](v1.0.0-rc13.md) | 123 | `dot/aepro-next-fixes` | Orientation-specific list toolbar; Android Open with MP3/FLAC. | [CI #101 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52468796594); emulator failed before boot |
 | [1.0.0 RC-12](v1.0.0-rc12.md) | 122 | `dot/aepro-next-fixes` | Smooth master knob and original gain compensation restored. | [CI #100 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647); [prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12) |

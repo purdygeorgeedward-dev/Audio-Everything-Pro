@@ -86,6 +86,38 @@ public final class PlayerPageGeometryTests {
                 }
             }
         }
+        // Regression: compact landscape deck is content height, not a viewport-sized stretch.
+        for (float density : new float[]{1f, 1.5f, 2f, 2.625f, 3.1875f, 4f}) {
+            for (float fontScale : new float[]{0.85f, 1f, 1.15f, 1.3f, 1.6f, 2f}) {
+                int transport = PlayerPageGeometry.stackedFaceHeight(density, 30f,
+                        14f * density * fontScale, 8f, 48f);
+                int modes = PlayerPageGeometry.stackedFaceHeight(density, 26f,
+                        18f * density * fontScale, 12f, 48f);
+                check("transport contains icon and caption", transport >= (30f + 8f) * density + 14f * density * fontScale);
+                check("source face contains icon and caption", modes >= (26f + 12f) * density + 18f * density * fontScale);
+                check("normal transport not taller than 60dp", fontScale > 1.15f || transport <= Math.ceil(60f * density));
+                check("normal source face not taller than 62dp", fontScale > 1.15f || modes <= Math.ceil(62f * density));
+                int tail = modes + Math.round(16f * density);
+                int natural = transport + tail + Math.round((43f + 40f + 1f) * density);
+                for (int hDp : new int[]{90,156,180,220,260,296,339,480,720}) {
+                    int h = Math.round(hDp * density);
+                    int deck = PlayerPageGeometry.compactPlayerHeight(natural);
+                    int sourceAnchor = PlayerPageGeometry.selectorOffset(deck, tail);
+                    int max = PlayerPageGeometry.maxScroll(deck, tail, true);
+                    int picker = PlayerPageGeometry.pickerHeight(h, tail, true);
+                    check("compact landscape deck never stretches", deck == natural);
+                    check("same controls even in tall viewport", PlayerPageGeometry.compactPlayerHeight(natural) == deck);
+                    check("source tap anchors row", deck - tail - sourceAnchor == 0);
+                    check("swipe can scroll entire source row offscreen", max == deck && max - sourceAnchor == tail);
+                    check("picker fills viewport at maximum scroll", deck + picker - max == h);
+                    check("noncompact keeps original anchor", PlayerPageGeometry.maxScroll(deck, tail, false) == sourceAnchor);
+                    check("noncompact picker keeps original row visible", PlayerPageGeometry.pickerHeight(h, tail, false) == Math.max(0,h-tail));
+                    check("clamped full selector offset", PlayerPageGeometry.clampOffset(max + 100, max) == max);
+                    check("true fullscreen has no retained mode row", PlayerPageGeometry.maxScroll(deck, 0, false) == deck);
+                    check("rotation can repin full selector without stale pixel offset", PlayerPageGeometry.layoutOffset(0, max, true) == max);
+                }
+            }
+        }
         check("zero viewport", PlayerPageGeometry.selectorOffset(0, 67) == 0);
         check("small viewport no negative child size", PlayerPageGeometry.selectorOffset(40, 67) == 0);
         check("zero travel preserves requested logical page", PlayerPageGeometry.screenAt(0, 0, 1) == 1);
@@ -102,7 +134,11 @@ public final class PlayerPageGeometryTests {
                 && count(page, "new TwoScreenPager(ctx)") == 1);
         check("fixed analyzer still active on the selector", page.contains("return splitLandscape || nowPlayingShown;")
                 && page.contains("visible && isPlayerDisplayVisible() && !showExternal"));
-        check("source row remains original pager child and weighted only in split", page.contains("setPaneRowWeight(subTabs, split ? 0.8f : 0f);"));
+        check("right deck keeps natural height, no weighted rows", page.contains("pager.setCompactLandscape(split);")
+                && !page.contains("setPaneRowWeight(") && !page.contains("panelParams.height = split ?"));
+        check("explicit full-screen action anchors selector", page.contains("private void setExpandedFromSelector(boolean open)")
+                && page.contains("setExpandedListOpen(open);\n        pager.setScreen(1, false);")
+                && page.contains("v -> setExpandedFromSelector(!expandedListOpen)"));
         check("actual available width and fullscreen gate", page.contains("useLandscapePanes(landscape, expandedListOpen, width, d)"));
         String chrome = read("java/com/buddyapps/kokerqualizer/ProUiController.java");
         String widget = read("java/com/buddyapps/kokerqualizer/ProWidgets.java");
@@ -125,11 +161,14 @@ public final class PlayerPageGeometryTests {
                 && pager.contains("nowHeight = PlayerPageGeometry.playerHeight(h, now.getMeasuredHeight())"));
         check("selector travel uses actual player height; selector fills viewport below the same row",
                 pager.contains("selectorOffset = PlayerPageGeometry.selectorOffset(nowHeight, tail);")
-                && pager.contains("int selectorHeight = PlayerPageGeometry.selectorOffset(h, tail);")
+                && pager.contains("int selectorHeight = PlayerPageGeometry.pickerHeight(h, tail, compactLandscape);")
                 && pager.contains("MeasureSpec.makeMeasureSpec(selectorHeight, MeasureSpec.EXACTLY)"));
-        check("drag and fling stop at exact row offset", pager.contains("PlayerPageGeometry.clampOffset(y, selectorOffset)")
-                && pager.contains("scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, selectorOffset)"));
-        check("pinned row survives layout", pager.contains("PlayerPageGeometry.layoutOffset(getScrollY(), selectorOffset, pinSelector)"));
+        check("drag and fling use complete free-scroll extent", pager.contains("PlayerPageGeometry.clampOffset(y, maxOffset)")
+                && pager.contains("scroller.fling(0, getScrollY(), 0, Math.round(-vy), 0, 0, 0, maxOffset)"));
+        check("pinned row or fully scrolled list survives remeasure", pager.contains("pinSelector ? pinnedOffset()")
+                && pager.contains("return pinFullSelector ? maxOffset : selectorOffset;"));
+        check("upward swipes first reveal whole picker in split", pager.contains("(!compactLandscape || dir < 0)")
+                && pager.contains("if (dir > 0 && getScrollY() >= maxOffset) return false;"));
         check("old empty-player instruction not shown", !page.contains("R.string.player_tap_add"));
         check("full-screen lists hide the shared mode row", page.contains("subTabs.setVisibility(listFullscreen ? View.GONE : View.VISIBLE)"));
         check("oversized full-screen control is gone", page.contains("expandedListToggle.setVisibility(View.GONE)"));
@@ -138,9 +177,12 @@ public final class PlayerPageGeometryTests {
         check("folders alone get compact headings", page.contains("header.setCompactFolder(ps.subTab == PlayerStore.SUB_FOLDERS)"));
         check("compact list footer clears frame and table without a blank row", page.contains("expandedListOpen || compactListFooter ? 4 : 6") && page.contains("footer.topMargin = ProTheme.dpi(ctx, compactListFooter ? 2 : 6)"));
         String views = read("java/com/buddyapps/kokerqualizer/ProPlayerViews.java");
-        check("landscape transport and source rows stack", !views.contains("transportLabel && landscape(getContext())")
+        check("transport and source rows stack identically in both orientations",
+                !views.contains("transportLabel && landscape(getContext())")
                 && !views.contains("boolean inline = landscape(getContext());")
-                && views.contains("land ? 35f : 30f") && views.contains("land ? 30f : 26f"));
+                && views.contains("stackedFaceHeight(d, TRANSPORT_ICON_SLOT_DP,")
+                && views.contains("stackedFaceHeight(d, BUTTON_ICON_DP,")
+                && !views.contains("land ? 35f : 30f"));
         String podcasts = read("java/com/buddyapps/kokerqualizer/PodcastsPage.java");
         String actionRow = read("java/com/buddyapps/kokerqualizer/MeasuredActionRow.java");
         check("orientation-specific layout wired to measured row", actionRow.contains("Configuration.ORIENTATION_LANDSCAPE")
