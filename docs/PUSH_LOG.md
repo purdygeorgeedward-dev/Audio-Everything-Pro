@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 09:38 MST · RC19 build 129 verified
+
+- CI #109 [run 52565391841](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52565391841) compile/test/package job `162643170829` passed for exact SHA `1fe74567490807d16113bcf313ede848ab5c4256`. Verified ZIP digests, embedded checksums and actual APK/AAB versionName 1.0.0 code 129 package `com.purdydesign.audioequalizerpro`. APK CI signature and independent signer extraction, AAB keytool certificate matching RC13–18 SHA-256 `b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992`, plus AAB CMS signature and all 278 signed manifest entries verified. Owner-private download links delivered. Visual QA separate; owner expressly requested this AAB be put into Google Play closed testing, upload pending. [skip ci]
+
 ## 2026-12-29 09:37 MST · RC18 visual QA result
 
 - RC18 visual job `162625228396` ended with a 30-second adb screencap timeout after three actual portrait startup/onboarding screenshots (1080×1920). The verified [visual artifact 18159474677](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213/artifacts/18159474677) ZIP digest `036e9a4f540af3baa6dab55e527f047646f94f2fa109e7e05c57cb0fcc863405`, source-run.json exact SHA. No functional Player or landscape assertions reached; APK package checks remain passed. RC19 supersedes this candidate. [skip ci]

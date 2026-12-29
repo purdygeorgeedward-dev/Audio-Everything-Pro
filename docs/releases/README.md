@@ -2,9 +2,9 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Current authorized build:** [RC-19 (code 129)](v1.0.0-rc19.md); packaging pending.
+**Latest verified build job:** [RC-19 (code 129)](v1.0.0-rc19.md), [CI #109](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52565391841): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. Closed testing upload requested; pending.
 
-**Latest verified build job:** [RC-18 (code 128)](v1.0.0-rc18.md), [CI #108](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. Visual QA stopped at adb screenshot timeout after onboarding; RC19 supersedes this candidate.
+**Previous verified build job:** [RC-18 (code 128)](v1.0.0-rc18.md), [CI #108](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213): signed APK/AAB, actual manifests and checksums verified; private owner links delivered. Visual QA stopped at adb screenshot timeout after onboarding; RC19 supersedes this candidate.
 
 **Previous verified build job:** [RC-17 (code 127)](v1.0.0-rc17.md), [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990): signed APK/AAB, actual manifests and checksums verified, private links delivered. Equalizer rotation and six portrait source screens captured; visual harness stopped at Podcasts row detection, remaining landscape Player sweep pending.
 
@@ -22,7 +22,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0 RC-19](v1.0.0-rc19.md) | 129 | `dot/aepro-next-fixes` | Owner-approved launcher sizing and alignment. | Authorized; packaging pending. |
+| [1.0.0 RC-19](v1.0.0-rc19.md) | 129 | `dot/aepro-next-fixes` | Owner-approved launcher sizing and alignment. | [CI #109 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52565391841); signed APK/AAB verified. |
 | [1.0.0 RC-18](v1.0.0-rc18.md) | 128 | `dot/aepro-next-fixes` | Landscape podcast grids, approved headphones icon, fixed source switching, Web frame cleanup. | [CI #108 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213); signed APK/AAB verified. |
 | [1.0.0 RC-17](v1.0.0-rc17.md) | 127 | `dot/aepro-next-fixes` | Landscape Player source controls, left display width, Podcasts full-screen and track skip. | [CI #107 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990); signed APK/AAB verified. |
 | [1.0.0 RC-16](v1.0.0-rc16.md) | 126 | `dot/aepro-next-fixes` | Equalizer preset tools confined to left pane and short landscape faders. | [CI #106 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845); signed APK/AAB verified. |
