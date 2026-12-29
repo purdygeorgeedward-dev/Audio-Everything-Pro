@@ -459,6 +459,8 @@ final class ProPages {
         private LinearLayout root;
         // 2026-12-11: landscape two-pane layout (graph left, sliders and controls right).
         private LinearLayout cardsRow;
+        private LinearLayout presetRow;
+        private LinearLayout linkColumn;
         private Boolean arrangedLand;
 
         EqPage(ProUiController c) {
@@ -472,6 +474,7 @@ final class ProPages {
 
             // Preset dropdown, Save, Reset
             LinearLayout top = new LinearLayout(ctx);
+            presetRow = top;
             top.setOrientation(LinearLayout.HORIZONTAL);
             top.setGravity(Gravity.CENTER_VERTICAL);
             presetLabel = label(ctx, ctx.getString(R.string.pro_preset_short), 12.5f, ProTheme.TEXT_DIM, 0.04f);
@@ -585,6 +588,7 @@ final class ProPages {
             // top.addView(linkBtn, new LinearLayout.LayoutParams(
             //         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             LinearLayout linkCol = new LinearLayout(ctx);
+            linkColumn = linkCol;
             linkCol.setOrientation(LinearLayout.VERTICAL);
             linkCol.setGravity(Gravity.CENTER_HORIZONTAL);
             TextView linkWord = label(ctx, ctx.getString(R.string.pro_link), 10f, ProTheme.TEXT_DIM, 0.04f);
@@ -603,7 +607,7 @@ final class ProPages {
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             llp.leftMargin = sliver;
             top.addView(linkCol, llp);
-            col.addView(top, fullWidth(ctx, 6));
+            // arrange() places the same preset controls in the appropriate section.
 
             // Curve graph
             curve = new EqCurveGraphView(ctx);
@@ -701,22 +705,26 @@ final class ProPages {
                     == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         }
 
-        /** 2026-12-11: portrait keeps the old single column; landscape puts the graph (and spectrum)
-         *  on the left and the sliders and effect cards on the right. */
+        /** Portrait retains the original one-column controls. Landscape keeps the preset
+         *  selector and its compact action row inside the left section; the right section has
+         *  a shorter slider bank and the existing effect controls. */
         private void arrange(boolean land) {
             if (arrangedLand != null && arrangedLand == land) return;
             arrangedLand = land;
-            View[] parts = {curve, sliders, cardsRow, spectrum};
+            View[] parts = {presetBtn, saveBtn, resetBtn, linkColumn, presetRow, curve,
+                    sliders, cardsRow, spectrum};
             for (View v : parts) {
                 if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
             }
-            // 2026-12-12: keep the preset row and the Linked Bands row; the old loop kept only the
-            // preset row and so removed Linked Bands.
-            // for (int i = root.getChildCount() - 1; i >= 1; i--) root.removeViewAt(i);
-            int keep = root.indexOfChild(linkedToggle) + 1;
-            if (keep < 1) keep = 1;
-            for (int i = root.getChildCount() - 1; i >= keep; i--) root.removeViewAt(i);
+            root.removeAllViews();
+            sliders.setCompactLandscape(land);
             if (!land) {
+                presetRow.addView(presetBtn, new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                addPresetAction(presetRow, saveBtn, true);
+                addPresetAction(presetRow, resetBtn, true);
+                addPresetAction(presetRow, linkColumn, true);
+                root.addView(presetRow, fullWidth(ctx, 6));
                 root.addView(curve, fullWidth(ctx, 14));
                 root.addView(sliders, sliderRowWithScrollGutter(14));
                 root.addView(cardsRow, fullWidth(ctx, 16));
@@ -727,7 +735,13 @@ final class ProPages {
             panes.setOrientation(LinearLayout.HORIZONTAL);
             LinearLayout left = new LinearLayout(ctx);
             left.setOrientation(LinearLayout.VERTICAL);
-            left.addView(curve, fullWidth(ctx, 0));
+            left.addView(presetBtn, fullWidth(ctx, 0));
+            // Do not give the actions weighted widths or let the selector span both panes.
+            addPresetAction(presetRow, saveBtn, false);
+            addPresetAction(presetRow, resetBtn, true);
+            addPresetAction(presetRow, linkColumn, true);
+            left.addView(presetRow, fullWidth(ctx, 3));
+            left.addView(curve, fullWidth(ctx, 8));
             left.addView(spectrum, fullWidth(ctx, 10));
             LinearLayout right = new LinearLayout(ctx);
             right.setOrientation(LinearLayout.VERTICAL);
@@ -738,7 +752,14 @@ final class ProPages {
             rlp.leftMargin = ProTheme.dpi(ctx, 12);
             panes.addView(left, llp);
             panes.addView(right, rlp);
-            root.addView(panes, fullWidth(ctx, 10));
+            root.addView(panes, fullWidth(ctx, 6));
+        }
+
+        private void addPresetAction(LinearLayout row, View action, boolean gap) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (gap) lp.leftMargin = ProTheme.dpi(ctx, 3);
+            row.addView(action, lp);
         }
         /** Leave a right-edge lane outside the slider view so vertical swipes scroll the page. */
         private LinearLayout.LayoutParams sliderRowWithScrollGutter(int topDp) {

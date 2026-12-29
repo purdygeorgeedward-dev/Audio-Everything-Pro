@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## Landscape Equalizer refinement
+
+9,184 sizing checks pass: existing portrait formula exact, landscape slider height never grows, useful track travel retained for phone pane widths, upper cap and portrait restoration. Original preset controls are reparented without changing their click handlers. On device: confirm the dropdown is confined to the left pane, Save/Reset/Link on the next compact row, effects immediately beneath shortened ten-band sliders, all labels and touch responses visible, rotate both ways and confirm portrait is unchanged. No package built for this refinement yet.
+
 ## RC-15 compact player and picker acceptance
 
 CI #105 compile/test/package passed; signed APK/AAB, checksums and manifests independently verified at code125. Emulator layout smoke ongoing; owner device acceptance pending.

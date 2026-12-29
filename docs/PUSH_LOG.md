@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 06:36 MST · Equalizer landscape refinement
+
+- Owner screenshot feedback: overly wide preset selector and overly tall right-hand EQ sliders; clarified Equalizer only. Grouped preset tools in the left section, shortened the right fader bank with the existing effects underneath, preserving original portrait controls and audio handlers. 9,184 pure Java sizing checks and Java syntax checks passed. No build, release, artwork or Play upload in this change. [skip ci]
+
 ## 2026-12-29 06:22 MST · RC15 build 125 verified
 
 - [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328) succeeded in build job, exact source `2523b6ed77a1fd4650ab649e0b74ec83ff784831`. Signed APK/AAB independently verified for both manifest versions, package, original release certificate, ZIP and file checksums. Owner-only links delivered; emulator visual QA ongoing. No public release or Play upload. [RC15 record](releases/v1.0.0-rc15.md). [skip ci]

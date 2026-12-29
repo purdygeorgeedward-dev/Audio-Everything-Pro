@@ -36,6 +36,7 @@ class EqSliderBankView extends View {
     private boolean lit = true;
     private Listener listener;
     private int active = -1;
+    private boolean compactLandscape;
 
     private final float d;
     private final MetalPanelDrawable bg;
@@ -79,6 +80,13 @@ class EqSliderBankView extends View {
 
     void setListener(Listener l) { listener = l; }
 
+    void setCompactLandscape(boolean compact) {
+        if (compactLandscape == compact) return;
+        compactLandscape = compact;
+        requestLayout();
+        invalidate();
+    }
+
     void setAccent(int c) {
         if (accent != c) { accent = c; bg.setAccent(c); invalidate(); }
     }
@@ -102,7 +110,7 @@ class EqSliderBankView extends View {
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        setMeasuredDimension(w, resolveSize(Math.round(Math.min(w * 0.82f, 400 * d)), hSpec));
+        setMeasuredDimension(w, resolveSize(EqPageGeometry.sliderHeight(w, d, compactLandscape), hSpec));
     }
 
     private float left() { return 52 * d; }
