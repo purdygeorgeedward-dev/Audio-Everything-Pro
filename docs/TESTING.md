@@ -16,7 +16,7 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 ## RC-15 compact player and picker acceptance
 
-CI #105 compile/test/package passed; signed APK/AAB, checksums and manifests independently verified at code125. Emulator layout smoke ongoing; owner device acceptance pending.
+CI #105 compile/test/package passed; signed APK/AAB, checksums and manifests independently verified at code125. Exact APK visual smoke installed and launched. Portrait player and Playlist screenshots show all six mode buttons; after Playlist navigation a fresh XML dump captured Android's music/audio permission dialog and the harness stopped. No landscape result; owner device acceptance pending.
 
 6,877 PlayerPageGeometryTests and 2,025 SelectorFrameGeometryTests passed locally (8,902). Confirm actual compact matched face heights portrait/landscape, no stretch from available height, and content-fitting captions/icon. Mode tap positions the original row at the top, a further upward swipe hides it completely, the full picker fills the right viewport, and ordinary browsing leaves the left artwork and analyzer fixed. Test explicit full screen and Done from a freely scrolled position, returning and rotating. Restore existing portrait scrolling and audio functions. Actual #104 portrait screenshot displayed the player, but a stale uiautomator dump and gesture-bar swipe blocked further automation; RC15 removes old XML before every dump, retries fresh UI state and uses measured screenshot dimensions.
 

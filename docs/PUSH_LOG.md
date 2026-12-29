@@ -6,7 +6,7 @@
 
 ## 2026-12-29 06:22 MST · RC15 build 125 verified
 
-- [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328) succeeded in build job, exact source `2523b6ed77a1fd4650ab649e0b74ec83ff784831`. Signed APK/AAB independently verified for both manifest versions, package, original release certificate, ZIP and file checksums. Owner-only links delivered; emulator visual QA ongoing. No public release or Play upload. [RC15 record](releases/v1.0.0-rc15.md). [skip ci]
+- [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328) succeeded in build job, exact source `2523b6ed77a1fd4650ab649e0b74ec83ff784831`. Signed APK/AAB independently verified for both manifest versions, package, original release certificate, ZIP and file checksums. Owner-only links delivered; visual testing captured the portrait Player and Playlist; Android audio permission prompt blocked navigation before landscape. No public release or Play upload. [RC15 record](releases/v1.0.0-rc15.md). [skip ci]
 
 ## 2026-12-29 06:13 MST · RC15 build 125 correction
 

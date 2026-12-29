@@ -4,7 +4,7 @@
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases) is for release notes, tags, and GitHub-generated **source archives only**. Google Play is the only public installer distribution channel. Do not attach APKs or AABs, post installer or CI artifact download links in public release notes, or enable CI’s draft-asset upload. CI artifacts are for the owner’s testing and Play preparation, and expire after 14 days.
 
-**Latest verified build job:** [RC-15 (code 125)](releases/v1.0.0-rc15.md), [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328): signed APK/AAB, manifest, checksums and matching signing certificate verified; private owner links delivered. Visual QA in progress; device and Play acceptance pending.
+**Latest verified build job:** [RC-15 (code 125)](releases/v1.0.0-rc15.md), [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328): signed APK/AAB, manifest, checksums and matching signing certificate verified; private owner links delivered. Visual QA captured portrait and stopped at Android audio permission prompt; device and Play acceptance pending.
 
 **Previous verified build job (superseded by RC15):** [1.0.0 RC-14](releases/v1.0.0-rc14.md), code **124**, [CI #103](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52526336612) signed APK/AAB, full harness, matching manifests and signing certificate verified. Delivered private owner links. RC14 superseded by RC15 after the owner's device feedback.
 
