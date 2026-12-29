@@ -7,6 +7,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-13 / code 123] - 2026-12-28
+
+- Player-list footer controls stack icons over labels in portrait, and place icons alongside labels in landscape. Preserve actions and artwork.
+- Accept Android Open with MP3/FLAC audio content URIs, validate read access and preserve the existing subscription and local queue rules.
+- Include the existing 8,181 toolbar geometry and 104 file-open policy checks.
+
 ## [1.0.0 RC-12 / code 122] - 2026-12-27
 
 - Restore continuous master-volume knob rotation and the original bounded EQ gain compensation from build 118, as directed by the owner.
