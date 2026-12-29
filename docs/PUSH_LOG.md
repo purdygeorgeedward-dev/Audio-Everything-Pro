@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 06:10 MST · RC14 build 124 verified
+
+- Source `722f3d58de912e8319c4b92e6c2e90344ca51eed` committed. First CI #102 rejected job-level runner.temp expression; test-only correction `a2aeb9f8a58a8e9d7a3c1adce7e51862fdceb2dd` generated verified signed build 124 in #103 (52526336612). APK 18148220291 and AAB 18147245755, manifest code124, certificate/ZIP/file digest verified, links delivered privately. Emulator started and installed; harness missed normal NOT NOW leaf button. QA-only commit `65a45a305acf2b2322333211def83a82836af95d` fixed leaf detection and added exact-artifact replay. CI #104 (52527671567) visual-only job running; build and attach jobs skipped. No source behavior, version change, publication or Play upload from QA retry. [RC14 record](releases/v1.0.0-rc14.md).
+
 ## 2026-12-29 05:55 MST · RC-14 build 124 authorization
 
 - George approved the two-pane landscape rendering, enlarged the top navigation, and specifically requested that the artwork/analyzer stay fixed while the right pane scrolls. Requested build and future actual screencaps. Cumulative parent `d9e83d96c001a8490e5704a47cfb17b2d15e701d` retains RC13 and prior larger-icon work. Prepared version 124, 5,516 focused checks passed, new Android smoke coverage and AVD path repair. No audio, artwork, public release or Play submission changes. [Candidate record](releases/v1.0.0-rc14.md).

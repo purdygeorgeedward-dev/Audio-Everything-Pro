@@ -12,6 +12,8 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 ## RC-14 landscape player acceptance checks
 
+CI #103 full compilation, packaging and all harness tests passed. Emulator boot and installation succeeded, but a test-harness truthiness bug prevented dismissal of the normal Permissions prompt. Visual-only #104 retries the exact delivered APK using the verified original build artifact; no new build or app changes. 
+
 Local: 3,491 player-page geometry/source and 2,025 selector-frame assertions passed; Java 11 syntax parse passed. Verify the actual APK in portrait and landscape, both header states, six modes and repeated taps; fixed art/analyzer remains stationary and live while the right pane scrolls, the mode row reaches the top once, and each selector remains reachable. Test list fullscreen and Done, rotation while pinned or partially scrolled, album-art expand/return, long metadata and larger font, audio source switching, seek/mute/volume and podcast timing. A deliberately narrow window falls back to the existing one-column player. The optional smoke checks the actual visible album-art bounds and mode selection across landscape destinations. CI visual runner uses one explicit AVD home for both creation and launch. Device results will be recorded separately.
 
 ## RC-12 master knob restoration acceptance checks
