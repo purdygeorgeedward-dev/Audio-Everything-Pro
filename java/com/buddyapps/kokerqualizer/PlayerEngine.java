@@ -663,10 +663,15 @@ final class PlayerEngine {
     }
 
     void previous() {
+        // Preserve the existing media-session behavior; the onscreen music controls skip directly.
+        if (episode == null && station == null && positionMs() > 3000) { seekTo(0); return; }
+        previousTrack();
+    }
+
+    /** Onscreen Previous skips back a track even after three seconds have elapsed. */
+    void previousTrack() {
         if (episode != null) { stepEpisode(-1); return; }
-        // Past 3 seconds in, Previous restarts the track, like most players.
         if (station != null) { stepStation(-1); return; }
-        if (positionMs() > 3000) { seekTo(0); return; }
         if (folderQueue != null) {
             int f = folderQueue.previous();
             if (f >= 0) playFolderIndex(f, true);

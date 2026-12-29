@@ -1316,9 +1316,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             setTopGap(n.specBox, ProTheme.dpi(ctx, pod ? 2 : 4));
             n.format.setVisibility(pod && !status ? View.GONE : View.VISIBLE);
             n.podcastTime.setVisibility(pod && !status ? View.VISIBLE : View.GONE);
-            boolean web = ps.subTab == PlayerStore.SUB_WEB;
-            n.prev.setContentDescription(s(!pod && web ? R.string.player_prev : R.string.podcasts_back));
-            n.next.setContentDescription(s(!pod && web ? R.string.player_next : R.string.podcasts_forward));
+            n.prev.setContentDescription(s(pod ? R.string.podcasts_back : R.string.player_prev));
+            n.next.setContentDescription(s(pod ? R.string.podcasts_forward : R.string.player_next));
         }
         if (!n.isBig) {
             n.prev.setLabel(pod ? s(R.string.player_rwd) : null);
@@ -3467,7 +3466,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             } else if (forward) {
                 engine.next();
             } else {
-                engine.previous();
+                engine.previousTrack();
             }
             return;
         }

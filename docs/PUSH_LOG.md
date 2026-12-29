@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 08:00 MST · Music transport skips tracks
+
+- Owner reports FFW jumps time within a music track; requests track skipping both ways. The large-deck policy incorrectly enabled time seek for every source. Only podcasts now use −15/+30 second seek. Onscreen previous uses a direct track step instead of restarting after three seconds; next uses existing queue traversal. Radio/external session dispatch and system media-session previous behavior preserved. 27 transport/routing checks, 24,232 existing layout checks and Java syntax passed. Android build and phone verification pending. [skip ci]
+
 ## 2026-12-29 07:58 MST · Wider left Player pane
 
 - Owner requests moving the right pane's left edge farther right, squeezing its controls and sliders. Left display allocation changes from 37% to 43% of former pane space plus the reclaimed 6dp gutter. Portrait, explicit full-screen lists, frame insets and vertical dimensions remain unchanged. The right deck's weighted transport/source cells and sliders narrow naturally. 24,232 focused regression checks passed. Android package/device verification pending. [skip ci]

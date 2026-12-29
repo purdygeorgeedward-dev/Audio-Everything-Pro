@@ -5,7 +5,8 @@ final class PlayerStepPolicy {
     private PlayerStepPolicy() {}
 
     static boolean usesTimeStep(boolean large, boolean podcast) {
-        return large || podcast;
+        // Deck size and orientation never turn music transport into podcast time jumps.
+        return podcast;
     }
 
     static boolean canTimeStep(boolean hasTrack, boolean radio, long durationMs) {

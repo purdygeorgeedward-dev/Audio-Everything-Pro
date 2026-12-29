@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## Music transport
+
+27 policy, queue, and source-routing checks passed. On the device, play at least three existing music tracks in Playlist and Folders, tap FFW and RWD after more than three seconds, and confirm adjacent tracks play in both orientations (repeat/shuffle rules unchanged). Timeline drag still seeks; built-in podcast RWD/FFW retains −15/+30 second time jumps, external app skip routes are unchanged. Check radio station traversal and the system media-session previous behavior separately.
+
 ## Landscape Player pane spacing
 
 8,526 Player geometry/source assertions, 2,025 selector frame, 9,184 Equalizer, and 4,497 action row checks passed. On device inspect the seam between stationary artwork/analyzer and right deck: no overlap, no extra 6dp gap, left pane enlarged to 43% plus recovered gutter, right deck controls and sliders narrower, with portrait/full-screen behavior unchanged. In the geometry harness check both panes fill the available width, right controls retain usable touch cells and volume travel.
