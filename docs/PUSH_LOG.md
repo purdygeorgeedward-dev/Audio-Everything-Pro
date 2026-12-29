@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 05:55 MST · RC-14 build 124 authorization
+
+- George approved the two-pane landscape rendering, enlarged the top navigation, and specifically requested that the artwork/analyzer stay fixed while the right pane scrolls. Requested build and future actual screencaps. Cumulative parent `d9e83d96c001a8490e5704a47cfb17b2d15e701d` retains RC13 and prior larger-icon work. Prepared version 124, 5,516 focused checks passed, new Android smoke coverage and AVD path repair. No audio, artwork, public release or Play submission changes. [Candidate record](releases/v1.0.0-rc14.md).
+
 ## 2026-12-27 3:29 PM MST · RC-10 build 120 candidate
 
 - Owner reported disappearing landscape buttons, broken portrait controls and border alignment. Integrated targeted regression corrections with 5,502 local Java geometry/width/source assertions passing. CI #96 (52181640075) release-signed APK/AAB and all harness checks passed at exact de57ca5; APK 18005096474 and AAB 18004323261 delivered as phone-test candidates. Both visual QA attempts failed before app install; retry #97 confirmed missing host libpulse.so.0. Real portrait and landscape device verification remains pending. No artwork changes, no public publication. [Candidate record](releases/v1.0.0-rc10.md).

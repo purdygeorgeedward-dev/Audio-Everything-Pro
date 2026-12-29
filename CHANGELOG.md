@@ -7,6 +7,13 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-14 / code 124] - 2026-12-29
+
+- Landscape Now Playing uses a stationary album artwork/analyzer pane at left and the original controls and continuous selector scroll at right. The six source buttons remain a single physical row; the chosen list scrolls underneath them. Explicit expanded lists still use the whole viewport.
+- A wider one-row landscape header gives Volume, Equalizer, Presets and Player more room with larger stacked icons; transport and source buttons retain stacked icons, using the newly available height. Portrait keeps its existing layout and the recently approved larger icons.
+- Preserve all existing playback, EQ, volume/mute, gain, external source handoff, artwork, and audio-file Open with behavior.
+- Verify measured widths, rotation and the shared mode row; repair the optional emulator AVD discovery path and extend the exact-APK visual smoke to check fixed artwork while browsing.
+
 ## [1.0.0 RC-13 / code 123] - 2026-12-28
 
 - Player-list footer controls stack icons over labels in portrait, and place icons alongside labels in landscape. Preserve actions and artwork.

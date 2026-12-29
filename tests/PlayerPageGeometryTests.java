@@ -55,6 +55,37 @@ public final class PlayerPageGeometryTests {
                 }
             }
         }
+        // Real measured widths after insets: portrait and explicit fullscreen never split.
+        for (float density : new float[]{1f, 1.5f, 2f, 2.625f, 3f, 3.1875f, 3.5f, 4f}) {
+            for (int wDp : new int[]{320, 393, 480, 599, 600, 640, 734, 960, 1280, 1920}) {
+                int w = Math.round(wDp * density), gap = Math.round(6f * density);
+                check("portrait stays single column", !PlayerPageGeometry.useLandscapePanes(false, false, w, density));
+                check("explicit fullscreen takes whole width", !PlayerPageGeometry.useLandscapePanes(true, true, w, density));
+                boolean split = PlayerPageGeometry.useLandscapePanes(true, false, w, density);
+                check("only wide landscape splits", split == (wDp >= 600));
+                if (!split) continue;
+                int left = PlayerPageGeometry.landscapeDisplayWidth(w, gap), right = w - left - gap;
+                check("two panes plus gutter fill measured width", left + right + gap == w);
+                check("display pane has useful width", left >= Math.round(200f * density));
+                check("six source touch cells have ample width", (right - Math.round(34f * density)) / 6 >= Math.round(48f * density));
+                int margin = 2 * Math.round(10f * density);
+                int brand = PlayerPageGeometry.landscapeHeaderWidth(w, margin);
+                int nav = w - margin - brand;
+                check("top brand and wider navigation fit", brand + nav + margin == w && nav > brand);
+                check("top tabs have useful width", nav / 4 >= Math.round(48f * density));
+                for (int hDp : new int[]{90, 156, 220, 296, 339, 480, 720}) {
+                    int h = Math.round(hDp * density);
+                    int min = Math.round(213f * density);
+                    int now = PlayerPageGeometry.playerHeight(h, min);
+                    int tail = Math.round(68f * density);
+                    int endpoint = PlayerPageGeometry.selectorOffset(now, tail);
+                    check("right controls remain reachable in short viewports", now >= min && now >= h);
+                    check("right mode row scrolls to top", now - tail - endpoint == 0);
+                    check("right selector fills remaining viewport", now + PlayerPageGeometry.selectorOffset(h, tail) - endpoint == h);
+                    check("rotation preserves pinned selector", PlayerPageGeometry.layoutOffset(0, endpoint, true) == endpoint);
+                }
+            }
+        }
         check("zero viewport", PlayerPageGeometry.selectorOffset(0, 67) == 0);
         check("small viewport no negative child size", PlayerPageGeometry.selectorOffset(40, 67) == 0);
         check("zero travel preserves requested logical page", PlayerPageGeometry.screenAt(0, 0, 1) == 1);
@@ -64,6 +95,20 @@ public final class PlayerPageGeometryTests {
         // Ignore the commented historical implementation at the end of the pager.
         pager = pager.substring(0, pager.indexOf("// 2026-12-15: the snapping version"));
         check("single physical bar created", count(page, "= buildModeBar();") == 1);
+        check("same artwork column reparented only for wide landscape", page.contains("bigMode.removeView(bigCol);")
+                && page.contains("paneHost.addView(bigCol, 0,") && page.contains("paneHost.removeView(bigCol);")
+                && page.contains("bigMode.addView(bigCol, 0,"));
+        check("pager mounted once independently of left pane", count(page, "paneHost.addView(pager,") == 1
+                && count(page, "new TwoScreenPager(ctx)") == 1);
+        check("fixed analyzer still active on the selector", page.contains("return splitLandscape || nowPlayingShown;")
+                && page.contains("visible && isPlayerDisplayVisible() && !showExternal"));
+        check("source row remains original pager child and weighted only in split", page.contains("setPaneRowWeight(subTabs, split ? 0.8f : 0f);"));
+        check("actual available width and fullscreen gate", page.contains("useLandscapePanes(landscape, expandedListOpen, width, d)"));
+        String chrome = read("java/com/buddyapps/kokerqualizer/ProUiController.java");
+        String widget = read("java/com/buddyapps/kokerqualizer/ProWidgets.java");
+        check("header and tabs share one row in landscape", chrome.contains("setOrientation(next ? HORIZONTAL : VERTICAL)")
+                && chrome.contains("topChrome.addView(header,") && chrome.contains("topChrome.addView(tabs, tlp)"));
+        check("landscape top tabs remain stacked", widget.contains("boolean stacked = landscapeTabs() || fit < 0.8f;"));
         check("single bar is in original lower controls", page.contains("bigBottom.addView(subTabs,"));
         check("no selector-side copy", !page.contains("listMode.addView(subTabs,") && !page.contains("nowPlayingTabs"));
         check("pager uses actual row", page.contains("pager.setSharedModeRow(subTabs);"));
@@ -93,6 +138,9 @@ public final class PlayerPageGeometryTests {
         check("folders alone get compact headings", page.contains("header.setCompactFolder(ps.subTab == PlayerStore.SUB_FOLDERS)"));
         check("compact list footer clears frame and table without a blank row", page.contains("expandedListOpen || compactListFooter ? 4 : 6") && page.contains("footer.topMargin = ProTheme.dpi(ctx, compactListFooter ? 2 : 6)"));
         String views = read("java/com/buddyapps/kokerqualizer/ProPlayerViews.java");
+        check("landscape transport and source rows stack", !views.contains("transportLabel && landscape(getContext())")
+                && !views.contains("boolean inline = landscape(getContext());")
+                && views.contains("land ? 35f : 30f") && views.contains("land ? 30f : 26f"));
         String podcasts = read("java/com/buddyapps/kokerqualizer/PodcastsPage.java");
         String actionRow = read("java/com/buddyapps/kokerqualizer/MeasuredActionRow.java");
         check("orientation-specific layout wired to measured row", actionRow.contains("Configuration.ORIENTATION_LANDSCAPE")

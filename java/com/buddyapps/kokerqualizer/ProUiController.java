@@ -106,9 +106,6 @@ class ProUiController {
             @Override public void onGear(View anchor) { host.openSettings(); }
             @Override public void onMore(View anchor) { showOverflow(anchor); }
         });
-        shell.addView(header, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
         tabs = new ProWidgets.TabBar(act);
         tabs.setListener(this::selectTab);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
@@ -116,7 +113,40 @@ class ProUiController {
         int side = ProTheme.dpi(act, 10);
         tlp.leftMargin = side;
         tlp.rightMargin = side;
-        shell.addView(tabs, tlp);
+        // One compact landscape header: the logo/actions at left, four larger stacked tabs at
+        // right. Portrait retains the exact original two rows and margins.
+        LinearLayout topChrome = new LinearLayout(act) {
+            private boolean wide;
+            private int lastHeaderWidth = -1;
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                int width = View.MeasureSpec.getSize(widthSpec);
+                float density = ProTheme.dp(act, 1f);
+                boolean next = PlayerPageGeometry.useLandscapePanes(isLandscape(), false, width, density);
+                int headerWidth = PlayerPageGeometry.landscapeHeaderWidth(width, side * 2);
+                if (wide != next || (next && lastHeaderWidth != headerWidth)) {
+                    wide = next;
+                    lastHeaderWidth = headerWidth;
+                    setOrientation(next ? HORIZONTAL : VERTICAL);
+                    setGravity(next ? Gravity.CENTER_VERTICAL : Gravity.TOP);
+                    header.setLayoutParams(new LinearLayout.LayoutParams(
+                            next ? headerWidth : ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT));
+                    LinearLayout.LayoutParams nav = new LinearLayout.LayoutParams(
+                            next ? 0 : ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT, next ? 1f : 0f);
+                    nav.leftMargin = side;
+                    nav.rightMargin = side;
+                    tabs.setLayoutParams(nav);
+                }
+                super.onMeasure(widthSpec, heightSpec);
+            }
+        };
+        topChrome.setOrientation(LinearLayout.VERTICAL);
+        topChrome.addView(header, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        topChrome.addView(tabs, tlp);
+        shell.addView(topChrome, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         // 2026-12-11: fold the header and tab row away; the bar stays at the top to bring them back.
         collapseBar = new ProWidgets.CollapseBar(act);
         collapseBar.setOnClickListener(v -> {
@@ -361,7 +391,7 @@ class ProUiController {
         int tab = currentTab();
         if (!isShown() || tab == EqStore.PRO_TAB_PRESETS) return false;
         if (tab == EqStore.PRO_TAB_PODCASTS) {
-            return playerPage != null && playerPage.isNowPlayingShown();
+            return playerPage != null && playerPage.isPlayerDisplayVisible();
         }
         return tab != EqStore.PRO_TAB_PLAYER || !playerPage.isExpandedListOpen();
     }

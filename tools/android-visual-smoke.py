@@ -68,6 +68,18 @@ def mode_row(nodes, name):
         raise RuntimeError(f"Mode row clipped to {height_dp:.1f}dp in {name}")
     return row
 
+def fixed_display(nodes, row, name, baseline=None):
+    art = one(nodes, lambda s: s == "expand album artwork")
+    if art is None:
+        raise RuntimeError("Fixed artwork is not accessible in " + name)
+    cover = bounds(art)
+    controls = bounds(row)
+    if cover[2] > controls[0]:
+        raise RuntimeError(f"Artwork and right controls overlap in {name}: {cover}, {controls}")
+    if baseline is not None and max(abs(a-b) for a,b in zip(cover, baseline)) > round(4 * DENSITY):
+        raise RuntimeError(f"Fixed artwork moved while browsing in {name}: {cover} vs {baseline}")
+    return cover
+
 def main():
     component = adb("shell", "cmd", "package", "resolve-activity", "--brief", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", APP).decode().strip().splitlines()[-1].strip()
     if not component.startswith(APP + "/"):
@@ -102,16 +114,35 @@ def main():
     # Player sub-tabs are drawn in one custom View. Use the accessible row's *observed*
     # bounds and source-defined six equal cells, with 5dp halo padding on each side.
     for orientation in ("portrait", "landscape"):
+        fixed = None
         if orientation == "landscape":
             adb("shell", "settings", "put", "system", "user_rotation", "1")
             time.sleep(3)
             nodes = snapshot("04-landscape-rotated-selector")
             row = mode_row(nodes, orientation)
+            fixed_display(nodes, row, "landscape-rotated-selector")
+            back_to_player = one(nodes, lambda s: s == "now playing view")
+            if back_to_player is None:
+                raise RuntimeError("Now Playing return chevron not visible")
+            tap(back_to_player)
+            nodes = snapshot("04-landscape-now-playing")
+            row = mode_row(nodes, "landscape-now-playing")
+            expand = one(nodes, lambda s: s == "show the top bar")
+            if expand:
+                tap(expand)
+                nodes = snapshot("04-landscape-header-expanded")
+                row = mode_row(nodes, "landscape-header-expanded")
+            tab = one(nodes, lambda s: s.startswith("tabs,"))
+            if tab is None:
+                raise RuntimeError("Landscape expanded top navigation not visible")
+            fixed = fixed_display(nodes, row, "landscape-now-playing")
         for i, mode in enumerate(MODES):
             tap(row, i, len(MODES), round(5 * DENSITY))
             name = f"{orientation}-{i+1:02d}-{mode.lower()}"
             nodes = snapshot(name)
             row = mode_row(nodes, name)
+            if orientation == "landscape":
+                fixed_display(nodes, row, name, fixed)
             if mode.lower() + " selected" not in label(row):
                 raise RuntimeError(f"Tap did not select {mode}: {label(row)}")
         # Podcasts is a dedicated player destination. Selecting Playlist returns to music.
@@ -123,7 +154,7 @@ def main():
     nodes = snapshot("05-portrait-after-rotation")
     mode_row(nodes, "portrait-after-rotation")
     report["result"] = "OBSERVED"
-    report["note"] = "Actual APK opened every mode in both orientations. Images need human visual review; no Samsung device or playback assertions."
+    report["note"] = "Actual APK opened every mode in both orientations; landscape fixed artwork stayed separate from and stationary beside the scrolling controls. Images need human visual review; no Samsung device or playback assertions."
 
 try:
     main()

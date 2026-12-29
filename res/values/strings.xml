@@ -420,6 +420,7 @@
     <string name="player_unmute_media">Unmute media</string>
     <string name="player_seek">Position</string>
     <string name="player_big_view">Now playing view</string>
+    <string name="player_cover_expand">Expand album artwork</string>
     <string name="player_list_view">List view</string>
     <string name="player_live">LIVE</string>
     <string name="player_now_playing">NOW PLAYING</string>

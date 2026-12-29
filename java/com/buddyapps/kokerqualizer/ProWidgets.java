@@ -324,11 +324,18 @@ final class ProWidgets {
             return Math.max(0.01f, fit);
         }
 
+        private boolean landscapeTabs() {
+            return getResources().getConfiguration().orientation
+                    == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        }
+
         private float stackedTextScale(float cellWidth) {
+            // The wide header uses all of the available navigation half, not a portrait font cap.
+            float base = landscapeTabs() ? 1f : 0.8f;
             float scale = 1f;
             for (String s : LABELS)
-                scale = Math.min(scale, (cellWidth - 10f * d) / Math.max(1f, txt.measureText(s) * 0.8f));
-            return 0.8f * Math.max(0.01f, scale);
+                scale = Math.min(scale, (cellWidth - 10f * d) / Math.max(1f, txt.measureText(s) * base));
+            return base * Math.max(0.01f, scale);
         }
 
         @Override
@@ -337,11 +344,12 @@ final class ProWidgets {
             // The only added height is what the larger stacked glyph and label need.
             int width = MeasureSpec.getSize(wSpec);
             float cell = width / (float) COUNT, fit = tabFit(cell);
-            boolean stacked = fit < 0.8f;
+            boolean stacked = landscapeTabs() || fit < 0.8f;
             Paint.FontMetrics fm = txt.getFontMetrics();
             float textHeight = (fm.descent - fm.ascent)
                     * (stacked ? stackedTextScale(cell) : Math.max(0.6f, fit));
-            float wanted = stacked ? Math.max(58f * d, 42f * d + textHeight)
+            float wanted = stacked ? Math.max((landscapeTabs() ? 64f : 58f) * d,
+                    (landscapeTabs() ? 45f : 42f) * d + textHeight)
                     : Math.max(48f * d, textHeight + 10f * d);
             setMeasuredDimension(width, (int) Math.ceil(wanted));
         }
@@ -355,7 +363,7 @@ final class ProWidgets {
             // scale the label down on narrow screens so icon + label always fit a third
             float base = txt.getTextSize();
             float fit = tabFit(w);
-            boolean stacked = fit < 0.8f;
+            boolean stacked = landscapeTabs() || fit < 0.8f;
             if (stacked) {
                 txt.setTextSize(base * stackedTextScale(w));
             } else {
@@ -366,7 +374,8 @@ final class ProWidgets {
             float labelBaseline = getHeight() - 11f * d - fm.descent;
             float iconBottom = labelBaseline + fm.ascent - 2f * d;
             float icon = stacked
-                    ? Math.max(1f, Math.min(27f * d, Math.min(w - 10f * d, iconBottom - 2f * d)))
+                    ? Math.max(1f, Math.min((landscapeTabs() ? 30f : 27f) * d,
+                            Math.min(w - 10f * d, iconBottom - 2f * d)))
                     : 30f * d * Math.max(0.7f, fit);
             if (!stacked) {
                 // Inline cells can be narrow even in landscape. Reserve the original label

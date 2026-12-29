@@ -4,6 +4,19 @@ package com.buddyapps.kokerqualizer;
 final class PlayerPageGeometry {
     private PlayerPageGeometry() {}
 
+    // Landscape is measured after system insets, not by raw screen width.
+    static boolean useLandscapePanes(boolean landscape, boolean expandedList, int width, float density) {
+        return landscape && !expandedList && density > 0f && width >= Math.round(600f * density);
+    }
+
+    static int landscapeDisplayWidth(int width, int gap) {
+        return Math.round(Math.max(0, width - Math.max(0, gap)) * .37f);
+    }
+
+    static int landscapeHeaderWidth(int width, int sideMargins) {
+        return Math.round(Math.max(0, width - Math.max(0, sideMargins)) * .44f);
+    }
+
     /** Natural Now Playing controls may exceed a short viewport; preserve their height. */
     static int playerHeight(int viewport, int naturalMinimum) {
         return Math.max(Math.max(0, viewport), Math.max(0, naturalMinimum));

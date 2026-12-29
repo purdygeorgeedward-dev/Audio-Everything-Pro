@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner-authorized change | RC-13 (`versionCode` 123) prepared: orientation-specific footer controls and Android Open with MP3/FLAC; 8,285 focused checks passed; CI build passed. |
+| Latest owner-authorized change | RC-14 (`versionCode` 124): stationary landscape display pane, independently scrolling right pane, larger stacked top and player controls. 5,516 focused geometry/source checks passed; CI pending. |
 | Latest verified owner test build | RC-13 code 123, [CI #101 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52468796594); signed private files delivered; device checks pending, visual emulator failed before boot. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->

@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## RC-14 landscape player acceptance checks
+
+Local: 3,491 player-page geometry/source and 2,025 selector-frame assertions passed; Java 11 syntax parse passed. Verify the actual APK in portrait and landscape, both header states, six modes and repeated taps; fixed art/analyzer remains stationary and live while the right pane scrolls, the mode row reaches the top once, and each selector remains reachable. Test list fullscreen and Done, rotation while pinned or partially scrolled, album-art expand/return, long metadata and larger font, audio source switching, seek/mute/volume and podcast timing. A deliberately narrow window falls back to the existing one-column player. The optional smoke checks the actual visible album-art bounds and mode selection across landscape destinations. CI visual runner uses one explicit AVD home for both creation and launch. Device results will be recorded separately.
+
 ## RC-12 master knob restoration acceptance checks
 
 449 volume policy/source checks passed; unchanged external volume (34), spectrum (19), external session (38) tests passed. On Galaxy: turn knob slowly and verify it tracks smoothly while dragged; release follows retained system/compensated level; compare with prior 118. Check original bounded gain compensation when stream retains a different index, external hardware key updates and mute reset compensation, media/call transition, and player slider/mute/analyzer regression. Samsung-specific finer audio increments not implemented. Do not disable other functioning controls. Existing boost and presets unchanged.

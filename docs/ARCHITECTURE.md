@@ -27,6 +27,10 @@ controls whatever other app is playing. Car Mode, Bluetooth automation and the m
 hang off the same spine. (The in-app YouTube player was retired on 2026-12-07; the floating orb is
 switched off in `Features.java`.)
 
+## RC-14 landscape player (2026-12-29)
+
+`ProPlayerPage` keeps the existing `bigCol` display and `TwoScreenPager` instances. A measured wide-landscape host places the display column at left (37% of usable width after its gutter) and the pager at right; the latter still owns the existing controls and single mode row. In portrait, narrow landscape, and explicitly expanded lists, restore the display column to its original position inside the pager. Reparent only on layout-mode changes, without recreating any player views or changing playback callbacks. `PlayerPageGeometry` uses measured viewport width, preserving the previous pager offset/selector rules. The fixed display continues radio metadata and audio-frame updates while browsing; podcast capture demand follows actual display visibility. `ProUiController` places the logo/action header and larger stacked tabs on one line in sufficiently wide landscape; portrait keeps the original top rows. Existing control drawing and artwork assets are retained.
+
 ## RC-12 master knob (2026-12-27)
 
 VolumeKnobView displays continuous requested rotation; ProPages reapplies the original EqStore.knobTrimDb / EqEngine.setVolumeTrimDb media compensation only when the retained Android index differs, and resumes real system readback outside the gesture. VolumeControlPolicy.KnobCompensation tracks retained index/range and requested position; outside changes or mute invalidate it. Calls use their actual stream. The DSP gain math, boost, local/external source control routing and analyzer are unchanged.

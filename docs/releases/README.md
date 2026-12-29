@@ -10,6 +10,7 @@ This is a record of source versions and test builds, not a list of published rel
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
+| [1.0.0 RC-14](v1.0.0-rc14.md) | 124 | `dot/aepro-next-fixes` | Fixed landscape artwork/analyzer, scrolling right-hand player and selectors, wider stacked navigation. | Build authorized; awaiting CI. |
 | [1.0.0 RC-13](v1.0.0-rc13.md) | 123 | `dot/aepro-next-fixes` | Orientation-specific list toolbar; Android Open with MP3/FLAC. | [CI #101 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52468796594); emulator failed before boot |
 | [1.0.0 RC-12](v1.0.0-rc12.md) | 122 | `dot/aepro-next-fixes` | Smooth master knob and original gain compensation restored. | [CI #100 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647); [prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12) |
 | [1.0.0 RC-11](v1.0.0-rc11.md) | 121 | `dot/aepro-next-fixes` | Web source handoff, adaptive spectrum, restored external slider/mute. | [CI #98 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52224470735); emulator launch verified; Galaxy analyzer, mute, slider and Spotify confirmed |

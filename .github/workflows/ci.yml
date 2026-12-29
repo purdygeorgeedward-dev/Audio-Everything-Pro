@@ -278,6 +278,10 @@ jobs:
       actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Keep the AVD discovery path identical in avdmanager and emulator steps.
+    # CI #101's emulator exited before boot because the AVD was not at its searched path.
+    env:
+      ANDROID_AVD_HOME: ${{ runner.temp }}/aepro-avds
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Download and verify existing artifact
@@ -306,7 +310,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libpulse0
           sdkmanager --install "emulator" "system-images;android-36;google_apis;x86_64" "build-tools;36.0.0"
-          echo no | avdmanager create avd -n aepro-visual -k "system-images;android-36;google_apis;x86_64" -f
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n aepro-visual -k "system-images;android-36;google_apis;x86_64" --path "$ANDROID_AVD_HOME/aepro-visual.avd" -f
+          test -f "$ANDROID_AVD_HOME/aepro-visual.ini"
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx aepro-visual
           test -e /dev/kvm
           sudo chmod a+rw /dev/kvm
       - name: Boot and install exact APK

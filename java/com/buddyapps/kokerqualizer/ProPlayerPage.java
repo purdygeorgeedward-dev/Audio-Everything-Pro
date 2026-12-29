@@ -59,6 +59,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private final float d;
 
     private FrameLayout root;
+    private LinearLayout paneHost;
+    private boolean splitLandscape;
     private LinearLayout listMode;
     /** 2026-12-15: Now Playing (screen 0) above the selector (screen 1), one scrolling page. */
     private TwoScreenPager pager;
@@ -264,7 +266,18 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         // root.addView(listMode, match());
         // 2026-12-15: one scrolling page; Now Playing is screen 0 and this selector screen 1 (added below).
         pager = new TwoScreenPager(ctx);
-        root.addView(pager, match());
+        // The same pager always owns the interactive right-hand controls and selector.
+        // Only the display column changes parent when the measured landscape width permits.
+        paneHost = new LinearLayout(ctx) {
+            @Override protected void onMeasure(int widthSpec, int heightSpec) {
+                configurePlayerPanes(View.MeasureSpec.getSize(widthSpec));
+                super.onMeasure(widthSpec, heightSpec);
+            }
+        };
+        paneHost.setOrientation(LinearLayout.HORIZONTAL);
+        paneHost.addView(pager, new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        root.addView(paneHost, match());
         // 2026-12-14: the mode buttons sit in a strip above both views; the views share the space below.
         // 2026-12-14 10:45 AM: reverted ("Why I did NOT SAY AT THE TOP!!!!"). Old:
         // LinearLayout shell = new LinearLayout(ctx);
@@ -337,7 +350,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             boolean nowPlaying = screen == 0;
             if (nowPlayingShown != nowPlaying) {
                 nowPlayingShown = nowPlaying;
-                engine.setRadioMetadataVisible(visible && nowPlaying && !showingExternalPlayback);
+                engine.setRadioMetadataVisible(visible && isPlayerDisplayVisible() && !showingExternalPlayback);
                 c.onPlayerSurfaceChanged();
                 // Now Playing can also be reached without switching away from the Podcasts tab.
                 if (dedicatedPodcasts && root.isShown()) root.post(() -> c.host.refreshAllUi(false));
@@ -366,6 +379,81 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         applyMode();
         engine.addListener(this);
         return root;
+    }
+
+    /**
+     * The approved landscape layout has a stationary artwork/analyzer and one scrolling right
+     * pane. Keep original View instances (including the sole mode row) and live listeners.
+     * Re-parent only on a layout-mode transition, before the pager is measured. A deliberate
+     * full-screen list still receives the entire width, as it did in portrait.
+     */
+    private void configurePlayerPanes(int width) {
+        if (bigMode == null || bigBottom == null || bigCol == null || subTabs == null) return;
+        boolean landscape = ctx.getResources().getConfiguration().orientation
+                == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        boolean split = PlayerPageGeometry.useLandscapePanes(landscape, expandedListOpen, width, d);
+        int gap = ProTheme.dpi(ctx, 6);
+        int leftWidth = PlayerPageGeometry.landscapeDisplayWidth(width, gap);
+        if (split == splitLandscape) {
+            if (split && bigCol.getLayoutParams().width != leftWidth) {
+                ViewGroup.LayoutParams lp = bigCol.getLayoutParams();
+                lp.width = leftWidth;
+                bigCol.setLayoutParams(lp);
+            }
+            return;
+        }
+        splitLandscape = split;
+        // Keep the title readable in the smaller display pane; restore its original portrait size.
+        if (split) {
+            big.title.setAutoSizeTextTypeUniformWithConfiguration(12, 21, 1,
+                    android.util.TypedValue.COMPLEX_UNIT_SP);
+        } else {
+            big.title.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+            big.title.setTextSize(21f);
+        }
+        if (split) {
+            bigMode.removeView(bigCol);
+            paneHost.addView(bigCol, 0, new LinearLayout.LayoutParams(
+                    leftWidth, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else {
+            paneHost.removeView(bigCol);
+            bigMode.addView(bigCol, 0, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        }
+        LinearLayout.LayoutParams pagerParams = (LinearLayout.LayoutParams) pager.getLayoutParams();
+        pagerParams.leftMargin = split ? gap : 0;
+        pager.setLayoutParams(pagerParams);
+        LinearLayout.LayoutParams panelParams = (LinearLayout.LayoutParams) bigBottom.getLayoutParams();
+        panelParams.height = split ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
+        bigBottom.setLayoutParams(panelParams);
+
+        // In the wide player, give extra height to the stacked transport and source buttons.
+        // The pager still measures the natural minimum first for short/large-font viewports.
+        setPaneRowWeight(big.transport, split ? 1f : 0f);
+        setPaneRowWeight(subTabs, split ? 0.8f : 0f);
+        for (ProPlayerViews.IconButton button : new ProPlayerViews.IconButton[]{
+                big.prev, big.pause, big.play, big.next, big.stop}) {
+            ViewGroup.LayoutParams lp = button.getLayoutParams();
+            lp.height = split ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
+            button.setLayoutParams(lp);
+        }
+        // The fixed pane stays live when browsing. Refresh capture demand only after layout.
+        root.post(() -> {
+            if (splitLandscape != split || !visible) return;
+            engine.setRadioMetadataVisible(isPlayerDisplayVisible() && !showingExternalPlayback);
+            c.host.refreshAllUi(false);
+        });
+    }
+
+    private void setPaneRowWeight(View row, float weight) {
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) row.getLayoutParams();
+        lp.weight = weight;
+        row.setLayoutParams(lp);
+    }
+
+    /** The selector remains independent of whether the now-playing display is visible. */
+    boolean isPlayerDisplayVisible() {
+        return splitLandscape || nowPlayingShown;
     }
 
     private ProPlayerViews.SubTabBar buildModeBar() {
@@ -896,6 +984,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                         Gravity.CENTER));
                 panel.addView(artSlot, alp);
                 art.setOnClickListener(v -> showCoverView(COVER_MUSIC));
+                art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+                art.setContentDescription(s(R.string.player_cover_expand));
                 title.setGravity(Gravity.CENTER);
                 artist.setGravity(Gravity.CENTER);
                 format.setGravity(Gravity.CENTER);
@@ -3281,7 +3371,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             smallPlaybackSource.setText(showExternal ? R.string.player_source_local_short : R.string.player_source_browser_short);
             bigPlaybackSource.setText(label);
         }
-        engine.setRadioMetadataVisible(visible && nowPlayingShown && !showExternal);
+        engine.setRadioMetadataVisible(visible && isPlayerDisplayVisible() && !showExternal);
         if (showExternal) {
             // 2026-12-14: free the built-in player's session so the EQ and spectrum follow the other app.
             if (external != null) engine.releaseForExternal();
