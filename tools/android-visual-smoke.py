@@ -64,6 +64,43 @@ def tap(node, i=0, cells=1, pad=0):
     adb("shell", "input", "tap", str(x), str((y1+y2)//2))
     time.sleep(1)
 
+def media_permission_if_present(nodes, name):
+    # Fresh install: Playlist may raise the OS music/audio permission dialog after
+    # the screenshot was captured. Only accept that exact prompt in this disposable
+    # emulator; do not interact with billing or other permission dialogs.
+    prompt = one(nodes, lambda s: "allow audio everything pro to access music and audio" in s)
+    allow = one(nodes, lambda s: s == "allow")
+    if prompt is not None and allow is not None and "permissioncontroller" in allow.get("package", ""):
+        tap(allow)
+        return snapshot(name + "-after-audio-permission")
+    return nodes
+
+def visible_tabs(nodes, name):
+    tab = one(nodes, lambda s: s.startswith("tabs,"))
+    if tab is None:
+        expand = one(nodes, lambda s: s == "show the top bar")
+        if expand is not None:
+            tap(expand)
+            nodes = snapshot(name + "-header")
+            tab = one(nodes, lambda s: s.startswith("tabs,"))
+    if tab is None:
+        raise RuntimeError("Main navigation unavailable: " + name)
+    return tab, nodes
+
+def equalizer_layout(nodes, name, landscape):
+    preset = next((n for n in nodes if n.get("content-desc", "").lower().startswith("preset ")), None)
+    bank = one(nodes, lambda s: s.startswith("equalizer:") or s == "ten band equalizer")
+    if preset is None or bank is None:
+        raise RuntimeError("Equalizer selector or slider bank not visible: " + name)
+    a, b = bounds(preset), bounds(bank)
+    if landscape:
+        if a[2] > b[0]:
+            raise RuntimeError("Landscape preset selector overlaps the right EQ bank")
+        if b[3] - b[1] > round(221 * DENSITY):
+            raise RuntimeError("Landscape slider bank exceeds compact height")
+    report.setdefault("eq_bounds", {})[name] = {"preset": a, "sliders": b}
+    return a, b
+
 def mode_row(nodes, name):
     row = one(nodes, lambda s: s.startswith("player sections,"))
     if row is None:
@@ -110,6 +147,19 @@ def main():
             tab = one(nodes, lambda s: s.startswith("tabs,"))
     if tab is None:
         raise RuntimeError("Main navigation unavailable (possibly paywall or unhandled onboarding); no bypass attempted")
+    # Observe the newly changed Equalizer first, before the broader Player smoke.
+    tap(tab, 1, 4)
+    nodes = snapshot("02-portrait-equalizer")
+    equalizer_layout(nodes, "portrait", False)
+    adb("shell", "settings", "put", "system", "user_rotation", "1")
+    time.sleep(3)
+    nodes = snapshot("02-landscape-equalizer")
+    equalizer_layout(nodes, "landscape", True)
+    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    time.sleep(3)
+    nodes = snapshot("02-portrait-equalizer-return")
+    equalizer_layout(nodes, "portrait-return", False)
+    tab, nodes = visible_tabs(nodes, "02-portrait-equalizer-return")
     tap(tab, 3, 4)
     nodes = snapshot("03-portrait-player")
     for i in range(3):
@@ -155,6 +205,7 @@ def main():
             tap(row, i, len(MODES), round(5 * DENSITY))
             name = f"{orientation}-{i+1:02d}-{mode.lower()}"
             nodes = snapshot(name)
+            nodes = media_permission_if_present(nodes, name)
             row = mode_row(nodes, name)
             if orientation == "landscape":
                 fixed_display(nodes, row, name, fixed)

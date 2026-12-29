@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 06:46 MST · RC16 build 126 authorized
+
+- Owner explicitly requested build of Equalizer-only changes. Cumulative source `e252493f48734ba543ed1755c90b6995d5f6a9d5` plus RC15 verification docs. Version 126 prepared, QA first captures real Equalizer and handles only the OS music/audio permission prompt. No other product changes, public release, or Play upload. [RC16 record](releases/v1.0.0-rc16.md). [skip ci]
+
 ## 2026-12-29 06:36 MST · Equalizer landscape refinement
 
 - Owner screenshot feedback: overly wide preset selector and overly tall right-hand EQ sliders; clarified Equalizer only. Grouped preset tools in the left section, shortened the right fader bank with the existing effects underneath, preserving original portrait controls and audio handlers. 9,184 pure Java sizing checks and Java syntax checks passed. No build, release, artwork or Play upload in this change. [skip ci]

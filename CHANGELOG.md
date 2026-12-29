@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-16 / code 126] - 2026-12-29
+
 - Landscape Equalizer only: keep the preset selector and Save/Reset/Link within the left pane, with compact actions stacked beneath the selector. Shorten the right slider bank while preserving labels, gain range, touch handling and the existing effect cards. The portrait layout and audio behavior are unchanged.
 
 ## [1.0.0 RC-15 / code 125] - 2026-12-29
