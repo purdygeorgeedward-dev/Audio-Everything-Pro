@@ -20,6 +20,23 @@ last_size = (1080, 1920)
 def adb(*args, timeout=30):
     return subprocess.check_output(["adb", *args], timeout=timeout)
 
+def rotate(value):
+    # Force emulator rotation using WindowManager rather than just updating Settings.
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+    adb("shell", "settings", "put", "system", "user_rotation", str(value))
+    command = subprocess.run(["adb", "shell", "cmd", "window", "user-rotation", "lock", str(value)],
+                             timeout=15, capture_output=True, text=True)
+    report.setdefault("rotation_commands", []).append({"rotation": value, "exit": command.returncode,
+                                                       "output": (command.stdout + command.stderr).strip()})
+    # Actual screenshot dimensions are the oracle; never pretend a settings write rotated the app.
+    for _ in range(12):
+        png = adb("exec-out", "screencap", "-p")
+        if len(png) >= 24 and png[:8] == bytes.fromhex("89504e470d0a1a0a"):
+            w, h = struct.unpack(">II", png[16:24])
+            if (value == 1 and w > h) or (value == 0 and h > w):
+                return
+        time.sleep(1)
+
 def snapshot(name):
     global last_size
     time.sleep(1)
@@ -151,11 +168,11 @@ def main():
     tap(tab, 1, 4)
     nodes = snapshot("02-portrait-equalizer")
     equalizer_layout(nodes, "portrait", False)
-    adb("shell", "settings", "put", "system", "user_rotation", "1")
+    rotate(1)
     time.sleep(3)
     nodes = snapshot("02-landscape-equalizer")
     equalizer_layout(nodes, "landscape", True)
-    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    rotate(0)
     time.sleep(3)
     nodes = snapshot("02-portrait-equalizer-return")
     equalizer_layout(nodes, "portrait-return", False)
@@ -181,7 +198,7 @@ def main():
     for orientation in ("portrait", "landscape"):
         fixed = None
         if orientation == "landscape":
-            adb("shell", "settings", "put", "system", "user_rotation", "1")
+            rotate(1)
             time.sleep(3)
             nodes = snapshot("04-landscape-rotated-selector")
             row = mode_row(nodes, orientation)
@@ -239,11 +256,27 @@ def main():
                 nodes = snapshot("landscape-radio-done")
                 row = mode_row(nodes, "landscape-radio-done")
                 fixed_display(nodes, row, "landscape-radio-done", fixed)
+            if mode == "Podcasts":
+                fullscreen = one(nodes, lambda s: s == "full screen")
+                if fullscreen is None:
+                    raise RuntimeError("Podcasts Full screen control not visible")
+                tap(fullscreen)
+                nodes = snapshot(orientation + "-podcasts-fullscreen")
+                if one(nodes, lambda s: s.startswith("player sections,")) is not None:
+                    raise RuntimeError("Podcast Full screen left the source row visible")
+                if one(nodes, lambda s: s == "expand album artwork") is not None:
+                    raise RuntimeError("Podcast Full screen left artwork visible")
+                done = one(nodes, lambda s: s == "done")
+                if done is None:
+                    raise RuntimeError("Podcast Full screen Done not visible")
+                tap(done)
+                nodes = snapshot(orientation + "-podcasts-done")
+                row = mode_row(nodes, orientation + "-podcasts-done")
         # Podcasts is a dedicated player destination. Selecting Playlist returns to music.
         tap(row, 0, len(MODES), round(5 * DENSITY))
         nodes = snapshot(orientation + "-playlist-return")
         row = mode_row(nodes, orientation + "-playlist-return")
-    adb("shell", "settings", "put", "system", "user_rotation", "0")
+    rotate(0)
     time.sleep(3)
     nodes = snapshot("05-portrait-after-rotation")
     mode_row(nodes, "portrait-after-rotation")

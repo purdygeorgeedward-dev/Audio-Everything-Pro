@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner-authorized change | Landscape source row, Podcasts Full screen/Done, reclaimed gutter, wider left display, and music track skip controls; 24,259 focused regression checks passed; packaging pending. |
+| Latest owner-authorized change | Landscape source row, Podcasts Full screen/Done, reclaimed gutter, wider left display, and music track skip controls; 24,259 focused regression checks passed; RC17 code 127 packaging authorized. |
 | Latest verified owner test build | RC16 code 126, [CI #106 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845); signed private APK/AAB delivered; portrait Equalizer captured; emulator rotation blocked landscape QA. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->

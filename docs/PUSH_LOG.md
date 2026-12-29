@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 08:04 MST · RC17 build 127 authorized
+
+- Owner explicitly requested the cumulative Android build of landscape source sizing, wider left display, Podcast Full screen/Done and music track skip. Cumulative source `c175da8be3706a789690c73dc6660e1d05abfbb6`; 24,259 focused checks passed. QA-only rotation and podcast full-screen harness refinement. No public release or Play upload authorized. [RC17 record](releases/v1.0.0-rc17.md). [skip ci]
+
 ## 2026-12-29 08:00 MST · Music transport skips tracks
 
 - Owner reports FFW jumps time within a music track; requests track skipping both ways. The large-deck policy incorrectly enabled time seek for every source. Only podcasts now use −15/+30 second seek. Onscreen previous uses a direct track step instead of restarting after three seconds; next uses existing queue traversal. Radio/external session dispatch and system media-session previous behavior preserved. 27 transport/routing checks, 24,232 existing layout checks and Java syntax passed. Android build and phone verification pending. [skip ci]

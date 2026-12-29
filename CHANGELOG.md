@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+## [1.0.0 RC-17 / code 127] - 2026-12-29
+
 - Music transport: RWD/FFW move to previous/next tracks in both orientations, including the larger Now Playing deck. Only podcasts retain in-episode time jumps. External media actions and system media-session restart behavior unchanged.
 - Landscape Player: remove the extra 6dp gap and widen the stationary left display from 37% to 43% of usable pane space. The right deck, controls and sliders become narrower while retaining touch clearance.
 - Landscape Player: six source faces 6dp taller and slightly wider, preserving the original compact transport and portrait geometry. Retain the single scrollable source row and its frame/halo gutter.
