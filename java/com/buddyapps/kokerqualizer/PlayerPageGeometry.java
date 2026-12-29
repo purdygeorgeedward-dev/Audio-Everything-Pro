@@ -43,6 +43,17 @@ final class PlayerPageGeometry {
                 (iconDp + paddingAndGapDp) * density + Math.max(0f, labelHeightPx)));
     }
 
+    /** Owner: slightly larger landscape source buttons, not the transport or portrait. */
+    static int sourceRowExtraHeight(float density, boolean landscape) {
+        return landscape ? Math.round(6f * density) : 0;
+    }
+
+    /** Reclaim at most 6dp per side for the source row, leaving a 6dp frame gutter. */
+    static int sourceRowSideExpansion(float density, boolean landscape, int framePadding) {
+        return landscape ? Math.min(Math.round(6f * density),
+                Math.max(0, framePadding - Math.round(6f * density))) : 0;
+    }
+
     /** Use player height for scroll travel, viewport height for visible selector space. */
     static int selectorOffset(int viewport, int retainedModeTail) {
         int h = Math.max(0, viewport);

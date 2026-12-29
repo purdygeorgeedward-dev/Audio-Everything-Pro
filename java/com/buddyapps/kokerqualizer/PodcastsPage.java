@@ -101,7 +101,8 @@ final class PodcastsPage {
     };
     private final LruCache<String, Boolean> episodeArtMissing = new LruCache<>(256);
     private final Set<String> episodeArtRequested = new HashSet<>();
-    private final TextView featuredButton, topButton, moreFeatured;
+    private final TextView featuredButton, topButton, moreFeatured, fullScreenButton;
+    private boolean fullScreen;
     private final LinearLayout headingRow, featuredActions;
     // 2026-12-11: cover grid size (columns), set by pinch or the - / + buttons on the heading row.
     private int gridColumns;
@@ -112,7 +113,8 @@ final class PodcastsPage {
     private final EditText searchField;
 
     PodcastsPage(Context ctx, PlayerEngine engine, Executor io, Handler main, int accent,
-                 java.util.function.BiConsumer<PlayerQueue.Track, List<PlayerQueue.Track>> playEpisode) {
+                 java.util.function.BiConsumer<PlayerQueue.Track, List<PlayerQueue.Track>> playEpisode,
+                 Runnable toggleFullScreen) {
         this.ctx = ctx;
         this.engine = engine;
         this.playEpisode = playEpisode;
@@ -193,7 +195,11 @@ final class PodcastsPage {
         // All five actions share the same measured row; a nested equal-weight row starved long labels.
         featuredButton = button(toolbar, "star", R.string.podcasts_featured_tab, v -> selectCollection(false));
         topButton = button(toolbar, "arrow_upward", R.string.podcasts_popular, v -> selectCollection(true));
-        for (TextView b : new TextView[]{discoverButton, showsButton, options, featuredButton, topButton}) {
+        // Same measured podcast action row, never a separate full-width button.
+        fullScreenButton = button(toolbar, "double_arrow_up", R.string.player_expand_list,
+                v -> toggleFullScreen.run());
+        fullScreenButton.setContentDescription(ctx.getString(R.string.player_expand_list));
+        for (TextView b : new TextView[]{discoverButton, showsButton, options, featuredButton, topButton, fullScreenButton}) {
             b.setPadding(ProTheme.dpi(ctx, 3), ProTheme.dpi(ctx, 6), ProTheme.dpi(ctx, 3), ProTheme.dpi(ctx, 6));
             b.setCompoundDrawablePadding(ProTheme.dpi(ctx, 2));
         }
@@ -1050,10 +1056,23 @@ final class PodcastsPage {
         button.setCompoundDrawablePadding(ProTheme.dpi(ctx, 3));
     }
 
+    /** Keep the same visible control on every podcast subpage; Done returns to the same list. */
+    void setFullScreen(boolean expanded) {
+        if (fullScreen == expanded) return;
+        fullScreen = expanded;
+        int label = expanded ? R.string.player_playlist_done : R.string.player_expand_list;
+        fullScreenButton.setText(label);
+        fullScreenButton.setContentDescription(ctx.getString(label));
+        setToolbarIcon(fullScreenButton, expanded ? "double_arrow_down" : "double_arrow_up");
+        if (fullScreenButton.getParent() instanceof MeasuredActionRow)
+            ((MeasuredActionRow) fullScreenButton.getParent()).rememberIcon(fullScreenButton);
+        fullScreenButton.requestLayout();
+    }
+
     void syncAccent(int accent) {
         this.accent = accent;
         for (TextView button : new TextView[]{discoverButton, showsButton, followButton, options,
-                navBack, searchButton, moreFeatured, gridLarger, gridSmaller}) {
+                navBack, searchButton, moreFeatured, gridLarger, gridSmaller, fullScreenButton}) {
             ProWidgets.tintButton(button, accent, 0.25f);
         }
         syncDiscoveryTabs();

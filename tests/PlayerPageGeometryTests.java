@@ -118,6 +118,30 @@ public final class PlayerPageGeometryTests {
                 }
             }
         }
+        // The new source-row size is a small, landscape-only increase; the picker still
+        // naturally scrolls from the same one shared row, including a complete fullscreen.
+        for (float d : new float[]{1f, 1.5f, 2f, 2.625f, 3f, 3.1875f, 4f}) {
+            int pad = Math.round(12f*d), six = Math.round(6f*d);
+            check("portrait source height unchanged", PlayerPageGeometry.sourceRowExtraHeight(d,false)==0);
+            check("landscape source faces only 6dp taller", PlayerPageGeometry.sourceRowExtraHeight(d,true)==six);
+            check("portrait source width unchanged", PlayerPageGeometry.sourceRowSideExpansion(d,false,pad)==0);
+            int inset = PlayerPageGeometry.sourceRowSideExpansion(d,true,pad);
+            check("landscape wider without crossing frame", inset > 0 && pad-inset >= six);
+            for (int wDp : new int[]{320, 360, 393, 600, 734, 960, 1280}) {
+                int w=Math.round(wDp*d);
+                double oldFace=(w-2*pad-10*d)/6d-d, newFace=(w-2*pad+2*inset-10*d)/6d-d;
+                check("all six faces wider", newFace > oldFace && newFace-oldFace <= 3*d);
+                for (int hDp : new int[]{100,156,220,296,340,480,720}) {
+                    int h=Math.round(hDp*d), tail=Math.round(68*d)+six;
+                    int natural=Math.round(213*d)+six;
+                    int anchor=PlayerPageGeometry.selectorOffset(natural,tail);
+                    check("sized row anchored at selector top", natural-tail-anchor==0);
+                    check("picker still fills right viewport", natural+PlayerPageGeometry.pickerHeight(h,tail,true)-PlayerPageGeometry.maxScroll(natural,tail,true)==h);
+                    check("podcast fullscreen removes source tail", PlayerPageGeometry.pickerHeight(h,0,false)==h);
+                    check("podcast full view reclaims complete width", !PlayerPageGeometry.useLandscapePanes(true,true,w,d));
+                }
+            }
+        }
         check("zero viewport", PlayerPageGeometry.selectorOffset(0, 67) == 0);
         check("small viewport no negative child size", PlayerPageGeometry.selectorOffset(40, 67) == 0);
         check("zero travel preserves requested logical page", PlayerPageGeometry.screenAt(0, 0, 1) == 1);
@@ -199,6 +223,16 @@ public final class PlayerPageGeometryTests {
                 && podcasts.contains("featuredButton = button(toolbar,")
                 && podcasts.contains("topButton = button(toolbar,")
                 && !podcasts.contains("root.addView(discoveryTabs,"));
+        check("slightly larger source faces wired only to source row", views.contains("sourceRowExtraHeight(d, landscape(getContext()))")
+                && page.contains("sourceParams.leftMargin = sourceParams.rightMargin = -sourceInset;"));
+        check("podcast fullscreen control stays in the measured toolbar", podcasts.contains("fullScreenButton = button(toolbar,")
+                && podcasts.contains("v -> toggleFullScreen.run()"));
+        check("podcast Full Screen and Done use existing glyphs", podcasts.contains("R.string.player_playlist_done : R.string.player_expand_list")
+                && podcasts.contains("expanded ? \"double_arrow_down\" : \"double_arrow_up\""));
+        check("podcast expanded state shares real selector gate", page.contains("podcasts.setFullScreen(open && ps.subTab == PlayerStore.SUB_PODCASTS)")
+                && page.contains("(table || sub == PlayerStore.SUB_PODCASTS) && expandedListOpen"));
+        check("podcast fullscreen hides top chrome", chrome.contains("currentTab() == EqStore.PRO_TAB_PLAYER || currentTab() == EqStore.PRO_TAB_PODCASTS)\n                && playerPage.isExpandedListOpen()"));
+        check("podcast Back exits expanded state first", page.indexOf("if (expandedListOpen) {",page.indexOf("boolean closePodcastPage()")) < page.indexOf("podcasts.navigateBack()",page.indexOf("boolean closePodcastPage()")));
         check("podcast collections have no duplicate heading row", podcasts.contains("headingRow.setVisibility(collection ? View.GONE : View.VISIBLE)"));
         check("podcast pinch stays operational", podcasts.contains("setGridColumns(columns() - 1)") && podcasts.contains("setGridColumns(columns() + 1)"));
         check("podcast plus and minus not displayed", !podcasts.contains("gridSize.setVisibility(show ?"));

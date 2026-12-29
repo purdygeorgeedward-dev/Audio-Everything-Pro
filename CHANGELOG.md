@@ -7,6 +7,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Landscape Player: six source faces 6dp taller and slightly wider, preserving the original compact transport and portrait geometry. Retain the single scrollable source row and its frame/halo gutter.
+- Podcasts: add compact Full screen/Done to the existing toolbar in both orientations. True expanded view hides the left artwork, source row and header; Done or Back returns to the same collection or episode list. Audio and existing podcast actions remain unchanged.
+
 ## [1.0.0 RC-16 / code 126] - 2026-12-29
 
 - Landscape Equalizer only: keep the preset selector and Save/Reset/Link within the left pane, with compact actions stacked beneath the selector. Shorten the right slider bank while preserving labels, gain range, touch handling and the existing effect cards. The portrait layout and audio behavior are unchanged.

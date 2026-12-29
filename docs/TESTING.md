@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## Landscape source row and Podcast Full screen
+
+8,332 Player geometry/source assertions, 2,025 selector frame checks, 9,184 Equalizer sizing checks and 4,497 action row checks passed. Check the six source buttons 6dp taller, roughly 2dp wider each in landscape, with halo and frame clearance; portrait/transport unchanged. In every Podcast collection/search/show page, tap Full screen: source navigation, header and left artwork disappear; the same content fills the viewport. Tap Done or Back to return to the same content and normal two-pane layout. Rotate both ways while expanded; switch between Podcast and other modes; check existing playback/list actions. Android package/device checks pending.
+
 ## Landscape Equalizer refinement
 
 9,184 sizing checks pass: existing portrait formula exact, landscape slider height never grows, useful track travel retained for phone pane widths, upper cap and portrait restoration. Original preset controls are reparented without changing their click handlers. On device: confirm the dropdown is confined to the left pane, Save/Reset/Link on the next compact row, effects immediately beneath shortened ten-band sliders, all labels and touch responses visible, rotate both ways and confirm portrait is unchanged. CI #106 passed compile/test/package for code126; signed files independently verified and delivered. Exact APK screenshot confirms portrait Equalizer, preset and slider bounds. Emulator rotation command did not change 1080×1920 display; no landscape result. Owner device acceptance pending. Visual smoke first captures the installed Equalizer in portrait, landscape and portrait return, records preset/slider bounds and handles only the OS music/audio permission dialog during subsequent Player checks.

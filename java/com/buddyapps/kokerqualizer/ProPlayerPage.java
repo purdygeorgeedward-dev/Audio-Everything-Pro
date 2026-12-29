@@ -251,7 +251,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             externalPlayback = false;
             preferLocalPlayback = true;
             engine.playEpisode(episode, episodeQueue);
-        });
+        }, () -> setExpandedFromSelector(!expandedListOpen));
         content.addView(podcasts.view(), match());
         content.addView(tableBox, match());
         content.addView(settingsBox, match());
@@ -392,6 +392,14 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         boolean landscape = ctx.getResources().getConfiguration().orientation
                 == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         boolean split = PlayerPageGeometry.useLandscapePanes(landscape, expandedListOpen, width, d);
+        // Only the six source buttons reclaim horizontal padding; transport and other rows stay put.
+        LinearLayout.LayoutParams sourceParams = (LinearLayout.LayoutParams) subTabs.getLayoutParams();
+        int sourceInset = PlayerPageGeometry.sourceRowSideExpansion(d, landscape,
+                Math.min(bigBottom.getPaddingLeft(), bigBottom.getPaddingRight()));
+        if (sourceParams.leftMargin != -sourceInset || sourceParams.rightMargin != -sourceInset) {
+            sourceParams.leftMargin = sourceParams.rightMargin = -sourceInset;
+            subTabs.setLayoutParams(sourceParams);
+        }
         int gap = ProTheme.dpi(ctx, 6);
         int leftWidth = PlayerPageGeometry.landscapeDisplayWidth(width, gap);
         if (split == splitLandscape) {
@@ -537,6 +545,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
 
     boolean closePodcastPage() {
         if (ps.subTab != PlayerStore.SUB_PODCASTS) return false;
+        // Back first leaves the expanded view, preserving the current show/collection.
+        if (expandedListOpen) {
+            setExpandedFromSelector(false);
+            return true;
+        }
         // if (!ps.bigView) return podcasts.navigateBack();
         // ps.bigView = false;
         // ps.saveSettings();
@@ -595,8 +608,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         if (paneHost != null) paneHost.requestLayout();
         if (!open) hideKeyboard();
         boolean listFullscreen = open && (ps.subTab == PlayerStore.SUB_PLAYLIST
-                || ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_RADIO);
+                || ps.subTab == PlayerStore.SUB_FOLDERS || ps.subTab == PlayerStore.SUB_RADIO
+                || ps.subTab == PlayerStore.SUB_PODCASTS);
         subTabs.setVisibility(listFullscreen ? View.GONE : View.VISIBLE);
+        podcasts.setFullScreen(open && ps.subTab == PlayerStore.SUB_PODCASTS);
         // int side = ProTheme.dpi(ctx, open ? 8 : 18);
         // listMode.setPadding(side, ProTheme.dpi(ctx, open ? 6 : 14), side, ProTheme.dpi(ctx, open ? 8 : 26));
         // 2026-12-13: thinner editor sides and bottom ("Margins could be smaller. Sides and bottom.").
@@ -2005,6 +2020,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             ps.bigView = true;
             selectSub(PlayerStore.SUB_PODCASTS);
         } else {
+            if (expandedListOpen && ps.subTab == PlayerStore.SUB_PODCASTS) setExpandedListOpen(false);
             selectSub(previousMusicTab);
         }
         applyMode();
@@ -2056,7 +2072,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         scrollBar.setVisibility(sub == PlayerStore.SUB_PLAYLIST ? View.GONE : View.VISIBLE);
         boolean table = sub == PlayerStore.SUB_PLAYLIST || sub == PlayerStore.SUB_FOLDERS || sub == PlayerStore.SUB_RADIO;
         // Normal selectors keep the single shared mode row; true full-screen lists hide it.
-        subTabs.setVisibility(table && expandedListOpen ? View.GONE : View.VISIBLE);
+        subTabs.setVisibility((table || sub == PlayerStore.SUB_PODCASTS) && expandedListOpen ? View.GONE : View.VISIBLE);
+        podcasts.setFullScreen(sub == PlayerStore.SUB_PODCASTS && expandedListOpen);
         selectModeBar(sub);
         syncExpandedListBar();
         syncCompactPlayerVisibility();

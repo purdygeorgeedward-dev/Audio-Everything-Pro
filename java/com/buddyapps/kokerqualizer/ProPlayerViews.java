@@ -1067,7 +1067,7 @@ final class ProPlayerViews {
         // row so it is not cut off ("The selection glow thing is hidden under the edge of the button.
         // Maybe they need a little margin.").
         private static final float GLOW_PAD_DP = 5f;
-        // Stacked icon/caption face is content-sized identically in both orientations.
+        // Same content-sized stacked group; the owner requested 6dp extra face height in landscape.
         private static final float BUTTON_ICON_DP = 26f;
         private static final float BUTTON_PADDING_AND_GAP_DP = 12f;
         private static final float BUTTON_GAP_DP = 1f; // Owner: a sliver between adjacent mode buttons.
@@ -1149,6 +1149,7 @@ final class ProPlayerViews {
             Paint.FontMetrics fm = txt.getFontMetrics();
             int face = PlayerPageGeometry.stackedFaceHeight(d, BUTTON_ICON_DP,
                     fm.descent - fm.ascent, BUTTON_PADDING_AND_GAP_DP, STACKED_MIN_TOUCH_DP);
+            face += PlayerPageGeometry.sourceRowExtraHeight(d, landscape(getContext()));
             setMeasuredDimension(width, resolveSize((int) Math.ceil(face + 2 * pad), hSpec));
         }
 

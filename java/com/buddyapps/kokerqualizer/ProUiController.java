@@ -306,7 +306,8 @@ class ProUiController {
     }
 
     private void syncPlayerChrome() {
-        boolean editor = currentTab() == EqStore.PRO_TAB_PLAYER && playerPage.isExpandedListOpen();
+        boolean editor = (currentTab() == EqStore.PRO_TAB_PLAYER || currentTab() == EqStore.PRO_TAB_PODCASTS)
+                && playerPage.isExpandedListOpen();
         // 2026-12-11: the top can also be folded away by the user (saved in settings). Old:
         // header.setVisibility(editor ? View.GONE : View.VISIBLE);
         // tabs.setVisibility(editor ? View.GONE : View.VISIBLE);

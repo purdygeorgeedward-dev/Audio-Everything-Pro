@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 07:02 MST · Source row and Podcasts fullscreen
+
+- Owner confirmed the six landscape source buttons should be slightly taller and wider, and requested a true Podcast Full screen option. Source faces gain 6dp height and 6dp outer row width each side (about 2dp per face), with original portrait and transport untouched. Podcast toolbar uses a compact Full screen/Done control and existing expanded selector flow; Back closes expanded state first. 24,038 cumulative focused Java checks and Java syntax passed. No Android build or release yet. [skip ci]
+
 ## 2026-12-29 06:53 MST · RC16 build 126 verified
 
 - [CI #106](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845) build job passed, source `44ca1b00343d6abd891f0abad404809c51478a91`. APK/AAB package/version checks and signatures, both ZIP and enclosed checksums verified independently. Private links delivered. Actual portrait Equalizer captured; emulator did not rotate to landscape. No public release or Play upload. [RC16 record](releases/v1.0.0-rc16.md). [skip ci]
