@@ -6,7 +6,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 | | |
 |---|---|
 | Latest owner-authorized change | Podcast 3/6 defaults, approved headphone mark, stationary source selection and Web frame cleanup. 24,384 focused checks plus icon geometry pass; packaging pending. |
-| Latest verified owner test build | RC17 code 127, [CI #107 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990); signed private APK/AAB delivered; visual QA running. |
+| Latest verified owner test build | RC17 code 127, [CI #107 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990); signed private APK/AAB delivered; Equalizer rotation and six portrait source screens captured; visual harness stopped at Podcasts row detection, remaining landscape Player sweep pending. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.36 (`versionCode` 83), built 2026-12-14 from `a72a380` | -->

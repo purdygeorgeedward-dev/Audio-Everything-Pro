@@ -2,7 +2,7 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [RC-17 (code 127)](v1.0.0-rc17.md), [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990): signed APK/AAB, actual manifests and checksums verified, private links delivered. Visual QA running.
+**Latest verified build job:** [RC-17 (code 127)](v1.0.0-rc17.md), [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990): signed APK/AAB, actual manifests and checksums verified, private links delivered. Equalizer rotation and six portrait source screens captured; visual harness stopped at Podcasts row detection, remaining landscape Player sweep pending.
 
 **Previous verified build job:** [RC-16 (code 126)](v1.0.0-rc16.md), [CI #106](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845): signed APK/AAB, manifest, checksums and matching signing certificate verified; private owner links delivered. Portrait Equalizer captured; emulator did not rotate, landscape and Play acceptance pending.
 

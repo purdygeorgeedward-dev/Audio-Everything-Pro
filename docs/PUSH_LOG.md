@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 08:40 MST · RC17 visual QA result
+
+- Visual smoke job `162585332305` finished separately (artifact [18156118794](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990/artifacts/18156118794)). Verified ZIP SHA-256 `be14933310eca7681481ec35c1b690da0ed34d95fc4b4734b9ff873c1e9b52aa` and source-run.json exact build SHA. APK installed and ran on API 36. Actual Equalizer screenshots show portrait 1080×1920, landscape 1920×1080, and return to portrait; landscape preset and sliders occupy separate columns. Six portrait source screens captured. Harness stopped at Podcasts because it could not locate the Player mode row in the UI hierarchy; the screenshot visibly shows all six buttons, including selected Podcasts. Full-screen action and remaining landscape Player sweep were not reached. Galaxy behavior remains pending. [skip ci]
+
 ## 2026-12-29 08:38 MST · Stationary source selection and Web frame cleanup
 
 - Owner requests keeping the player stationary when changing source modes, and removing Web's unnecessary frame inside the shared selector. Source taps unpin the current pixel offset, stop any previous scroll animation and change content only, including dedicated Podcasts transitions. Explicit full screen/Done, top-level Player and manual swipes retain existing behavior. Web root is a plain layout with Search and its existing dark content surface, so removing extra frame/padding enlarges width-derived tile logos. Existing Web destinations/column rules unchanged. 24,384 focused checks and Java/Python syntax passed; actual Android packaging and Galaxy verification pending. [skip ci]
@@ -10,7 +14,7 @@
 
 ## 2026-12-29 08:11 MST · RC17 build 127 verified
 
-- [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990) compile/test/package job passed for exact SHA `9f08eab0e6f84cc480ff54df61eb599ee93aaa7c`. APK/AAB ZIP digests and embedded checksums independently verified; actual APK and AAB manifests confirm versionName 1.0.0 code 127 and expected package. APK signature verified by CI, AAB JAR signature and both certificate digests checked independently; certificate matches RC13–16 (SHA-256 `b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992`). Private artifact links delivered to owner; optional visual smoke still running. No public release or Play upload. [skip ci]
+- [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990) compile/test/package job passed for exact SHA `9f08eab0e6f84cc480ff54df61eb599ee93aaa7c`. APK/AAB ZIP digests and embedded checksums independently verified; actual APK and AAB manifests confirm versionName 1.0.0 code 127 and expected package. APK signature verified by CI, AAB JAR signature and both certificate digests checked independently; certificate matches RC13–16 (SHA-256 `b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992`). Private artifact links delivered to owner; optional visual smoke concluded separately; see above. No public release or Play upload. [skip ci]
 
 ## 2026-12-29 08:04 MST · RC17 build 127 authorized
 
