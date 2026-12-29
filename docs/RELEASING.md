@@ -4,7 +4,9 @@
 
 [GitHub Releases](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases) is for release notes, tags, and GitHub-generated **source archives only**. Google Play is the only public installer distribution channel. Do not attach APKs or AABs, post installer or CI artifact download links in public release notes, or enable CI’s draft-asset upload. CI artifacts are for the owner’s testing and Play preparation, and expire after 14 days.
 
-**Latest verified build job:** [1.0.0 RC-12](releases/v1.0.0-rc12.md), version code **122**, [CI #100](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647) passed compilation, unit tests and signing. APK/AAB delivered privately. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12) published. Galaxy knob/gain acceptance pending.
+**Latest verified build job:** [1.0.0 RC-13](releases/v1.0.0-rc13.md), version code **123**, [CI #101](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52468796594) passed compile/test/signing; owner-only files delivered. Visual runner failed before boot; Galaxy acceptance pending. No public release or Play submission.
+
+**Previous verified build job:** [1.0.0 RC-12](releases/v1.0.0-rc12.md), version code **122**, [CI #100](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647) passed compilation, unit tests and signing. APK/AAB delivered privately. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12) published. Galaxy knob/gain acceptance pending.
 
 <a id="every-build"></a>
 ## Every build: the owner's procedure (2026-12-13)

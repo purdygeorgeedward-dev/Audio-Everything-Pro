@@ -2,13 +2,15 @@
 
 This is a record of source versions and test builds, not a list of published releases. GitHub Actions artifacts are temporary. A passing CI run is not a phone test or a Google Play release. Every entry below is intended to be marked **Pre-release** in GitHub. Each linked note includes the exact target commit, intended tag, title, and Android version code. Tags and release entries are not created by this documentation.
 
-**Latest verified build job:** [RC-12 (code 122), CI #100](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647); signed package and full regression tests passed. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12). Galaxy knob/gain acceptance pending.
+**Latest verified build job:** [RC-13 (code 123), CI #101](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52468796594); signed APK/AAB and full harness passed, visual runner failed before app install. Private owner files delivered; Galaxy checks pending.
+
+**Previous verified build job:** [RC-12 (code 122), CI #100](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647); signed package and full regression tests passed. [Source-only prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12). Galaxy knob/gain acceptance pending.
 
 **GitHub release gaps checked December 13 MST:** beta.14 and beta.18–beta.29 have documented passing builds but no public release entries. Earlier undotted `betaN` versions are historical test records. Keep any backfill source-only and distinguish original build dates from publication dates.
 
 | Version as recorded | Android code | Source | What changed | Build evidence |
 |---|---:|---|---|---|
-| [1.0.0 RC-13](v1.0.0-rc13.md) | 123 | `dot/aepro-next-fixes` | Orientation-specific list toolbar; Android Open with MP3/FLAC. | CI pending |
+| [1.0.0 RC-13](v1.0.0-rc13.md) | 123 | `dot/aepro-next-fixes` | Orientation-specific list toolbar; Android Open with MP3/FLAC. | [CI #101 build passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52468796594); emulator failed before boot |
 | [1.0.0 RC-12](v1.0.0-rc12.md) | 122 | `dot/aepro-next-fixes` | Smooth master knob and original gain compensation restored. | [CI #100 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52231143647); [prerelease](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/releases/tag/v1.0.0-rc12) |
 | [1.0.0 RC-11](v1.0.0-rc11.md) | 121 | `dot/aepro-next-fixes` | Web source handoff, adaptive spectrum, restored external slider/mute. | [CI #98 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52224470735); emulator launch verified; Galaxy analyzer, mute, slider and Spotify confirmed |
 | [1.0.0 RC-10](v1.0.0-rc10.md) | 120 | `dot/aepro-next-fixes` | Both orientation selector actions and border fixes. | [CI #96 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52181640075); visual smoke incomplete |
