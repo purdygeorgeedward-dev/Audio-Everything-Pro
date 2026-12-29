@@ -90,7 +90,7 @@ def main():
     # These are app's explicit optional-permission declines, not a subscription bypass.
     for idx in range(4):
         skip = one(nodes, lambda s: s == "not now")
-        if not skip:
+        if skip is None:
             break
         tap(skip)
         nodes = snapshot(f"01-onboarding-{idx}")
@@ -98,7 +98,7 @@ def main():
     tab = one(nodes, lambda s: s.startswith("tabs,"))
     if tab is None:
         expand = one(nodes, lambda s: s == "show the top bar")
-        if expand:
+        if expand is not None:
             tap(expand)
             nodes = snapshot("02-show-top-bar")
             tab = one(nodes, lambda s: s.startswith("tabs,"))
@@ -128,7 +128,7 @@ def main():
             nodes = snapshot("04-landscape-now-playing")
             row = mode_row(nodes, "landscape-now-playing")
             expand = one(nodes, lambda s: s == "show the top bar")
-            if expand:
+            if expand is not None:
                 tap(expand)
                 nodes = snapshot("04-landscape-header-expanded")
                 row = mode_row(nodes, "landscape-header-expanded")

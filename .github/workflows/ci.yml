@@ -18,12 +18,17 @@ on:
         description: Install the exact APK in Android and capture portrait/landscape screens
         type: boolean
         default: true
+      existing_apk_run_id:
+        description: Optional prior CI run ID for visual-only retry (no new APK/AAB)
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: inputs.existing_apk_run_id == ''
     name: Compile, test, package
     runs-on: ubuntu-latest
     outputs:
@@ -271,7 +276,7 @@ jobs:
           gh release upload "$tag" "audio-everything-pro-$VERSION.apk" SHA256SUMS.txt
 
   visual-qa:
-    if: inputs.visual_qa
+    if: always() && inputs.visual_qa && (needs.build.result == 'success' || (needs.build.result == 'skipped' && inputs.existing_apk_run_id != ''))
     needs: build
     permissions:
       contents: read
@@ -283,13 +288,15 @@ jobs:
       - name: Download and verify existing artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          APK_RUN_ID: ${{ github.run_id }}
+          APK_RUN_ID: ${{ inputs.existing_apk_run_id || github.run_id }}
         shell: bash
         run: |
           set -euo pipefail
           [[ "$APK_RUN_ID" =~ ^[0-9]+$ ]]
           mkdir -p smoke-apk smoke-results
-          printf '{"runId":"%s","headSha":"%s"}\n' "$APK_RUN_ID" "$GITHUB_SHA" > smoke-results/source-run.json
+          SOURCE_SHA="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$APK_RUN_ID" --jq .head_sha)"
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          printf '{"runId":"%s","headSha":"%s","qaSha":"%s"}\n' "$APK_RUN_ID" "$SOURCE_SHA" "$GITHUB_SHA" > smoke-results/source-run.json
           gh run download "$APK_RUN_ID" --repo "$GITHUB_REPOSITORY" --name audio-everything-pro-apk --dir smoke-apk
           (cd smoke-apk && sha256sum -c SHA256SUMS.txt)
           test "$(find smoke-apk -name '*.apk' | wc -l)" -eq 1
