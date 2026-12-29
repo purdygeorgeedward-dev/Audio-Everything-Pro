@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner-authorized change | Podcast 3/6 landscape defaults and approved headphone mark for launcher and notifications. 24,330 focused regression checks plus icon geometry checks passed; packaging pending. |
+| Latest owner-authorized change | Podcast 3/6 defaults, approved headphone mark, stationary source selection and Web frame cleanup. 24,384 focused checks plus icon geometry pass; packaging pending. |
 | Latest verified owner test build | RC17 code 127, [CI #107 build job passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990); signed private APK/AAB delivered; visual QA running. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->

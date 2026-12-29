@@ -28,7 +28,7 @@ public final class SelectorFrameGeometryTests {
         check(page.contains("listFullscreen ? 4 : 6"), "expanded lists clear top border");
         check(page.contains("expandedListOpen || compactListFooter ? 4 : 6"), "compact footer clears bottom border");
         check(page.contains("footer.topMargin = ProTheme.dpi(ctx, compactListFooter ? 2 : 6);"), "table and footer separate");
-        check(deck.contains("view.setPadding(view.getPaddingLeft(), dp(4)"), "web search clears its own nested frame");
+        check(deck.contains("view = new LinearLayout(activity);") && !deck.contains("view = ProPages.column(activity);"), "web search uses shared Player frame without nested border");
         check(widgets.contains("if (g instanceof TwoScreenPager || g instanceof android.widget.AbsListView"), "halo helper stops at pager");
         check(pager.contains("canvas.clipRect(getScrollX(), getScrollY(), getScrollX() + getWidth(), getScrollY() + getHeight());"),
                 "pager clips within scrolled viewport, including halo/outside children");

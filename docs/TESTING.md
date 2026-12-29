@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## Stationary source selection and Web frame
+
+8,580 Player geometry/source checks and 2,025 selector frame checks pass. On device start Now Playing at the top, tap each source, verify the row/player remain at the current scroll offset, then manually swipe to reveal the picker; repeat from a partially scrolled and fully anchored position in both orientations. Check transitions into and out of Podcasts, explicit Full screen/Done and top-level Player navigation. Web shares the outer frame, with only its search field and dark content surface; existing logo dimensions derive from increased tile width. Verify all categories, pinch and taps; no destination changes.
+
 ## Podcast size profiles and brand icon
 
 71 profile/routing checks passed: existing portrait preference keys and values are preserved, split/full defaults 3/6, independent saved pinch overrides for both shows and episodes. On a clean profile and upgraded device rotate, open and close full screen, pinch both grids, switch collection and enter a show, and verify sizes remain independent. Adaptive icon vectors share the exact three paths/eight waveform bars from the existing header mark; orange foreground and white notification/themed foregrounds are identical geometry, all adaptive bounds within 66dp safe circle. On device check home screen round/squircle masks, themed mode, media and EQ service notifications and quick settings tile; existing in-app logo unchanged.

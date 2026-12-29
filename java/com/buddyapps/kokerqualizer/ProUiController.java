@@ -240,6 +240,10 @@ class ProUiController {
     private boolean goingBack;
 
     private void selectTab(int index) {
+        selectTab(index, false);
+    }
+
+    private void selectTab(int index, boolean preservePlayerPosition) {
         // 2026-12-12: remember the tab being left, for Back.
         int from = store.getSettings().proTab;
         if (!goingBack && from != index) {
@@ -248,14 +252,19 @@ class ProUiController {
             while (tabHistory.size() > 8) tabHistory.removeFirst();
         }
         store.updateSettings(s -> s.proTab = index);
-        showTab(index);
-        // 2026-12-15: coming to Player from another tab always opens Now Playing (owner: "When player is
-        // selected it has to start with the player UI, not the selection of tracks or episodes.").
-        if (index == EqStore.PRO_TAB_PLAYER && from != index && playerPage != null) playerPage.showNowPlaying();
+        showTab(index, preservePlayerPosition);
+        // Top-level Player navigation still explicitly opens Now Playing. A source button
+        // inside the same player (Podcasts to/from music) must leave the viewport stationary.
+        if (!preservePlayerPosition && index == EqStore.PRO_TAB_PLAYER && from != index && playerPage != null)
+            playerPage.showNowPlaying();
         host.refreshAllUi(false);
     }
 
     private void showTab(int index) {
+        showTab(index, false);
+    }
+
+    private void showTab(int index, boolean preservePlayerPosition) {
         for (int i = 0; i < 3; i++) {
             if (pageScrolls[i] != null) pageScrolls[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
         }
@@ -268,7 +277,7 @@ class ProUiController {
         if (header != null) header.setCompact(false);
         // 2026-12-07: player tab
         if (pageViews[EqStore.PRO_TAB_PLAYER] != null) {
-            if (player) playerPage.showPodcastDestination(podcasts);
+            if (player) playerPage.showPodcastDestination(podcasts, preservePlayerPosition);
             pageViews[EqStore.PRO_TAB_PLAYER].setVisibility(player ? View.VISIBLE : View.GONE);
             playerPage.setVisible(player && isShown());
         }
@@ -280,6 +289,13 @@ class ProUiController {
         if (tabs == null) return;
         tabs.setSelected(index);
         selectTab(index);
+    }
+
+    /** Source navigation stays in the same already-visible Player viewport. */
+    void openPlayerSourceTab(int index) {
+        if (tabs == null) return;
+        tabs.setSelected(index);
+        selectTab(index, true);
     }
 
     /** Notification tap: show the PLAYER tab. */

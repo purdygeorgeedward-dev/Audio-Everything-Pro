@@ -219,6 +219,7 @@ def main():
                 raise RuntimeError("Landscape expanded top navigation not visible")
             fixed = fixed_display(nodes, row, "landscape-now-playing")
         for i, mode in enumerate(MODES):
+            before_row = bounds(row)
             tap(row, i, len(MODES), round(5 * DENSITY))
             name = f"{orientation}-{i+1:02d}-{mode.lower()}"
             nodes = snapshot(name)
@@ -228,6 +229,17 @@ def main():
                 fixed_display(nodes, row, name, fixed)
             if mode.lower() + " selected" not in label(row):
                 raise RuntimeError(f"Tap did not select {mode}: {label(row)}")
+            if max(abs(a-b) for a,b in zip(before_row,bounds(row))) > round(4*DENSITY):
+                raise RuntimeError(f"Source tap moved the player in {name}: {before_row} -> {bounds(row)}")
+            if orientation == "portrait" and i == 0:
+                # Now the user scrolls to the selector manually; no tap may move the player.
+                a,b,c,d = bounds(row)
+                w,h = last_size
+                if b > round(h*.5):
+                    adb("shell", "input", "swipe", str((a+c)//2), str((b+d)//2),
+                        str((a+c)//2), str(round(h*.14)), "650")
+                    nodes = snapshot("portrait-playlist-manual-scroll")
+                    row = mode_row(nodes, "portrait-playlist-manual-scroll")
             if orientation == "landscape" and mode == "Radio":
                 # The source row is a navigation anchor, not the end of free scrolling.
                 a,b,c,d = bounds(row)
@@ -237,6 +249,11 @@ def main():
                 finish = max(round(h*.12), min(b+24,start-round(h*.40)))
                 adb("shell", "input", "swipe", str(x), str(start), str(x), str(finish), "450")
                 nodes = snapshot("landscape-radio-full-scroll")
+                for attempt in range(2):
+                    if one(nodes, lambda s: s.startswith("player sections,")) is None:
+                        break
+                    adb("shell", "input", "swipe", str(x), str(round(h*.82)), str(x), str(round(h*.14)), "600")
+                    nodes = snapshot(f"landscape-radio-full-scroll-{attempt}")
                 if one(nodes, lambda s: s.startswith("player sections,")) is not None:
                     raise RuntimeError("Mode row did not scroll off the right pane")
                 cover = one(nodes, lambda s: s == "expand album artwork")

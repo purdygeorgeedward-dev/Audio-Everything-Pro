@@ -7,6 +7,9 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Player: taps on the six source buttons change picker content without automatically scrolling the Player or moving the existing viewport. Manual swipe, explicit Full screen/Done and top-level Player navigation retain their actions.
+- Web: remove the redundant inner metal wrapper; retain the shared Player frame, Search and dark content surface. Reclaimed width naturally increases existing tile icons without changing columns or destinations.
+
 - Podcasts: landscape defaults to three columns in the split view and six in full screen; each mode and show/episode grid retains its own pinch setting. Existing portrait values are preserved.
 - Replace legacy waveform system notification and launcher knob icons with the owner-approved existing headphone-and-waveform header mark. Orange adaptive launcher retains the dark background; monochrome notification/themed icons use identical geometry. In-app artwork is unchanged.
 

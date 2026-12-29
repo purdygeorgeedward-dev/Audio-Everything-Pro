@@ -56,12 +56,11 @@ final class ProWebDeck {
         this.onOpened = onOpened;
         this.accent = accent;
         icons = new WebDeckIcons(activity);
-        view = ProPages.column(activity);
-        ProPages.tintFrame(view, accent);
-        // 2026-12-27: owner removed the redundant full-width return control.
-        // TwoScreenPager's existing swipe down returns to Now Playing.
-        // The 2dp inset FRAME also has a stroke; leave its inner edge visible above Search.
-        view.setPadding(view.getPaddingLeft(), dp(4), view.getPaddingRight(), view.getPaddingBottom());
+        // The Player already supplies the shared selector frame. Web has only its search
+        // and ordinary dark content surface, like the other picklists. Reclaim the duplicate
+        // frame padding for the existing width-based tile size.
+        view = new LinearLayout(activity);
+        view.setOrientation(LinearLayout.VERTICAL);
 
         EditText search = new EditText(activity);
         search.setSingleLine(true);
@@ -135,7 +134,6 @@ final class ProWebDeck {
     void setAccent(int color) {
         if (accent == color) return;
         accent = color;
-        ProPages.tintFrame(view, color);
         ProWidgets.tintButton(access, color, 0);
         tiles.notifyDataSetChanged();
     }

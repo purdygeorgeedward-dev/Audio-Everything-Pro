@@ -15,8 +15,8 @@ import android.widget.OverScroller;
  * scrolled that same row to the top, with the shorter selector content filling the rest.
  * A vertical drag can stop anywhere; nested lists keep their own scrolling.
  *
- * 2026-12-26: the owner clarified that each mode button should position the whole page so the
- * original buttons are at the top of the selector. Do not mount another row at that end.
+ * 2026-12-29: mode buttons change picker content without moving the current viewport. The
+ * original row scrolls with the page; explicit Full screen/Done and Now Playing retain their anchors.
  */
 final class TwoScreenPager extends ViewGroup {
     interface Listener { void onScreenChanged(int screen); }
@@ -85,6 +85,14 @@ final class TwoScreenPager extends ViewGroup {
         return height;
     }
 
+    /** A source tap changes content, not scroll. Stop any old animation and unpin the current offset. */
+    void preserveCurrentOffset() {
+        scroller.forceFinished(true);
+        programmaticScroll = false;
+        pinSelector = false;
+        pinFullSelector = false;
+    }
+
     /** Position the full page at Now Playing (0) or the top of the original mode row (1). */
     void setScreen(int which, boolean animate) {
         which = which <= 0 ? 0 : 1;
@@ -121,8 +129,8 @@ final class TwoScreenPager extends ViewGroup {
         int tail = modeRowTailHeight();
         selectorOffset = PlayerPageGeometry.selectorOffset(nowHeight, tail);
         maxOffset = PlayerPageGeometry.maxScroll(nowHeight, tail, compactLandscape);
-        // A mode tap still places the original row at the top. The compact right deck also
-        // allows a further swipe to reveal the full-height picker, with that row above view.
+        // Manual scroll or explicit Done can reveal the shared row; the compact right deck
+        // also permits a further swipe to reveal the full-height picker with that row above view.
         int selectorHeight = PlayerPageGeometry.pickerHeight(h, tail, compactLandscape);
         if (getChildCount() > 1) getChildAt(1).measure(cw,
                 MeasureSpec.makeMeasureSpec(selectorHeight, MeasureSpec.EXACTLY));

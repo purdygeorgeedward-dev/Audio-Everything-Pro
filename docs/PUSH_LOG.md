@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 08:38 MST · Stationary source selection and Web frame cleanup
+
+- Owner requests keeping the player stationary when changing source modes, and removing Web's unnecessary frame inside the shared selector. Source taps unpin the current pixel offset, stop any previous scroll animation and change content only, including dedicated Podcasts transitions. Explicit full screen/Done, top-level Player and manual swipes retain existing behavior. Web root is a plain layout with Search and its existing dark content surface, so removing extra frame/padding enlarges width-derived tile logos. Existing Web destinations/column rules unchanged. 24,384 focused checks and Java/Python syntax passed; actual Android packaging and Galaxy verification pending. [skip ci]
+
 ## 2026-12-29 08:32 MST · Podcast grid profiles and approved brand icon
 
 - Owner requested default 3 columns in split landscape and 6 in full screen. Separate saved profiles for show/episode tiles and split/full landscape; no reset of portrait sizing and pinch remains adjustable. Owner identified legacy waveform notification icon and approved a preview of the existing header headphone mark adapted exactly for the adaptive launcher, themed icon and shared notification/tile icon. Original in-app logo and former launcher asset files are untouched. 71 profile checks plus 24,259 prior focused checks and vector safety/identity checks passed; Java syntax passed. No new Android build started while owner paused packaging. [skip ci]

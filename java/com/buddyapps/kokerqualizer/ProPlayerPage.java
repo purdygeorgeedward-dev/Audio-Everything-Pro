@@ -2010,43 +2010,35 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private boolean dedicatedPodcasts;
     private int previousMusicTab = PlayerStore.SUB_PLAYLIST;
 
-    void showPodcastDestination(boolean active) {
+    void showPodcastDestination(boolean active, boolean preservePlayerPosition) {
         if (dedicatedPodcasts == active) return;
         dedicatedPodcasts = active;
         if (active) {
             if (ps.subTab != PlayerStore.SUB_PODCASTS) previousMusicTab = ps.subTab;
             if (expandedListOpen) setExpandedListOpen(false);
-            ps.bigView = true;
+            if (!preservePlayerPosition) ps.bigView = true;
             selectSub(PlayerStore.SUB_PODCASTS);
         } else {
             if (expandedListOpen && ps.subTab == PlayerStore.SUB_PODCASTS) setExpandedListOpen(false);
             selectSub(previousMusicTab);
         }
-        applyMode();
+        if (!preservePlayerPosition) applyMode();
     }
 
-    /** A source button opens its selector directly. Switching source while browsing stays in the selector. */
+    /** Change the picker content only. Source taps never jump away from Now Playing or a free scroll. */
     private void onModeButton(int i) {
+        pager.preserveCurrentOffset();
         if (expandedListOpen && i != ps.subTab) setExpandedListOpen(false);
         if (i == PlayerStore.SUB_PODCASTS && !dedicatedPodcasts) {
-            c.openTab(EqStore.PRO_TAB_PODCASTS);
+            c.openPlayerSourceTab(EqStore.PRO_TAB_PODCASTS);
         } else if (i != PlayerStore.SUB_PODCASTS && dedicatedPodcasts) {
             previousMusicTab = i;
-            c.openTab(EqStore.PRO_TAB_PLAYER);
+            c.openPlayerSourceTab(EqStore.PRO_TAB_PLAYER);
         } else if (i != ps.subTab) {
             selectSub(i);
         } else {
             selectModeBar(i);
         }
-        showSelector();
-    }
-
-    /** Move the full page until its one source row reaches the top, with the selector beneath it. */
-    private void showSelector() {
-        if (ps.bigView) { ps.bigView = false; ps.saveSettings(); }
-        hideCoverView();
-        pager.setScreen(1, false);
-        syncNow();
     }
 
     private void selectSub(int i) {

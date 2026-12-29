@@ -112,7 +112,7 @@ public final class PlayerPageGeometryTests {
                     int picker = PlayerPageGeometry.pickerHeight(h, tail, true);
                     check("compact landscape deck never stretches", deck == natural);
                     check("same controls even in tall viewport", PlayerPageGeometry.compactPlayerHeight(natural) == deck);
-                    check("source tap anchors row", deck - tail - sourceAnchor == 0);
+                    check("manual selector endpoint anchors row", deck - tail - sourceAnchor == 0);
                     check("swipe can scroll entire source row offscreen", max == deck && max - sourceAnchor == tail);
                     check("picker fills viewport at maximum scroll", deck + picker - max == h);
                     check("noncompact keeps original anchor", PlayerPageGeometry.maxScroll(deck, tail, false) == sourceAnchor);
@@ -184,9 +184,29 @@ public final class PlayerPageGeometryTests {
         int from = page.indexOf("private void onModeButton(int i)");
         int to = page.indexOf("private void selectSub(int i)", from);
         String modeAction = page.substring(from, to);
-        check("every mode opens selector", modeAction.contains("showSelector();"));
-        check("selecting mode anchors page", modeAction.contains("pager.setScreen(1, false);"));
-        check("podcasts route retained", modeAction.contains("c.openTab(EqStore.PRO_TAB_PODCASTS)"));
+        check("each source button retains its position", modeAction.contains("pager.preserveCurrentOffset();")
+                && modeAction.contains("selectSub(i);") && !modeAction.contains("pager.setScreen("));
+        check("podcast and music switches use stationary source route",
+                modeAction.contains("c.openPlayerSourceTab(EqStore.PRO_TAB_PODCASTS)")
+                && modeAction.contains("c.openPlayerSourceTab(EqStore.PRO_TAB_PLAYER)"));
+        check("source tap stops old animation and clears pin without scrolling",
+                pager.contains("void preserveCurrentOffset() {\n        scroller.forceFinished(true);\n        programmaticScroll = false;\n        pinSelector = false;\n        pinFullSelector = false;\n    }"));
+        check("dedicated podcast navigation no longer forces big view on source tap",
+                page.contains("if (!preservePlayerPosition) ps.bigView = true;")
+                && page.contains("if (!preservePlayerPosition) applyMode();"));
+        check("top-level Player navigation still resets but source selection does not",
+                chrome.contains("selectTab(index, true);")
+                && chrome.contains("showTab(index, preservePlayerPosition);")
+                && chrome.contains("if (!preservePlayerPosition && index == EqStore.PRO_TAB_PLAYER")
+                && chrome.contains("showPodcastDestination(podcasts, preservePlayerPosition)"));
+        for (int viewport : new int[]{120, 200, 320, 600, 800}) {
+            for (int current : new int[]{0, 1, viewport/2, viewport-1, viewport}) {
+                check("normal source resets do not move scroll offset",
+                        PlayerPageGeometry.layoutOffset(current, viewport, false) == current);
+                check("source changes clamp only when new content is smaller",
+                        PlayerPageGeometry.layoutOffset(current, viewport/2, false) == Math.min(current,viewport/2));
+            }
+        }
         check("one row selected and accented", count(page, "subTabs.setSelected(id)") == 1
                 && count(page, "subTabs.setAccent(accent)") == 1);
         check("natural full control height measured before constrained landscape layout",
@@ -247,6 +267,12 @@ public final class PlayerPageGeometryTests {
         check("podcast plus and minus not displayed", !podcasts.contains("gridSize.setVisibility(show ?"));
         check("podcast search halo gets clearance", podcasts.contains("searchFieldParams.rightMargin = ProTheme.dpi(ctx, MetalPanelDrawable.HALO_DP)"));
         check("settings destination has no duplicated heading", !page.contains("new ProWidgets.SectionTitle(ctx, up(R.string.player_sub_settings)"));
+        String web = read("java/com/buddyapps/kokerqualizer/ProWebDeck.java");
+        check("web shares parent frame rather than nesting another frame",
+                web.contains("view = new LinearLayout(activity);") && !web.contains("view = ProPages.column(activity)")
+                && !web.contains("ProPages.tintFrame(view,"));
+        check("existing dark content panel and width-derived tile sizing retained",
+                web.contains("panel.setBackground(blackPanel);") && web.contains("Math.round(inner * 0.9f)"));
         System.out.println("Player page geometry/source regression tests passed (" + assertions + " assertions).");
     }
 
