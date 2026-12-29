@@ -314,11 +314,36 @@ final class ProWidgets {
 
         int getSelectedTab() { return selected; }
 
+        // Use the same width-based stacking decision in measurement and painting.
+        private float tabFit(float cellWidth) {
+            float fit = 1f;
+            for (String s : LABELS) {
+                float need = 30 * d + txt.measureText(s);
+                fit = Math.min(fit, (cellWidth - 14 * d) / need);
+            }
+            return Math.max(0.01f, fit);
+        }
+
+        private float stackedTextScale(float cellWidth) {
+            float scale = 1f;
+            for (String s : LABELS)
+                scale = Math.min(scale, (cellWidth - 10f * d) / Math.max(1f, txt.measureText(s) * 0.8f));
+            return 0.8f * Math.max(0.01f, scale);
+        }
+
         @Override
         protected void onMeasure(int wSpec, int hSpec) {
-            // 2026-12-11: 48dp instead of 58dp so more of each page fits.
-            // setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(58 * d));
-            setMeasuredDimension(MeasureSpec.getSize(wSpec), Math.round(48 * d));
+            // 2026-12-29: enlarge the existing glyphs without changing arrangement.
+            // The only added height is what the larger stacked glyph and label need.
+            int width = MeasureSpec.getSize(wSpec);
+            float cell = width / (float) COUNT, fit = tabFit(cell);
+            boolean stacked = fit < 0.8f;
+            Paint.FontMetrics fm = txt.getFontMetrics();
+            float textHeight = (fm.descent - fm.ascent)
+                    * (stacked ? stackedTextScale(cell) : Math.max(0.6f, fit));
+            float wanted = stacked ? Math.max(58f * d, 42f * d + textHeight)
+                    : Math.max(48f * d, textHeight + 10f * d);
+            setMeasuredDimension(width, (int) Math.ceil(wanted));
         }
 
         @Override
@@ -329,20 +354,26 @@ final class ProWidgets {
             float y = getHeight() / 2f - 2 * d;
             // scale the label down on narrow screens so icon + label always fit a third
             float base = txt.getTextSize();
-            float fit = 1f;
-            for (String s : LABELS) {
-                float need = 30 * d + txt.measureText(s);
-                fit = Math.min(fit, (w - 14 * d) / need);
-            }
+            float fit = tabFit(w);
             boolean stacked = fit < 0.8f;
-            float sfit = 1f;
             if (stacked) {
-                for (String s : LABELS) sfit = Math.min(sfit, (w - 10 * d) / (txt.measureText(s) * 0.8f));
-                txt.setTextSize(base * 0.8f * Math.min(1f, sfit));
+                txt.setTextSize(base * stackedTextScale(w));
             } else {
                 txt.setTextSize(base * Math.max(0.6f, fit));
             }
-            float icon = stacked ? 21 * d : 24 * d * Math.max(0.7f, fit);
+            // Larger existing glyphs, but never spend the underline or caption's space.
+            Paint.FontMetrics fm = txt.getFontMetrics();
+            float labelBaseline = getHeight() - 11f * d - fm.descent;
+            float iconBottom = labelBaseline + fm.ascent - 2f * d;
+            float icon = stacked
+                    ? Math.max(1f, Math.min(27f * d, Math.min(w - 10f * d, iconBottom - 2f * d)))
+                    : 30f * d * Math.max(0.7f, fit);
+            if (!stacked) {
+                // Inline cells can be narrow even in landscape. Reserve the original label
+                // and gap first, then use the largest glyph that still fits.
+                for (String s : LABELS)
+                    icon = Math.max(1f, Math.min(icon, w - 18f * d - txt.measureText(s)));
+            }
             // for (int i = 0; i < 3; i++) {
             for (int i = 0; i < COUNT; i++) {
                 // boolean on = i == selected;
@@ -355,8 +386,8 @@ final class ProWidgets {
                     // 2026-12-11: nudged for the 48dp row so the label clears the underline.
                     // ProIcons.draw(c, ICONS[i], cx, y - 8 * d, icon, on ? accent : ProTheme.TEXT_DIM);
                     // c.drawText(LABELS[i], cx - tw / 2f, y + 12 * d + txt.getTextSize() * 0.36f, txt);
-                    ProIcons.draw(c, ICONS[i], cx, y - 9 * d, icon, on ? accent : ProTheme.TEXT_DIM);
-                    c.drawText(LABELS[i], cx - tw / 2f, y + 10 * d + txt.getTextSize() * 0.36f, txt);
+                    ProIcons.draw(c, ICONS[i], cx, iconBottom - icon / 2f, icon, on ? accent : ProTheme.TEXT_DIM);
+                    c.drawText(LABELS[i], cx - tw / 2f, labelBaseline, txt);
                 } else {
                     float total = icon + 10 * d + tw;
                     float x0 = w * i + (w - total) / 2f;

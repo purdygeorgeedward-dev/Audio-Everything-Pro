@@ -1140,7 +1140,9 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             for (ProPlayerViews.IconButton b : new ProPlayerViews.IconButton[]{prev, pause, play, next, stop}) {
                 // 2026-12-11: buttons and stacked button rows touch ("No space. Just stick rows of buttons together.").
                 b.flush().boxed(60, th);
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ProTheme.dpi(ctx, th), 1f);
+                // The big buttons remeasure for the current orientation; the compact player stays fixed.
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, isBig
+                        ? ViewGroup.LayoutParams.WRAP_CONTENT : ProTheme.dpi(ctx, th), 1f);
                 // lp.leftMargin = ProTheme.dpi(ctx, 2);
                 // lp.rightMargin = ProTheme.dpi(ctx, 2);
                 transport.addView(b, lp);
