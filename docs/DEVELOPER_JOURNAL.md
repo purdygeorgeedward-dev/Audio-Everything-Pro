@@ -1,5 +1,9 @@
 # Audio Equalizer Pro developer journal
 
+## 2026-12-29 · Equalizer landscape refinement
+
+2026-12-29 06:37 MST: owner specifically requested Equalizer landscape correction only. Committed `e252493f48734ba543ed1755c90b6995d5f6a9d5` on cumulative `dot/aepro-next-fixes`: preset selector and actions stacked in left pane, shorter right fader bank and existing effects, unchanged portrait/DSP. 9,184 sizing checks passed, syntax passed. Not built; next code126 if explicitly authorized. RC15 #105 exact-APK portrait player and Playlist show all six source controls; Android runtime music/audio permission dialog interrupted hierarchy capture before landscape. No landscape visual verification. The next authorized build may handle the ordinary permission prompt in its QA harness without changing application behavior.
+
 ## 2026-12-29 · RC15 build 125
 
 Current owner test build (2026-12-29 06:22 MST): **1.0.0 RC-15**, versionCode **125**, branch `dot/aepro-next-fixes`, exact signed source `2523b6ed77a1fd4650ab649e0b74ec83ff784831`. [CI #105](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52529052328) compile/test/package succeeded; both manifests, checksums, APK/AAB certificates and AAB signature independently verified. Private owner links delivered. Cumulative RC14/RC13/RC12 with owner-directed compact content-fit button sizing across orientations, full right-pane picker scroll, and explicit fullscreen anchor, retaining fixed art/analyzer. No new audio or artwork change; RC14 superseded after owner's device feedback. 8,902 focused layout assertions passed; emulator visual QA running and Galaxy validation pending. No release/tag or Play upload authorized. Next new distributable code 126 (reconfirm highest code first).
