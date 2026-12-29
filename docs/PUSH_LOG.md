@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 08:11 MST · RC17 build 127 verified
+
+- [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990) compile/test/package job passed for exact SHA `9f08eab0e6f84cc480ff54df61eb599ee93aaa7c`. APK/AAB ZIP digests and embedded checksums independently verified; actual APK and AAB manifests confirm versionName 1.0.0 code 127 and expected package. APK signature verified by CI, AAB JAR signature and both certificate digests checked independently; certificate matches RC13–16 (SHA-256 `b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992`). Private artifact links delivered to owner; optional visual smoke still running. No public release or Play upload. [skip ci]
+
 ## 2026-12-29 08:04 MST · RC17 build 127 authorized
 
 - Owner explicitly requested the cumulative Android build of landscape source sizing, wider left display, Podcast Full screen/Done and music track skip. Cumulative source `c175da8be3706a789690c73dc6660e1d05abfbb6`; 24,259 focused checks passed. QA-only rotation and podcast full-screen harness refinement. No public release or Play upload authorized. [RC17 record](releases/v1.0.0-rc17.md). [skip ci]
