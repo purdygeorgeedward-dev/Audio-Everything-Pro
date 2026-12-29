@@ -64,8 +64,11 @@ public final class PlayerPageGeometryTests {
                 boolean split = PlayerPageGeometry.useLandscapePanes(true, false, w, density);
                 check("only wide landscape splits", split == (wDp >= 600));
                 if (!split) continue;
-                int left = PlayerPageGeometry.landscapeDisplayWidth(w, gap), right = w - left - gap;
-                check("two panes plus gutter fill measured width", left + right + gap == w);
+                int left = PlayerPageGeometry.landscapeDisplayWidth(w, gap), right = w - left;
+                int formerLeft = Math.round((w - gap) * .37f), formerRight = w - gap - formerLeft;
+                check("adjacent panes fill measured width", left + right == w);
+                check("all reclaimed gutter belongs to left display", left == formerLeft + gap);
+                check("right deck keeps its exact previous width", right == formerRight);
                 check("display pane has useful width", left >= Math.round(200f * density));
                 check("six source touch cells have ample width", (right - Math.round(34f * density)) / 6 >= Math.round(48f * density));
                 int margin = 2 * Math.round(10f * density);
@@ -164,6 +167,10 @@ public final class PlayerPageGeometryTests {
                 && page.contains("setExpandedListOpen(open);\n        pager.setScreen(1, false);")
                 && page.contains("v -> setExpandedFromSelector(!expandedListOpen)"));
         check("actual available width and fullscreen gate", page.contains("useLandscapePanes(landscape, expandedListOpen, width, d)"));
+        check("real margin removed without overlap", page.contains("pagerParams.leftMargin = 0;")
+                && page.contains("landscapeDisplayWidth(width, ProTheme.dpi(ctx, 6))"));
+        check("zero and undersized widths clamp safely", PlayerPageGeometry.landscapeDisplayWidth(0, 6) == 0
+                && PlayerPageGeometry.landscapeDisplayWidth(3, 6) == 3);
         String chrome = read("java/com/buddyapps/kokerqualizer/ProUiController.java");
         String widget = read("java/com/buddyapps/kokerqualizer/ProWidgets.java");
         check("header and tabs share one row in landscape", chrome.contains("setOrientation(next ? HORIZONTAL : VERTICAL)")

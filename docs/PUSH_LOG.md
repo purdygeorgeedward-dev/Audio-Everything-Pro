@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 07:54 MST · Landscape Player pane spacing
+
+- Owner screenshot requests closing the inter-pane gap and enlarging the left pane. Reclaimed the former 6dp layout gutter for the left artwork/analyzer; individual frame insets remain. Right deck width, all control dimensions, portrait and full-screen behavior unchanged. 24,136 focused checks and Java syntax passed. Android build/device verification pending. [skip ci]
+
 ## 2026-12-29 07:02 MST · Source row and Podcasts fullscreen
 
 - Owner confirmed the six landscape source buttons should be slightly taller and wider, and requested a true Podcast Full screen option. Source faces gain 6dp height and 6dp outer row width each side (about 2dp per face), with original portrait and transport untouched. Podcast toolbar uses a compact Full screen/Done control and existing expanded selector flow; Back closes expanded state first. 24,038 cumulative focused Java checks and Java syntax passed. No Android build or release yet. [skip ci]

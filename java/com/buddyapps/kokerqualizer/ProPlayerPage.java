@@ -400,8 +400,8 @@ final class ProPlayerPage implements PlayerEngine.Listener {
             sourceParams.leftMargin = sourceParams.rightMargin = -sourceInset;
             subTabs.setLayoutParams(sourceParams);
         }
-        int gap = ProTheme.dpi(ctx, 6);
-        int leftWidth = PlayerPageGeometry.landscapeDisplayWidth(width, gap);
+        // Adjacent frames already draw their own inset. Give the former 6dp gutter to the left.
+        int leftWidth = PlayerPageGeometry.landscapeDisplayWidth(width, ProTheme.dpi(ctx, 6));
         if (split == splitLandscape) {
             if (split && bigCol.getLayoutParams().width != leftWidth) {
                 ViewGroup.LayoutParams lp = bigCol.getLayoutParams();
@@ -429,7 +429,7 @@ final class ProPlayerPage implements PlayerEngine.Listener {
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         }
         LinearLayout.LayoutParams pagerParams = (LinearLayout.LayoutParams) pager.getLayoutParams();
-        pagerParams.leftMargin = split ? gap : 0;
+        pagerParams.leftMargin = 0;
         pager.setLayoutParams(pagerParams);
         // The right deck now keeps its natural/content height in both orientations.
         // Its freed vertical space belongs to the picker, never to stretched buttons.

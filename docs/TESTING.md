@@ -10,6 +10,10 @@ Release-specific requirements: [AEPro regression checklist](AEPRO_REGRESSION_CHE
 
 Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](AUDIT-2026-12-04.md) · [Roadmap](ROADMAP.md)
 
+## Landscape Player pane spacing
+
+8,430 Player geometry/source assertions passed (including exact right-pane width preservation across supported densities and widths), plus 2,025 frame, 9,184 Equalizer, and 4,497 action-row checks. Java syntax passed. On device inspect the seam between stationary artwork/analyzer and right deck; no overlap, no extra 6dp gap, no change in right deck width or portrait/full-screen behavior.
+
 ## Landscape source row and Podcast Full screen
 
 8,332 Player geometry/source assertions, 2,025 selector frame checks, 9,184 Equalizer sizing checks and 4,497 action row checks passed. Check the six source buttons 6dp taller, roughly 2dp wider each in landscape, with halo and frame clearance; portrait/transport unchanged. In every Podcast collection/search/show page, tap Full screen: source navigation, header and left artwork disappear; the same content fills the viewport. Tap Done or Back to return to the same content and normal two-pane layout. Rotate both ways while expanded; switch between Podcast and other modes; check existing playback/list actions. Android package/device checks pending.
