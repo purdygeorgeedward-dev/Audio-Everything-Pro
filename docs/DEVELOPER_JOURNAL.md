@@ -1,5 +1,9 @@
 # Audio Equalizer Pro developer journal
 
+## 2026-12-29 · RC17 build 127
+
+Current owner test build (2026-12-29 08:11 MST): **1.0.0 RC-17**, versionCode **127**, branch `dot/aepro-next-fixes`, exact signed source `9f08eab0e6f84cc480ff54df61eb599ee93aaa7c`. [CI #107](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52548401990) compile/test/package passed; manifests, ZIP and enclosed checksums, original signing certificate, AAB JAR signature independently verified. APK SHA256 9ad63020cc1673ed0b2652fd91b19d02b309ccdf8e4cfc820800430853307cf2; AAB 9335222678d48df79a8d59ced3c6eb1529373617dc072057ac458634fb0a67fe. Owner-only links delivered. Cumulative landscape source controls +6dp height, slightly wider, 43% left display and reclaimed gutter, Podcast Full screen/Done, music skip with podcast time steps preserved. 24,259 focused local checks; full CI passed. Playlist editor selection initialization remains separate. Visual smoke pending; no public release or Play upload. Next new code 128 (reconfirm before use).
+
 ## 2026-12-29 · RC16 build 126
 
 Current owner test build (2026-12-29 06:53 MST): **1.0.0 RC-16**, versionCode **126**, branch `dot/aepro-next-fixes`, exact signed source `44ca1b00343d6abd891f0abad404809c51478a91`. [CI #106](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52534379845) compile/test/package passed; both package manifests, original signing certificate, ZIP and enclosed checksums verified, AAB JAR signature verified. Owner-only links delivered. Only owner-authorized landscape Equalizer grouping and shorter faders; portrait, DSP, prior player changes and original artwork preserved. 9,184 geometry checks passed. Actual portrait Equalizer captured; emulator failed to change orientation, so landscape verification remains on Galaxy; no public release or Play upload. Next new distributable code 127 (reconfirm before use).
