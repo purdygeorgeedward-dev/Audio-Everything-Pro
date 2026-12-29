@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-29 09:32 MST · Refined adaptive launcher icon
+
+- Owner reports the new icon is low and slightly oversized and requests a correction/preview. Launcher icon: slightly shrink the existing headphones-and-waveform mark (2.3 to 2.1 scale, approximately 9% smaller) and optically raise it 2.5 viewport units; apply identical positioning to the themed launcher layer. Preserve the exact approved paths, orange/white colors, background, notification/quick tile and in-app mark. Verified path identity, color preservation and safe-circle containment; rendered old/new launcher comparison. No new build authorized. [skip ci]
+
 ## 2026-12-29 09:10 MST · RC18 build 128 verified
 
 - CI #108 [run 52559895213](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213) compile/test/package job `162624080381` passed for exact SHA `7641a2dc3c3545414df60a7e520c1c0cba1abd69`. Full focused suite passed including 8,580 Player, 2,025 selector geometry, 9,184 Equalizer, 4,497 action widths, 27 transport and 71 podcast profile checks. ZIP and embedded file digest checks matched; APK/AAB manifests independently confirm code 128, versionName 1.0.0 and package `com.purdydesign.audioequalizerpro`. APK signature verified by CI and extracted signer matched AAB keytool certificate `b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992`. AAB CMS signature, signed manifest and every one of its 278 non-META-INF entries independently verified. Private ZIP download links delivered to owner. Optional emulator visual smoke running; phone and Google Play validation pending. No public release/Play upload. [skip ci]

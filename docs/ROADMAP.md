@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner-authorized change | Podcast 3/6 defaults, approved headphone mark, stationary source selection and Web frame cleanup. 24,384 focused checks plus icon geometry pass; build 128 packaged, signed and verified. |
+| Latest owner-authorized change | Refine launcher icon: 9% smaller and 2.5dp optical lift; existing paths/colors preserved, preview verified; packaging pending. |
 | Latest verified owner test build | RC18 code 128, [CI #108 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52559895213); signed private APK/AAB delivered, visual QA running. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->
