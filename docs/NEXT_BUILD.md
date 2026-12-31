@@ -13,3 +13,8 @@ Date: 2026-12-30
 - Compare the adaptive launcher definitions to RC17 and check all referenced drawables exist; assert the knob bitmap, inset, monochrome vector, and background are identical to RC17. Assert manifest, tile, headphone resources, store art and all source code remain identical to RC19 baseline.
 - On the next authorized build, verify actual manifest and icon resource packaging and standard/round/themed icon appearance on Samsung launcher.
 - Owner said to save changes for the next build. Do not dispatch a build, publish or upload until separately authorized.
+
+## Dec 30 evening follow-up
+The owner authorized a separate Soundstage test build 130 with the restored launcher.
+See [Virtual Soundstage](VIRTUAL_SOUNDSTAGE.md) for the implementation and acceptance checks.
+The production/closed-test RC19 baseline and Play track remain unchanged.
