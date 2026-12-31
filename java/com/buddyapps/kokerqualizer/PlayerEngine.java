@@ -49,6 +49,10 @@ final class PlayerEngine {
     private final AudioManager am;
 
     private MediaPlayer mp;
+    // Experimental opt-in local PCM path; never captures another app's audio.
+    private SoundstageLocalPlayer roomPlayer;
+    private boolean roomFallback;
+
     /** The station playing, if radio is on; the music queue is left as it was. */
     private PlayerQueue.Track station;
     private PlayerQueue.Track episode;
@@ -258,6 +262,7 @@ final class PlayerEngine {
     int audioSessionId() { return sessionId; }
 
     long positionMs() {
+        if (roomPlayer != null && prepared) return roomPlayer.position();
         if (mp != null && prepared) {
             try { return mp.getCurrentPosition(); } catch (Throwable ignored) {}
         }
@@ -269,6 +274,7 @@ final class PlayerEngine {
         PlayerQueue.Track t = current();
         if (t == null) return 0;
         if (t.radio) return -1;
+        if (roomPlayer != null && prepared && roomPlayer.duration() > 0) return roomPlayer.duration();
         if (mp != null && prepared) {
             try {
                 int d = mp.getDuration();
@@ -369,6 +375,7 @@ final class PlayerEngine {
     void setVolume(float v) {
         store.volume = VolumeControlPolicy.clampGain(v);
         if (!VolumeControlPolicy.muted(store.volume)) store.volumeBeforeMute = store.volume;
+        if (roomPlayer != null) roomPlayer.setVolume(store.volume);
         if (mp != null) {
             try { mp.setVolume(store.volume, store.volume); } catch (Throwable ignored) {}
         }
@@ -552,9 +559,9 @@ final class PlayerEngine {
             if (queue.size() > 0) playIndex(0, takeOver);
             return;
         }
-        if (mp != null && prepared && state != ERROR) {
+        if ((mp != null || roomPlayer != null) && prepared && state != ERROR) {
             if (!requestFocus()) return;
-            try { mp.start(); } catch (Throwable t) { fail(t); return; }
+            try { if (roomPlayer != null) roomPlayer.start(); else mp.start(); } catch (Throwable t) { fail(t); return; }
             state = PLAYING;
             applySpeed();  // 2026-12-11
             if (takeOver) KokerMediaListenerService.pausePlayingExternalMedia(app);
@@ -575,7 +582,7 @@ final class PlayerEngine {
      * place are kept; Play opens it again where it was.
      */
     void releaseForExternal() {
-        if (mp == null || state == PLAYING || state == PREPARING) return;
+        if ((mp == null && roomPlayer == null) || state == PLAYING || state == PREPARING) return;
         PlayerQueue.Track t = current();
         long pos = positionMs();
         if (episode != null) savePosition();
@@ -608,8 +615,8 @@ final class PlayerEngine {
     void pause() {
         resumeOnFocus = false;
         playWhenReady = false;
-        if (state == PLAYING && mp != null) {
-            try { mp.pause(); } catch (Throwable ignored) {}
+        if (state == PLAYING && (mp != null || roomPlayer != null)) {
+            try { if (roomPlayer != null) roomPlayer.pause(); else mp.pause(); } catch (Throwable ignored) {}
             if (onRadio()) {
                 // Live radio has nothing to resume into; release the stream.
                 release();
@@ -631,7 +638,7 @@ final class PlayerEngine {
     void stop() {
         resumeOnFocus = false;
         playWhenReady = false;
-        if (mp == null && state == IDLE) return;
+        if (mp == null && roomPlayer == null && state == IDLE) return;
         if (episode != null) savePosition();
         release();
         state = IDLE;
@@ -690,7 +697,9 @@ final class PlayerEngine {
 
     void seekTo(long ms) {
         if (onRadio()) return;
-        if (mp != null && prepared) {
+        if (roomPlayer != null && prepared) {
+            roomPlayer.seekTo(ms);
+        } else if (mp != null && prepared) {
             try { mp.seekTo((int) Math.max(0, ms)); } catch (Throwable ignored) {}
         } else {
             pendingSeekMs = Math.max(0, ms);
@@ -722,6 +731,7 @@ final class PlayerEngine {
         final PlayerQueue.Track t = current();
         if (t == null) return;
         release();
+        roomFallback = false;
         error = null;
         state = PREPARING;
         playWhenReady = play;
@@ -744,7 +754,60 @@ final class PlayerEngine {
         }
     }
 
+    boolean soundstagePcmActive() { return roomPlayer != null && prepared; }
+    boolean soundstageHeadphones() { return roomPlayer != null && roomPlayer.headphoneRoute(); }
+    boolean soundstageFallback() { return roomFallback; }
+
+    /** The routing toggle is opt-in. Once PCM is active the room and bypass change without restart.
+     * Starting PCM while a local track is already playing preserves its approximate position. */
+    void soundstageEnabledChanged(boolean enabled) {
+        if (!enabled || roomPlayer != null) return; // disabling is a live dry bypass
+        PlayerQueue.Track t = current();
+        if (t==null || t.radio || episode!=null || !SoundstageLocalPlayer.eligible(t.uri)) return;
+        if (state==PLAYING || state==PAUSED || state==PREPARING) {
+            pendingSeekMs=positionMs();
+            boolean play=state==PLAYING || (state==PREPARING && playWhenReady);
+            start(play,false);
+        }
+    }
+
     private void open(PlayerQueue.Track t, String url, int gen) {
+        if (!roomFallback && !t.radio && episode==null && SoundstageLocalPlayer.eligible(url)
+                && SoundstageSettings.get(app).enabled) {
+            SoundstageLocalPlayer player=new SoundstageLocalPlayer(app,Uri.parse(url),new SoundstageLocalPlayer.Listener(){
+                @Override public void ready(SoundstageLocalPlayer p,int id){
+                    if(gen!=loadGen || roomPlayer!=p)return;
+                    prepared=true;sessionId=id;
+                    if(id>0)try{EqEngine.get(app).onExternalSessionOpened(id);}catch(Throwable ignored){}
+                    try{reverbId=EqEngine.get(app).reverbEffectId();}catch(Throwable ignored){}
+                    p.setReverb(reverbId);p.setVolume(store.volume);
+                    if(pendingSeekMs>0)p.seekTo(pendingSeekMs);
+                    pendingSeekMs=-1;
+                    if(playWhenReady){
+                        playWhenReady=false;
+                        if(!requestFocus()){state=PAUSED;changed();return;}
+                        p.start();state=PLAYING;
+                        if(takeOverWhenReady)KokerMediaListenerService.pausePlayingExternalMedia(app);
+                        onStarted();
+                    }else state=PAUSED;
+                    changed();
+                }
+                @Override public void completed(SoundstageLocalPlayer p){
+                    if(gen==loadGen && roomPlayer==p)onCompleted();
+                }
+                @Override public void failed(SoundstageLocalPlayer p,Throwable reason){
+                    if(gen!=loadGen || roomPlayer!=p)return;
+                    KokerLog.w("PlayerEngine","Soundstage unavailable; restoring ordinary playback",reason);
+                    boolean resume=state==PLAYING || (state==PREPARING && playWhenReady);
+                    long pos=prepared?p.position():Math.max(0,pendingSeekMs);
+                    release();roomFallback=true;pendingSeekMs=pos;
+                    state=PREPARING;playWhenReady=resume;
+                    // The worker has already released its AudioTrack before this callback.
+                    open(t,url,loadGen);changed();
+                }
+            });
+            roomPlayer=player;prepared=false;player.prepare();return;
+        }
         MediaPlayer p = new MediaPlayer();
         mp = p;
         prepared = false;
@@ -891,6 +954,7 @@ final class PlayerEngine {
         radioMetadataUnsupported = false;
         nextRadioProbe = 0L;
         loadGen++;
+        if (roomPlayer != null) { roomPlayer.release(); roomPlayer=null; prepared=false; }
         if (mp != null) {
             final MediaPlayer old = mp;
             mp = null;
@@ -916,6 +980,7 @@ final class PlayerEngine {
         main.post(() -> {
             reverbId = effectId;
             attachReverb(mp);
+            if (roomPlayer != null) roomPlayer.setReverb(effectId);
         });
     }
 

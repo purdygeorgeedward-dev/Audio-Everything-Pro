@@ -5,7 +5,12 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 [Beta version history and CI runs](docs/releases/README.md)
 
-## [Unreleased]
+## [1.0.0-soundstage.1 / code 130] - 2026-12-30 (experimental owner test)
+
+- Virtual Soundstage in Player Settings and app Settings: opt-in decoded local music with binaural virtual speakers, geometry-derived room reflections and diffuse late reverberation. Live room size, absorption, effect amount, listener and both speaker positions; drag or use labeled accessible sliders. No capture from other apps.
+- Ordinary playback remains default; unsupported local formats fall back, radio and podcasts retain MediaPlayer. Device audio/listening QA required before any tester rollout.
+
+- Launcher: restore the previously approved volume-knob artwork and original themed knob silhouette, replacing only the launcher references. Existing headphone notification, tile and in-app mark are unchanged. Owner approved the next test build with Soundstage.
 
 ## [1.0.0 RC-19 / code 129] - 2026-12-29
 

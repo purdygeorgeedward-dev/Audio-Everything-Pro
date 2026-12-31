@@ -2993,6 +2993,11 @@ final class ProPlayerPage implements PlayerEngine.Listener {
         setAccent.setMinHeight(ProTheme.dpi(ctx, 44));
         setAccent.setOnClickListener(v -> c.showAccentPicker());
         col.addView(setAccent, ProPages.fullWidth(ctx, 6));
+        TextView roomButton = ProWidgets.metalButton(ctx, null, "Virtual Soundstage", accent, 14f, 12);
+        roomButton.setMinHeight(ProTheme.dpi(ctx, 48));
+        roomButton.setOnClickListener(v -> SoundstagePanel.show(ctx));
+        col.addView(roomButton, ProPages.fullWidth(ctx, 6));
+
         setResume = switchRow(col, R.string.player_set_resume, (v, on) -> { ps.resume = on; ps.saveSettings(); });
         setUnplug = switchRow(col, R.string.player_set_unplug, (v, on) -> { ps.pauseOnUnplug = on; ps.saveSettings(); });
         setOnlineCover = switchRow(col, R.string.player_online_cover, (v, on) -> engine.setOnlineCoverArt(on));

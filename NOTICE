@@ -131,3 +131,12 @@ the Android Software Development Kit License Agreement
 (https://developer.android.com/studio/terms). DataTransport, AndroidX, the
 Kotlin standard library and listenablefuture are used under the Apache License
 2.0, printed in full below.
+
+Virtual Soundstage measured HRTF data
+--------------------------------------
+Bill Gardner and Keith Martin, MIT Media Laboratory, 1994.
+HRTF Measurements of a KEMAR Dummy-Head Microphone, Technical Report #280.
+https://sound.media.mit.edu/resources/KEMAR.html
+The original site permits unrestricted use with attribution. Diffuse-field
+equalized symmetric responses from diffuse.zip, elevation 0 degrees, azimuths
+15, 30, 45, 60, 75, 90, 120, 150, are used in Soundstage.

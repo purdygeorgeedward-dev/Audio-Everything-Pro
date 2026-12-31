@@ -205,6 +205,8 @@ jobs:
           java -cp build/test com.buddyapps.kokerqualizer.PodcastGridPolicyTests
           javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/EqPageGeometry.java tests/EqPageGeometryTests.java
           java -cp build/test com.buddyapps.kokerqualizer.EqPageGeometryTests
+          javac --release 11 -d build/test java/com/buddyapps/kokerqualizer/{KemarHrir,VirtualRoom,VirtualRoomDsp}.java tests/VirtualRoomTests.java
+          java -cp build/test com.buddyapps.kokerqualizer.VirtualRoomTests
           javac --release 8 -classpath build/test -d build/test tests/SelectorFrameGeometryTests.java
           java -cp build/test com.buddyapps.kokerqualizer.SelectorFrameGeometryTests
           javac --release 8 -d build/test java/com/buddyapps/kokerqualizer/ActionRowWidths.java tests/ActionRowWidthsTests.java

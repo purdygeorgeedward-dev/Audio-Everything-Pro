@@ -628,6 +628,11 @@ class RoutingAndSettingsPanels {
         ProWidgets.addAccentWheel(accentButton, accent);
         accentButton.setOnClickListener(v -> host.showAccentPicker());
         wrap.addView(accentButton, ProPages.fullWidth(ctx, 0));
+        TextView roomButton = ProWidgets.metalButton(ctx, null, "Virtual Soundstage", accent, 14f, 12);
+        roomButton.setMinHeight(ProTheme.dpi(ctx, 48));
+        roomButton.setOnClickListener(v -> SoundstagePanel.show(ctx));
+        wrap.addView(roomButton, ProPages.fullWidth(ctx, 0));
+
 
         LinearLayout hookCard = DrawerPanels.makeCard(ctx, accent);
         TextView hTitle = new TextView(ctx);
