@@ -38,10 +38,11 @@ final class SoundstagePanel {
     private boolean syncing;
     private final Runnable save=this::saveRoom;
     private void saveRoom(){settings.save();}
-    private final Runnable refresh=new Runnable(){@Override public void run(){
+    private final Runnable refresh=this::refreshStatus;
+    private void refreshStatus(){
         if(dialog==null||!dialog.isShowing())return;
-        updateStatus();handler.postDelayed(this,300);
-    }};
+        updateStatus();handler.postDelayed(refresh,300);
+    }
     private SoundstagePanel(Context c){ctx=c;settings=SoundstageSettings.get(c);player=PlayerEngine.get(c);}
     private TextView text(String s, boolean title){
         TextView t=new TextView(ctx);t.setText(s);t.setTextSize(title?15:13);
@@ -177,11 +178,15 @@ final class SoundstagePanel {
                     if(grabbed>=0)change(settings.room.move(grabbed,(e.getX()-bounds.left)/bounds.width(),(e.getY()-bounds.top)/bounds.height()));
                     return grabbed>=0;
                 case MotionEvent.ACTION_UP:
-                    performClick(); // fall through
+                    performClick();
+                    return finishDrag();
                 case MotionEvent.ACTION_CANCEL:
-                    grabbed=-1;getParent().requestDisallowInterceptTouchEvent(false);settings.save();return true;
+                    return finishDrag();
                 default:return false;
             }
+        }
+        private boolean finishDrag(){
+            grabbed=-1;getParent().requestDisallowInterceptTouchEvent(false);settings.save();return true;
         }
         @Override public boolean performClick(){super.performClick();return true;}
     }
