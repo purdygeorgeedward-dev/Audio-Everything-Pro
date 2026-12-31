@@ -5,6 +5,10 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 [Beta version history and CI runs](docs/releases/README.md)
 
+## [1.0.0-soundstage.2 / code 131] - 2026-12-31 (experimental owner test)
+
+- Shared Player mode row: Playlist, Folders, Radio, Web, Podcasts, Settings, in both orientations. Stable destination IDs, artwork and callbacks unchanged. Cumulative build retains Virtual Soundstage and the restored volume-knob launcher.
+
 ## [1.0.0-soundstage.1 / code 130] - 2026-12-30 (experimental owner test)
 
 - Virtual Soundstage in Player Settings and app Settings: opt-in decoded local music with binaural virtual speakers, geometry-derived room reflections and diffuse late reverberation. Live room size, absorption, effect amount, listener and both speaker positions; drag or use labeled accessible sliders. No capture from other apps.

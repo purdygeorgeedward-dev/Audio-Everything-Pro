@@ -80,7 +80,7 @@ Installer distribution is planned through Google Play. Signed CI artifacts are r
 <!-- versions:start -->
 | | |
 |---|---|
-| Version | 1.0.0-soundstage.1 (`versionCode` 130) |
+| Version | 1.0.0-soundstage.2 (`versionCode` 131) |
 | Min SDK | 28 |
 | Target SDK | 36 |
 | Compile SDK | 36 |
