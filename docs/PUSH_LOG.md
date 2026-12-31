@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-31 · Player mode order
+
+- Owner requested Settings as the rightmost Player mode. The shared row now displays Playlist, Folders, Radio, Web, Podcasts, Settings; the matching icons and stable IDs move together. Existing playback, selection and saved mode values remain intact. Updated the visual-smoke sequence and added four regression checks. 8,584 Player geometry/source assertions passed; smoke Python syntax verified. Source-only change from build 130; next Android build and phone verification pending. [skip ci]
+
 ## 2026-12-29 09:44 MST · RC19 closed-testing staging and visual evidence
 
 - At 09:43 MST Play accepted version code 129 (1.0.0), package Audio Everything Pro, existing Closed testing - Alpha track, draft release 4 named Audio Everything Pro RC-19 (Build 129). Saved release notes and preview confirmation; Publishing overview shows one closed Alpha rollout change not yet submitted for review; quick checks running. Validation showed one optional deobfuscation-file warning, no errors on release preview, device support unchanged. No tester list/region/production changes, no tester mailing. [Publishing overview](https://play.google.com/console/u/0/developers/7753729019745485497/app/4974734896059709204/publishing).

@@ -18,3 +18,8 @@ Date: 2026-12-30
 The owner authorized a separate Soundstage test build 130 with the restored launcher.
 See [Virtual Soundstage](VIRTUAL_SOUNDSTAGE.md) for the implementation and acceptance checks.
 The production/closed-test RC19 baseline and Play track remain unchanged.
+
+## Dec 31 — approved Player mode order
+- In the single shared mode row (portrait and landscape), the order is Playlist, Folders, Radio, Web, Podcasts, Settings. Keep each existing icon, ID, action, stored preference, dimensions and position-preserving navigation unchanged. Only the presentation order of the final two cells changes.
+- Verified 8,584 Player geometry/source checks, including exact label/icon/ID order and smoke-test sequence; Python smoke harness compiles. Device verification: tap all six buttons in each orientation; Settings is rightmost and Podcasts remains the preceding independent destination.
+- Source fix only, based on signed Soundstage build 130. No new build, release or Play upload yet.

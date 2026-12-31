@@ -156,6 +156,18 @@ public final class PlayerPageGeometryTests {
         // Ignore the commented historical implementation at the end of the pager.
         pager = pager.substring(0, pager.indexOf("// 2026-12-15: the snapping version"));
         check("single physical bar created", count(page, "= buildModeBar();") == 1);
+        String modeBar = page.substring(page.indexOf("private ProPlayerViews.SubTabBar buildModeBar()"),
+                page.indexOf("private void selectModeBar(int id)"));
+        String bar = modeBar.replaceAll("\\s+", "");
+        check("source labels end in Podcasts then Settings",
+                bar.contains("newString[]{s(R.string.player_sub_playlist),s(R.string.player_sub_folders),s(R.string.player_sub_radio),s(R.string.player_sub_web),s(R.string.podcasts_title),s(R.string.player_sub_settings)}"));
+        check("mode icons retain corresponding destinations",
+                bar.contains("newString[]{\"queue_music\",\"folder\",\"radio\",\"language\",\"headphones\",\"settings\"}"));
+        check("tap targets use matching stable IDs in visual order",
+                bar.contains("newint[]{PlayerStore.SUB_PLAYLIST,PlayerStore.SUB_FOLDERS,PlayerStore.SUB_RADIO,PlayerStore.SUB_WEB,PlayerStore.SUB_PODCASTS,PlayerStore.SUB_SETTINGS}"));
+        check("visual smoke taps the same sequence",
+                read("tools/android-visual-smoke.py").contains("MODES = [\"Playlist\", \"Folders\", \"Radio\", \"Web\", \"Podcasts\", \"Settings\"]"));
+
         check("same artwork column reparented only for wide landscape", page.contains("bigMode.removeView(bigCol);")
                 && page.contains("paneHost.addView(bigCol, 0,") && page.contains("paneHost.removeView(bigCol);")
                 && page.contains("bigMode.addView(bigCol, 0,"));
