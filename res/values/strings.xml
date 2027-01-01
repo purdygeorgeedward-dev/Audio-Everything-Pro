@@ -245,7 +245,6 @@
     <string name="routing_bt_permission">Grant Bluetooth permission so Audio Everything Pro can list your paired car stereo and portable speakers for auto-start.</string>
     <string name="routing_bt_empty">No paired Bluetooth devices found. Pair your car stereo or portable speaker in Android Bluetooth settings, then come back here to enable auto-start.</string>
     <string name="routing_notif_needed">Needs Notification Access to detect which music app is playing.</string>
-    <string name="routing_hook_mode_desc">Dual Mode automatically hooks active music apps and falls back to Global Mix so YouTube, Spotify &amp; Chrome all stay tuned.</string>
     <!-- 2026-12-08 renamed; old: <string name="calibration_guide">Play the reference tone on your car stereo, portable speaker, or headphones, then tap how loud it sounds compared to normal music. Kokerqualizer will auto-build a compensated preset.</string> -->
     <string name="calibration_guide">Play the reference tone on your car stereo, portable speaker, or headphones, then tap how loud it sounds compared to normal music. Audio Everything Pro will auto-build a compensated preset.</string>
     <string name="calibration_question">How does this frequency sound on your speakers?</string>

@@ -12,7 +12,7 @@ Related: [Building](BUILDING.md) · [Architecture](ARCHITECTURE.md) · [Audit](A
 
 ## RC20 recovery (build 132)
 
-Check ordinary and round launcher masks, original knob artwork, themed layer and Player mode order in both orientations. Verify original signing and package code 132. Existing Dual Auto playback issue is separate; retest local, radio, podcasts and external playback on device. No Soundstage code or DSP changes.
+Check ordinary and round launcher masks, original knob artwork, themed layer and Player mode order in both orientations. Verify original signing and package code 132. The manual routing selector is removed; legacy settings and imports migrate to the fixed output-mix route. Targeted host regression: 27 assertions passed. Test startup/upgrade with all former routing preferences, local, radio, podcasts and external playback transitions, Bluetooth/speaker, EQ on/off and no audible dropouts or whine. No Soundstage or gain/curve arithmetic changes.
 
 ## Stationary source selection and Web frame
 

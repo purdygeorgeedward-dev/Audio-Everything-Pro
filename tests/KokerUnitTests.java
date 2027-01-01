@@ -95,6 +95,7 @@ public class KokerUnitTests {
         runCase("measurement safety limits and quality flags", KokerUnitTests::measurementLimits);
         runCase("short microphone reads accumulate into FFT frames", KokerUnitTests::pcmFramerJoinsShortReads);
         runCase("forged audio-session broadcasts are not trusted", KokerUnitTests::audioSessionGate);
+        runCase("audio routing is automatic and legacy modes cannot mute playback", KokerUnitTests::automaticRouting);
         runCase("status banner tag keys are application resource ids", KokerUnitTests::statusTagKeys);
         runCase("no self-recursive @Override overrides in app sources", KokerUnitTests::noSelfRecursiveOverride);
         runCase("drawer version label is read at runtime", KokerUnitTests::dynamicVersionLabel);
@@ -118,6 +119,30 @@ public class KokerUnitTests {
 
         System.out.println("KokerUnitTests: " + passed + " assertions passed, " + failed + " failed.");
         System.exit(failed > 0 ? 1 : 0);
+    }
+
+    private static void automaticRouting() throws Exception {
+        check("fresh settings use output mix", new EqStore.Settings().hookMode == EqStore.HOOK_GLOBAL);
+        for (int old : new int[]{EqStore.HOOK_DUAL, EqStore.HOOK_GLOBAL, EqStore.HOOK_SESSION, -1, 99}) {
+            org.json.JSONObject json = new org.json.JSONObject();
+            json.put("hookMode", old);
+            json.put("autoGain", false);
+            json.put("eqEnabled", false);
+            EqStore.Settings restored = EqStore.Settings.fromJson(json);
+            check("legacy routing " + old + " migrates to output mix", restored.hookMode == EqStore.HOOK_GLOBAL);
+            check("unrelated preferences retained " + old, !restored.autoGain && !restored.eqEnabled);
+            restored.hookMode = old;
+            check("copy cannot restore legacy routing " + old, restored.copy().hookMode == EqStore.HOOK_GLOBAL);
+            check("backup cannot restore legacy routing " + old, restored.toJson().optInt("hookMode", -1) == EqStore.HOOK_GLOBAL);
+        }
+        check("old settings with no routing key use output mix", EqStore.Settings.fromJson(new org.json.JSONObject()).hookMode == EqStore.HOOK_GLOBAL);
+        String engine = readSource(new File("java/com/buddyapps/kokerqualizer/EqEngine.java"));
+        String panel = readSource(new File("java/com/buddyapps/kokerqualizer/RoutingAndSettingsPanels.java"));
+        check("engine uses a fixed output mix", engine.contains("private static final int activeSessionId = 0;"));
+        check("no transient session routing", !engine.contains("chooseTargetSession") && !engine.contains("lastOpenedMediaSession") && !engine.contains("s.hookMode"));
+        check("no manual routing UI", !panel.contains("Audio Engine Hook Mode") && !panel.contains("Dual (Auto)") && !panel.contains("Global Mix") && !panel.contains("Session Only"));
+        check("reverb still follows built-in playback", engine.contains("onExternalSessionOpened(int sessionId)") && engine.contains("applyReverbOnly();"));
+        check("failed EQ initialization stops further effect attachments", engine.contains("if (dp == null && fallbackEq == null) {\n            if (vizListener != null) startVisualizerIfPermitted();\n            return;"));
     }
 
     private static void playlistEditor() throws Exception {

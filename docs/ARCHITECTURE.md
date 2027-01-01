@@ -1,5 +1,10 @@
 # Architecture
 
+## RC20 playback-first routing (2027-01-01)
+
+Remove the manual audio-engine routing buttons. All old routing preferences migrate to the output-mix route that restored sound on the owner's Galaxy A26. Media session open/close no longer moves the EQ or spectrum to transient session IDs; the built-in player's existing reverb lifecycle stays. If output-mix EQ setup fails, release the failed candidate and skip additional effect attachment; playback remains the priority. Android deprecates output-mix insert effects, so EQ availability and physical sound require device checks (https://developer.android.com/reference/android/media/audiofx/AudioEffect).
+
+
 How Audio Everything Pro is put together: what the pieces are, who owns state, who talks to whom, and
 where the seams are. Read this before changing anything that touches audio.
 

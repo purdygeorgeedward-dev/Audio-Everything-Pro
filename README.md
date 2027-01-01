@@ -47,7 +47,7 @@ Drag the column dividers in the header to adjust widths; columns have no minimum
 
 ## Make it yours
 
-Orange is the default accent. Choose from ten color swatches or select a custom hue. Configure audio engine hook modes, automatic loudness, gain transitions, visualizer behavior and haptic feedback.
+Orange is the default accent. Choose from ten color swatches or select a custom hue. Audio routing is automatic. Configure automatic loudness, gain transitions, visualizer behavior and haptic feedback.
 
 <p align="center">
 <img src="screenshots/audio-settings.jpg" width="38%" alt="Audio engine modes and gain settings">

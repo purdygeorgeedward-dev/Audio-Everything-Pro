@@ -1,10 +1,8 @@
-# Next AEPro owner test — RC19 recovery
+# Next AEPro owner test — RC20 recovery
 
-Owner direction, 2026-12-31 (Mountain Time): restore the original volume-knob launcher icon and put Settings last in the Player mode row. No Soundstage.
+Owner directed Jan 1: prioritize the silent playback regression; remove the manual audio-engine routing buttons; restore the original volume-knob launcher icon and put Settings last. No Soundstage.
 
-- Base: RC19 code 129, commit `1fe74567490807d16113bcf313ede848ab5c4256`; documentation-only follow-up `a49303523f3cfffc5166e0f315c71ddbd2e4bc01`.
-- The ordinary and round adaptive launchers reference the pre-existing approved knob inset and monochrome assets. No new artwork. Leave in-app, notification and quick-tile artwork alone.
-- Order: Playlist, Folders, Radio, Web, Podcasts, Settings. Shared mode bar retains stable IDs, icons, callbacks and dimensions. Applies to portrait and landscape.
-- Builds 130 and 131 are rejected. No Soundstage functionality, audio-path edits, experimental assets, or settings changes are carried forward.
-- Add geometry/source assertions and align visual-smoke tap order. Require original signing certificate; verify radio, local music, podcast playback and Suno/external controls, with no high-pitched whine, before distribution.
-- Owner authorized build 132 on 2027-01-01 05:35 MST; RC20 versionName 1.0.0, code 132. Do not submit to Google Play or publish a release without explicit owner authorization.
+- Baseline: RC19 build 129, `1fe74567490807d16113bcf313ede848ab5c4256`; icon/order changes already approved. Build 132 was stopped before CI and remains unbuilt.
+- Remove the manual audio-engine routing buttons. All old routing preferences migrate to the output-mix route that restored sound on the owner's Galaxy A26. Media session open/close no longer moves the EQ or spectrum to transient session IDs; the built-in player's existing reverb lifecycle stays. If output-mix EQ setup fails, release the failed candidate and skip additional effect attachment; playback remains the priority. Android deprecates output-mix insert effects, so EQ availability and physical sound require device checks (https://developer.android.com/reference/android/media/audiofx/AudioEffect).
+- 27 targeted host assertions passed (actual EqStore, repository JSON classes, minimal host-only Android stubs and source checks). Full Android compilation and real playback checks have not been run. No new artwork; retain knob icon and Player mode order Playlist, Folders, Radio, Web, Podcasts, Settings.
+- Test upgrade from 129 with every previous route stored, start local playback with no manual intervention, then radio/podcast/Suno/external source handoffs, Bluetooth/headphones/speaker, lock/unlock, EQ on/off, and orientation. Confirm no silence, whine or hidden routing selector. Preserve preset and volume settings. Do not start CI, release or Play submission without owner authorization.

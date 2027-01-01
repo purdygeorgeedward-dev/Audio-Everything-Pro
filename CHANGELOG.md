@@ -7,6 +7,8 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [1.0.0 RC-20 / code 132] - 2027-01-01
 
+- Remove manual audio-routing modes; migrate saved settings and backups to the output mix. Media source changes no longer rebind EQ to individual sessions. Keep normal audio available if the device cannot initialize EQ; no Soundstage. Phone acceptance remains required.
+
 - Restore the existing owner-approved volume-knob adaptive launcher; do not replace notification or in-app artwork.
 - Player modes in both orientations: Playlist, Folders, Radio, Web, Podcasts, Settings. Preserve destination IDs, icons and callbacks.
 - Use RC19/build 129 as the source baseline. Experimental Soundstage builds 130 and 131 were rejected; no Soundstage code or resources are included.

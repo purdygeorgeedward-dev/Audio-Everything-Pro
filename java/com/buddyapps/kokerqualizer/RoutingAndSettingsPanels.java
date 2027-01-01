@@ -629,43 +629,6 @@ class RoutingAndSettingsPanels {
         accentButton.setOnClickListener(v -> host.showAccentPicker());
         wrap.addView(accentButton, ProPages.fullWidth(ctx, 0));
 
-        LinearLayout hookCard = DrawerPanels.makeCard(ctx, accent);
-        TextView hTitle = new TextView(ctx);
-        hTitle.setText("Audio Engine Hook Mode");
-        hTitle.setTextColor(UiStyle.TEXT_PRIMARY);
-        hTitle.setTextSize(14.5f);
-        hTitle.setTypeface(null, android.graphics.Typeface.BOLD);
-        hookCard.addView(hTitle);
-
-        TextView hSub = new TextView(ctx);
-        hSub.setText(R.string.routing_hook_mode_desc);
-        hSub.setTextColor(UiStyle.TEXT_MUTED);
-        hSub.setTextSize(12f);
-        hSub.setPadding(0, UiStyle.dp(ctx, 4), 0, UiStyle.dp(ctx, 10));
-        hookCard.addView(hSub);
-
-        LinearLayout hRow = new LinearLayout(ctx);
-        hRow.setOrientation(LinearLayout.HORIZONTAL);
-        String[] hNames = new String[]{"Dual (Auto)", "Global Mix", "Session Only"};
-        TextView[] hBtns = new TextView[3];
-        for (int i = 0; i < 3; i++) {
-            final int idx = i;
-            hBtns[i] = UiStyle.makePill(ctx, hNames[i], s.hookMode == idx, accent);
-            hBtns[i].setOnClickListener(v -> {
-                UiStyle.hapticTick(v, ctx);
-                store.updateSettings(st -> st.hookMode = idx);
-                EqEngine.get(ctx).rebuildIfNeeded(true);
-                EqService.startOrRefresh(ctx);
-                for (int j = 0; j < 3; j++) UiStyle.stylePill(ctx, hBtns[j], j == idx, accent);
-                host.onStateMutated();
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            if (i < 2) lp.rightMargin = UiStyle.dp(ctx, 6);
-            hRow.addView(hBtns[i], lp);
-        }
-        hookCard.addView(hRow);
-        wrap.addView(hookCard);
-
         LinearLayout swCard = DrawerPanels.makeCard(ctx, UiStyle.BORDER_SUBTLE);
         DrawerPanels.addSettingSwitch(ctx, swCard, "Smart Auto-Gain (prevents volume jumps)", s.autoGain, val -> {
             store.updateSettings(st -> st.autoGain = val);

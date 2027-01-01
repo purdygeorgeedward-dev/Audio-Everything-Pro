@@ -42,10 +42,9 @@ public class EqEngine {
     private PresetReverb reverbFx;
     private Visualizer visualizer;
 
-    private int activeSessionId = 0;
-    private int requestedSessionId;
-    private int boundHookMode;
-    private int lastOpenedMediaSession = 0;
+    // Playback-first recovery: keep effects on the output mix which restored sound on the owner's device.
+    // Never rebind the engine to transient media sessions or let legacy settings select that path.
+    private static final int activeSessionId = 0;
     private int visualizerSessionId = -1;
     private boolean currentSubMode = false;
     private int currentDpBandCount = 10;
@@ -293,34 +292,13 @@ public class EqEngine {
 
     public synchronized void onExternalSessionOpened(int sessionId) {
         if (sessionId <= 0) return;
-        lastOpenedMediaSession = sessionId;
-        EqStore.Settings s = EqStore.get(appCtx).getSettingsSnapshot();
-        if (s.hookMode == EqStore.HOOK_DUAL || s.hookMode == EqStore.HOOK_SESSION) {
-            rebuildIfNeeded(true);
-            applyCurrent();
-        } else {
-            applyReverbOnly(); // 2026-12-11: reverb follows the built-in player in global mode too
-        }
+        // Reverb still follows the built-in player, but media changes cannot reroute the DSP.
+        applyReverbOnly();
     }
 
     public synchronized void onExternalSessionClosed(int sessionId) {
-        if (sessionId == lastOpenedMediaSession) {
-            lastOpenedMediaSession = 0;
-            EqStore.Settings s = EqStore.get(appCtx).getSettingsSnapshot();
-            if (s.hookMode == EqStore.HOOK_DUAL || s.hookMode == EqStore.HOOK_SESSION) {
-                rebuildIfNeeded(true);
-                applyCurrent();
-            } else {
-                applyReverbOnly(); // 2026-12-11
-            }
-        }
-    }
-
-    private int chooseTargetSession() {
-        EqStore.Settings s = EqStore.get(appCtx).getSettingsSnapshot();
-        if (s.hookMode == EqStore.HOOK_GLOBAL) return 0;
-        if (s.hookMode == EqStore.HOOK_SESSION) return lastOpenedMediaSession;
-        return lastOpenedMediaSession > 0 ? lastOpenedMediaSession : 0;
+        if (sessionId <= 0) return;
+        applyReverbOnly();
     }
 
     private EqStore.EqPreset getEffectivePreset(EqStore store) {
@@ -341,7 +319,6 @@ public class EqEngine {
         EqStore.Settings s = store.getSettingsSnapshot();
         EqStore.EqPreset p = getEffectivePreset(store);
         if (p == null) return;
-        int targetSession = chooseTargetSession();
         int desiredBands = (s.bandMode == EqStore.BANDS_15) ? 15 : 10;
 
         if (!s.eqEnabled) {
@@ -350,34 +327,24 @@ public class EqEngine {
             return;
         }
 
-        if (s.hookMode == EqStore.HOOK_SESSION && targetSession == 0) {
-            releaseDsp();
-            updateStatus("Waiting for Audio Session", false);
-            return;
-        }
-
         if (!force && (dp != null || fallbackEq != null)
-                && requestedSessionId == targetSession
-                && boundHookMode == s.hookMode
                 && currentSubMode == p.carSubMode
                 && currentDpBandCount == desiredBands) {
             return;
         }
 
         releaseDsp();
-        requestedSessionId = targetSession;
-        boundHookMode = s.hookMode;
-        activeSessionId = targetSession;
         currentSubMode = p.carSubMode;
         currentDpBandCount = desiredBands;
 
-        boolean dpOk = initDynamicsProcessing(targetSession, p.carSubMode, desiredBands);
-        if (!dpOk && targetSession != 0 && s.hookMode == EqStore.HOOK_DUAL) {
-            activeSessionId = 0;
-            dpOk = initDynamicsProcessing(0, p.carSubMode, desiredBands);
-        }
-
+        boolean dpOk = initDynamicsProcessing(activeSessionId, p.carSubMode, desiredBands);
         if (!dpOk) initFallbackEqualizer(activeSessionId);
+        // If the platform cannot supply an effect, leave the player's normal audio path alone.
+        // Do not attach additional effects to try to rescue unavailable output-mix EQ.
+        if (dp == null && fallbackEq == null) {
+            if (vizListener != null) startVisualizerIfPermitted();
+            return;
+        }
 
         // 2026-12-08 priority raised; old: new BassBoost(0, activeSessionId)
         try { bassBoostFx = new BassBoost(FX_PRIORITY, activeSessionId); } catch (Throwable t) { bassBoostFx = null; KokerLog.w(TAG, "BassBoost unavailable", t); }
@@ -488,13 +455,21 @@ public class EqEngine {
     }
 
     private void initFallbackEqualizer(int sessionId) {
+        Equalizer candidate = null;
         try {
-            // 2026-12-08 priority raised; old: fallbackEq = new Equalizer(0, sessionId);
-            fallbackEq = new Equalizer(FX_PRIORITY, sessionId);
-            fallbackEq.setEnabled(true);
+            candidate = new Equalizer(FX_PRIORITY, sessionId);
+            if (!candidate.hasControl() || candidate.setEnabled(true) != AudioEffect.SUCCESS) {
+                KokerLog.w(TAG, "Platform Equalizer fallback could not be enabled");
+                return;
+            }
+            fallbackEq = candidate;
+            candidate = null;
         } catch (Throwable t) {
-            fallbackEq = null;
             KokerLog.w(TAG, "Platform Equalizer fallback unavailable", t);
+        } finally {
+            if (candidate != null) {
+                try { candidate.release(); } catch (Throwable ignored) {}
+            }
         }
     }
 
@@ -589,11 +564,7 @@ public class EqEngine {
         rebuildIfNeeded(false);
 
         if (dp == null && fallbackEq == null) {
-            if (s.hookMode == EqStore.HOOK_SESSION && activeSessionId == 0) {
-                updateStatus("Waiting for Audio Session", false);
-            } else {
-                updateStatus("Audio Engine Unavailable", false);
-            }
+            updateStatus("Audio Engine Unavailable", false);
             return;
         }
 
@@ -815,7 +786,7 @@ public class EqEngine {
 
         applyReverb(p);
 
-        String modeTag = activeSessionId > 0 ? ("S#" + activeSessionId) : "Global";
+        String modeTag = "Global";
         String bandTag = (bc == 15) ? "15B" : "10B";
         String engineTag = (dp != null) ? (mbcSupported ? (bandTag + "+MBC") : bandTag) : "EQ";
         String extraTag = compareMode == 2 ? " • SLOT B" : (s.highwayBoost ? " • HWY" : (s.monoAudio ? " • CENTER" : ""));

@@ -455,7 +455,8 @@ public class EqStore {
         public boolean wiredAutoSwitch = false;
         public String wiredPresetId = "headphones";
         public int visualizerMode = VIZ_BARS;
-        public int hookMode = HOOK_DUAL;
+        // Retained in backup schema for downgrade compatibility; routing is no longer user-selectable.
+        public int hookMode = HOOK_GLOBAL;
         public boolean startOnBoot = true;
         public boolean carKeepScreenOn = true;
         public boolean bubbleEnabled = false;
@@ -518,7 +519,7 @@ public class EqStore {
             c.wiredAutoSwitch = wiredAutoSwitch;
             c.wiredPresetId = wiredPresetId;
             c.visualizerMode = visualizerMode;
-            c.hookMode = hookMode;
+            c.hookMode = HOOK_GLOBAL;
             c.startOnBoot = startOnBoot;
             c.carKeepScreenOn = carKeepScreenOn;
             c.bubbleEnabled = bubbleEnabled;
@@ -576,7 +577,7 @@ public class EqStore {
                 o.put("wiredAutoSwitch", wiredAutoSwitch);
                 o.put("wiredPresetId", wiredPresetId);
                 o.put("visualizerMode", visualizerMode);
-                o.put("hookMode", hookMode);
+                o.put("hookMode", HOOK_GLOBAL);
                 o.put("startOnBoot", startOnBoot);
                 o.put("carKeepScreenOn", carKeepScreenOn);
                 o.put("bubbleEnabled", bubbleEnabled);
@@ -656,7 +657,8 @@ public class EqStore {
             s.wiredAutoSwitch = o.optBoolean("wiredAutoSwitch", false);  // 2026-12-14
             s.wiredPresetId = optStr(o, "wiredPresetId", "headphones");
             s.visualizerMode = Math.max(0, Math.min(3, o.optInt("visualizerMode", VIZ_BARS)));
-            s.hookMode = Math.max(0, Math.min(2, o.optInt("hookMode", HOOK_DUAL)));
+            // Migrate every legacy selection, including Dual Auto and Session Only, without resetting other settings.
+            s.hookMode = HOOK_GLOBAL;
             s.startOnBoot = o.optBoolean("startOnBoot", true);
             s.carKeepScreenOn = o.optBoolean("carKeepScreenOn", true);
             s.bubbleEnabled = o.optBoolean("bubbleEnabled", false);
@@ -1114,6 +1116,7 @@ public class EqStore {
             boolean beforeLocked = settings.presetLocked;
             Settings next = settings.copy();
             change.apply(next);
+            next.hookMode = HOOK_GLOBAL; // Legacy/imported settings cannot re-enable session routing.
             settings = next;
             boolean idChanged = settings.activePresetId == null
                     ? beforeId != null

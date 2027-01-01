@@ -1,5 +1,10 @@
 # Audio Everything Pro developer handoff
 
+## Jan 1 RC20 owner-directed recovery
+
+Remove the manual audio-engine routing buttons. All old routing preferences migrate to the output-mix route that restored sound on the owner's Galaxy A26. Media session open/close no longer moves the EQ or spectrum to transient session IDs; the built-in player's existing reverb lifecycle stays. If output-mix EQ setup fails, release the failed candidate and skip additional effect attachment; playback remains the priority. Android deprecates output-mix insert effects, so EQ availability and physical sound require device checks (https://developer.android.com/reference/android/media/audiofx/AudioEffect). Source regression checks passed; no new Android build authorized after the stop. Approved knob launcher and Settings last remain. Build 132 reserved and never dispatched.
+
+
 1. **Questions are not instructions.** Answer questions without changing code, behavior, settings, assets, or build and release state unless the owner separately directs the change.
 
 The full handoff and the developer journal live on the docs branch

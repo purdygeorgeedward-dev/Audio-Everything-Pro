@@ -1,5 +1,9 @@
 # Push log
 
+## 2027-01-01 05:43 MST · Automatic routing recovery
+
+- Owner explicitly directed removal of the three manual routing controls after persistent silence. Parent `363f93c7d6664f08b1ba91adcdf0b319463e3eb0`, RC19 baseline; build 132 was stopped before CI. Remove the manual audio-engine routing buttons. All old routing preferences migrate to the output-mix route that restored sound on the owner's Galaxy A26. Media session open/close no longer moves the EQ or spectrum to transient session IDs; the built-in player's existing reverb lifecycle stays. If output-mix EQ setup fails, release the failed candidate and skip additional effect attachment; playback remains the priority. Android deprecates output-mix insert effects, so EQ availability and physical sound require device checks (https://developer.android.com/reference/android/media/audiofx/AudioEffect). Actual EqStore and JSON host checks with minimal stubs passed 27 assertions; Android compilation and Galaxy playback pending. No build, release or Play submission. [skip ci]
+
 ## 2027-01-01 05:35 MST · RC20 owner test authorized
 
 - Version code 132 reserved for approved source `814aca21004951f550debc39a95d4b2b1bcc96b9`. Restore knob icon and Settings last only. Build 129 baseline, no Soundstage. CI and package checks pending. [skip ci]
