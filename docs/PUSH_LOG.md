@@ -1,5 +1,9 @@
 # Push log
 
+## 2027-01-01 05:54 MST · RC20 visual QA
+
+- Visual QA job `164557167317` installed the exact build 132 APK and captured nine screenshots (portrait Equalizer and Player 1080×1920; landscape Equalizer 1920×1080; returned portrait). Manual-scroll screenshot visually confirms Playlist, Folders, Radio, Web, Podcasts, Settings in that order. Existing UI hierarchy lookup failed at `portrait-playlist-manual-scroll`, as in RC19, so full smoke sweep is incomplete. Emulator reports Audio Engine Unavailable; it does not establish real-device playback. Verified [visual artifact 18401463172](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/53140396447/artifacts/18401463172) SHA-256 `c84d51a432ce23133f12854fe24b4c1a366bc6bfe57e68948167e70f08ec0fb4`, exact source-run.json and matching original signer. No product edits or new build/release/Play changes. [skip ci]
+
 ## 2027-01-01 05:47 MST · RC20 build 132 verification
 
 CI #114 [run 53140396447](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/53140396447) compile/test/package job 164556613235 passed from exact commit `83b4621d84f9d7c802c78fc6cd74de8a4cd1220a`. KokerUnitTests: 432 assertions passed, 0 failed, including the new routing migration case. Player geometry/source 8,584 and EQ sizing 9,184 passed. APK code 132, versionName 1.0.0, package com.purdydesign.audioequalizerpro, original signer SHA-256 b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992. Verified artifact ZIP and embedded checksums, actual APK manifest, 276 signed entry hashes and CMS signature. AAB CI validated and independent checksum/original signer verified. Owner-only signed APK delivered; production and tester release unchanged. Visual QA separate, physical Galaxy playback and source transitions pending.
