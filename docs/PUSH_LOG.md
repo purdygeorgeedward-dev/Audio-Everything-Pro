@@ -1,5 +1,9 @@
 # Push log
 
+## 2026-12-31 23:20 MST · RC19 recovery source changes
+
+- Owner approved restoring the existing knob launcher and placing Settings last. Source commit `1835936edd5aa6aed348d51dfe25068c1ff4b378` on `dot/aepro-rc20-knob-settings` starts from the pre-Soundstage RC19 branch. The commit comparison confirms only three mode-array lines, two adaptive launcher XML references, corresponding tests and docs changed. Exact fetched files validated, shared-mode assertions passed, Python smoke harness parses. No audio engine or routing edits, Soundstage code, new artwork, build, version increment, release or Google Play submission. [skip ci]
+
 ## 2026-12-29 09:44 MST · RC19 closed-testing staging and visual evidence
 
 - At 09:43 MST Play accepted version code 129 (1.0.0), package Audio Everything Pro, existing Closed testing - Alpha track, draft release 4 named Audio Everything Pro RC-19 (Build 129). Saved release notes and preview confirmation; Publishing overview shows one closed Alpha rollout change not yet submitted for review; quick checks running. Validation showed one optional deobfuscation-file warning, no errors on release preview, device support unchanged. No tester list/region/production changes, no tester mailing. [Publishing overview](https://play.google.com/console/u/0/developers/7753729019745485497/app/4974734896059709204/publishing).
