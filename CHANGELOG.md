@@ -7,6 +7,10 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 ## [Unreleased]
 
+- Restore the existing owner-approved volume-knob adaptive launcher; do not replace notification or in-app artwork.
+- Player modes in both orientations: Playlist, Folders, Radio, Web, Podcasts, Settings. Preserve destination IDs, icons and callbacks.
+- Use RC19/build 129 as the source baseline. Experimental Soundstage builds 130 and 131 were rejected; no Soundstage code or resources are included.
+
 ## [1.0.0 RC-19 / code 129] - 2026-12-29
 
 - Launcher icon: slightly shrink the existing headphones-and-waveform mark (2.3 to 2.1 scale, approximately 9% smaller) and optically raise it 2.5 viewport units; apply identical positioning to the themed launcher layer. Preserve the exact approved paths, orange/white colors, background, notification/quick tile and in-app mark.

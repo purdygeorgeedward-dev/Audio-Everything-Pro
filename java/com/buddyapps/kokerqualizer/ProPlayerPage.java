@@ -450,10 +450,10 @@ final class ProPlayerPage implements PlayerEngine.Listener {
     private ProPlayerViews.SubTabBar buildModeBar() {
         ProPlayerViews.SubTabBar bar = new ProPlayerViews.SubTabBar(ctx,
                 new String[]{s(R.string.player_sub_playlist), s(R.string.player_sub_folders), s(R.string.player_sub_radio),
-                        s(R.string.player_sub_web), s(R.string.player_sub_settings), s(R.string.podcasts_title)},
-                new String[]{"queue_music", "folder", "radio", "language", "settings", "headphones"},
+                        s(R.string.player_sub_web), s(R.string.podcasts_title), s(R.string.player_sub_settings)},
+                new String[]{"queue_music", "folder", "radio", "language", "headphones", "settings"},
                 new int[]{PlayerStore.SUB_PLAYLIST, PlayerStore.SUB_FOLDERS, PlayerStore.SUB_RADIO,
-                        PlayerStore.SUB_WEB, PlayerStore.SUB_SETTINGS, PlayerStore.SUB_PODCASTS});
+                        PlayerStore.SUB_WEB, PlayerStore.SUB_PODCASTS, PlayerStore.SUB_SETTINGS});
         bar.setListener(this::onModeButton);
         return bar;
     }

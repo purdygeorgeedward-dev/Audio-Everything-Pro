@@ -13,7 +13,7 @@ OUT = pathlib.Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 APP = "com.purdydesign.audioequalizerpro"
 DENSITY = 510 / 160
-MODES = ["Playlist", "Folders", "Radio", "Web", "Settings", "Podcasts"]
+MODES = ["Playlist", "Folders", "Radio", "Web", "Podcasts", "Settings"]
 report = {"result": "BLOCKED", "screens": []}
 last_size = (1080, 1920)
 
@@ -295,7 +295,7 @@ def main():
                 tap(done)
                 nodes = snapshot(orientation + "-podcasts-done")
                 row = mode_row(nodes, orientation + "-podcasts-done")
-        # Podcasts is a dedicated player destination. Selecting Playlist returns to music.
+        # After all source modes and the final Settings button, return to music.
         tap(row, 0, len(MODES), round(5 * DENSITY))
         nodes = snapshot(orientation + "-playlist-return")
         row = mode_row(nodes, orientation + "-playlist-return")
