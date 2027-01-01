@@ -1,5 +1,14 @@
 # Push log
 
+## 2027-01-01 05:47 MST · RC20 build 132 verification
+
+CI #114 [run 53140396447](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/53140396447) compile/test/package job 164556613235 passed from exact commit `83b4621d84f9d7c802c78fc6cd74de8a4cd1220a`. KokerUnitTests: 432 assertions passed, 0 failed, including the new routing migration case. Player geometry/source 8,584 and EQ sizing 9,184 passed. APK code 132, versionName 1.0.0, package com.purdydesign.audioequalizerpro, original signer SHA-256 b0ef4050e8eb7cd96d6195fbc4e477c44e1b0760841e3d54439ec81761148992. Verified artifact ZIP and embedded checksums, actual APK manifest, 276 signed entry hashes and CMS signature. AAB CI validated and independent checksum/original signer verified. Owner-only signed APK delivered; production and tester release unchanged. Visual QA separate, physical Galaxy playback and source transitions pending.
+
+- APK artifact 18401877783, APK SHA-256 `7b9e0576175c5c495cb20b4a7c38617ea0933f5312686a7e3f82de581e0b960c`.
+- AAB artifact 18402252096, AAB SHA-256 `4f37be13c942b69f7278db71ca53ed49fdbe115084f9b1ddb8ba182b02ab91ab`.
+
+[skip ci]
+
 ## 2027-01-01 05:43 MST · Automatic routing recovery
 
 - Owner explicitly directed removal of the three manual routing controls after persistent silence. Parent `363f93c7d6664f08b1ba91adcdf0b319463e3eb0`, RC19 baseline; build 132 was stopped before CI. Remove the manual audio-engine routing buttons. All old routing preferences migrate to the output-mix route that restored sound on the owner's Galaxy A26. Media session open/close no longer moves the EQ or spectrum to transient session IDs; the built-in player's existing reverb lifecycle stays. If output-mix EQ setup fails, release the failed candidate and skip additional effect attachment; playback remains the priority. Android deprecates output-mix insert effects, so EQ availability and physical sound require device checks (https://developer.android.com/reference/android/media/audiofx/AudioEffect). Actual EqStore and JSON host checks with minimal stubs passed 27 assertions; Android compilation and Galaxy playback pending. No build, release or Play submission. [skip ci]
