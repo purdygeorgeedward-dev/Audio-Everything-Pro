@@ -1,5 +1,9 @@
 # Push log
 
+## 2027-01-01 05:35 MST · RC20 owner test authorized
+
+- Version code 132 reserved for approved source `814aca21004951f550debc39a95d4b2b1bcc96b9`. Restore knob icon and Settings last only. Build 129 baseline, no Soundstage. CI and package checks pending. [skip ci]
+
 ## 2026-12-31 23:20 MST · RC19 recovery source changes
 
 - Owner approved restoring the existing knob launcher and placing Settings last. Source commit `1835936edd5aa6aed348d51dfe25068c1ff4b378` on `dot/aepro-rc20-knob-settings` starts from the pre-Soundstage RC19 branch. The commit comparison confirms only three mode-array lines, two adaptive launcher XML references, corresponding tests and docs changed. Exact fetched files validated, shared-mode assertions passed, Python smoke harness parses. No audio engine or routing edits, Soundstage code, new artwork, build, version increment, release or Google Play submission. [skip ci]

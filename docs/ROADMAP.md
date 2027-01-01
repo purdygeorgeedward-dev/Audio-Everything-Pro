@@ -5,7 +5,7 @@ item below is a link to the finding that justifies it — nothing here is invent
 
 | | |
 |---|---|
-| Latest owner-authorized change | Refine launcher icon: 9% smaller and 2.5dp optical lift; existing paths/colors preserved, preview approved; build 129 signed and verified. |
+| Latest owner-authorized change | RC20 build 132: restore knob launcher and Settings last from RC19 without Soundstage; package verification pending. |
 | Latest verified owner test build | RC19 code 129, [CI #109 passed](https://github.com/purdygeorgeedward-dev/Audio-Everything-Pro/actions/runs/52565391841); signed private APK/AAB delivered; closed Alpha build 129 staged, not submitted; quick checks running; partial visual QA documented. |
 <!-- 2026-12-18 old: | Current release | 1.0.0-beta.42 (`versionCode` 89), prepared 2026-12-16; CI pending. Last verified beta.41 (`versionCode` 88). | -->
 <!-- 2026-12-15 old: | Current release | 1.0.0-beta.37 (`versionCode` 84), built 2026-12-15 from `84932e9` | -->

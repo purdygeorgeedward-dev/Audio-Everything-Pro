@@ -7,4 +7,4 @@ Owner direction, 2026-12-31 (Mountain Time): restore the original volume-knob la
 - Order: Playlist, Folders, Radio, Web, Podcasts, Settings. Shared mode bar retains stable IDs, icons, callbacks and dimensions. Applies to portrait and landscape.
 - Builds 130 and 131 are rejected. No Soundstage functionality, audio-path edits, experimental assets, or settings changes are carried forward.
 - Add geometry/source assertions and align visual-smoke tap order. Require original signing certificate; verify radio, local music, podcast playback and Suno/external controls, with no high-pitched whine, before distribution.
-- Next free version code is at least 132. Reserve and update version metadata only when a new build is authorized. Do not submit to Google Play or publish a release without explicit owner authorization.
+- Owner authorized build 132 on 2027-01-01 05:35 MST; RC20 versionName 1.0.0, code 132. Do not submit to Google Play or publish a release without explicit owner authorization.

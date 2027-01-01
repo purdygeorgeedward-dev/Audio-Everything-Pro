@@ -5,7 +5,7 @@ All notable changes to **Audio Everything Pro** (formerly **Audio Equalizer Pro*
 
 [Beta version history and CI runs](docs/releases/README.md)
 
-## [Unreleased]
+## [1.0.0 RC-20 / code 132] - 2027-01-01
 
 - Restore the existing owner-approved volume-knob adaptive launcher; do not replace notification or in-app artwork.
 - Player modes in both orientations: Playlist, Folders, Radio, Web, Podcasts, Settings. Preserve destination IDs, icons and callbacks.
